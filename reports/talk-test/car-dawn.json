@@ -14,7 +14,7 @@
    "label": "A: MAGI-2 + Sync 3 lip sync",
    "model": "sync/lipsync-3",
    "estimate_usd": 3.375,
-   "status": "failed: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"} (shot a was made and paid before the credit ran out)"
+   "status": "failed: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
   },
   {
    "id": "pruna",
@@ -28,7 +28,7 @@
   "sync3: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}",
   "pruna: POST https://api.wavespeed.ai/api/v3/pruna-ai/p-video-2-pro/lipsync: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
  ],
- "started": "2026-12-13T12:56:34Z",
+ "started": "2026-12-13T13:51:51Z",
  "seconds": 23.618,
  "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
  "estimate_usd": 6.9,
@@ -46,39 +46,39 @@
    "likeness": 4,
    "overall": 3,
    "glitches": [
-    "0.0–0.5s: The voice starts before the lips visibly begin speaking.",
-    "1.5–3.0s: Mouth shapes and smiles do not consistently match 'I'm almost home'.",
-    "3.0–4.5s: The descending window introduces a distracting dark reflection across the lower frame.",
-    "3.7–4.8s: He holds a broad, teeth-showing smile rather than clearly articulating 'Look at that sky!'.",
-    "5.0–5.8s: His mouth continues moving during the audible pause.",
-    "6.0–8.5s: The lips alternate between broad smiles and rounded shapes that do not reliably follow the syllables, particularly during head turns.",
-    "8.8–9.3s: He turns away and closes his mouth as the next spoken phrase begins.",
-    "10.0–11.3s: The close-up exposes a particularly obvious mismatch: his lips settle into a closed smile through part of 'tired but happy'.",
-    "11.5–11.7s: Abrupt cut resets the framing, head position, lighting and roadside scenery; the sunset highway becomes a brighter tree-lined road.",
-    "12.8–13.5s: The raised hand briefly blurs around the fingertips as it leaves and returns to the wheel.",
-    "13.5–14.5s: Mouth movements continue through a speech pause, then stop during part of the instruction.",
-    "14.9–15.5s: A second very similar hand gesture looks rehearsed, with soft finger edges in motion.",
-    "16.2–16.7s: His lips close and his head turns away before the spoken phrase has fully resolved.",
-    "18.4–19.0s: The foreground hand becomes soft and partially cropped during another repeated gesture.",
-    "20.5–20.9s: The pointing finger is noticeably blurred in the foreground.",
-    "20.7–21.4s: His mouth keeps forming large rounded vowels across the pause before 'Easy, right?'.",
-    "22.2–23.3s: The visible speech appears offset from the farewell; he holds a closed-mouth smile while the voice is still speaking.",
-    "23.4–23.6s: A blurred pointing finger rises into frame and his mouth reopens just as the clip ends."
+    "0.0–1.7s: The opening mouth movements are too broad and do not consistently match 'Having driven all night'.",
+    "2.4–3.3s: The descending window creates a distracting moving band across his face and mouth.",
+    "3.7–4.8s: He alternates between a fixed toothy smile and an exaggerated open mouth rather than clearly articulating 'Look at that sky!'",
+    "5.0–5.8s: His mouth remains open in a grin during the audible breathing pause.",
+    "6.3–7.4s: The lips settle into a smile while the narration continues, particularly during the turn towards the road.",
+    "7.5–8.6s: Rounded lips and exposed teeth do not convincingly track 'wasn't sure I'd make it'.",
+    "9.0–9.4s: His lips are initially closed as 'But here I am' begins.",
+    "10.3–11.2s: The jaw opens and closes in a simplified cycle that misses the consonants in 'tired but happy'.",
+    "11.6–11.7s: Abrupt cut resets the camera position, lighting, scenery and apparent facial proportions; the road visible through the side window changes orientation.",
+    "12.9–13.5s: The raised hand briefly blurs, with indistinct fingertips as it returns to the steering wheel.",
+    "13.0–14.5s: Mouth shapes continue through the phrase break and do not clearly match 'start with a participle'.",
+    "14.9–15.5s: The second hand gesture has soft, smeared finger edges and an unusually quick return to the wheel.",
+    "16.2–17.0s: The lips briefly close during the spoken example, then reopen abruptly as his head turns.",
+    "18.3–18.9s: The foreground hand becomes soft and indistinct; the mouth opens disproportionately wide for the accompanying speech.",
+    "19.0–19.5s: The mouth settles into a near-closed smile during 'Feeling tired'.",
+    "20.5–21.1s: A blurred hand enters the lower-right edge; his lips continue forming syllables after 'break' during the pause.",
+    "21.2–21.7s: The exaggerated rounded mouth does not convincingly form 'Easy, right?'",
+    "22.1–22.8s: He starts visibly articulating the farewell before the recorded voice begins it.",
+    "22.9–23.6s: His lips close into a smile while 'down the road' is still audible; the raised finger is blurred and the gesture is cut off."
    ],
    "best_seconds": {
-    "start": 16.7,
-    "end": 19.8
+    "start": 5.8,
+    "end": 8.8
    },
-   "verdict": "The tracking shot and remarkably consistent presenter look convincing, but the mismatched mouth movements and pauses make it unsuitable for a paid English lesson without another lip-sync pass.",
-   "usd": 0.119728,
-   "input_tokens": 10091
+   "verdict": "The warm tracking shot and convincing face look professional, but the mismatched lips and pauses make it unsuitable for a finished English lesson.",
+   "usd": 0.128456,
+   "input_tokens": 10802
   }
  },
  "reel": "work/talk-test/car-dawn/reel.mp4",
  "reel_order": [
   "magi-alone"
  ],
- "spent_usd": 5.4947,
- "finished": "2026-12-13T13:16:13Z",
- "spent_note": "WaveSpeed ran out of credit during the run. Paid: the two MAGI-2 shots $2.00, Sync 3 on shot a (about 12 s, about $1.62; its job id is saved, so a rerun reuses it) and Astra $0.12, about $3.74. spent_usd above still holds Sync 3's full reservation. Left after a top-up: Sync 3 on shot b (about $1.62), P-Video on both shots (about $0.60), Astra."
+ "spent_usd": 5.5035,
+ "finished": "2026-12-13T13:52:58Z"
 }
