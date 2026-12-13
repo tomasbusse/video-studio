@@ -1,0 +1,90 @@
+{
+ "slug": "morning-hook",
+ "request": "requests/singer-test/morning-hook.json",
+ "cap_usd": 6.0,
+ "routes": [
+  {
+   "id": "omnihuman",
+   "label": "A: OmniHuman 2",
+   "kind": "omnihuman",
+   "estimate_usd": 1.575,
+   "status": "failed: POST https://queue.fal.run/bytedance/omnihuman/v2: 401 {\"detail\":\"invalid key credentials\"}"
+  },
+  {
+   "id": "magi",
+   "label": "B: MAGI-2",
+   "kind": "magi",
+   "estimate_usd": 1.2,
+   "status": "made",
+   "usd": 1.2,
+   "r2": "work/singer-test/out/morning-hook/magi.mp4"
+  },
+  {
+   "id": "moving-lips",
+   "label": "C: HappyWan + Kling LipSync",
+   "kind": "moving-shot-lipsync",
+   "estimate_usd": 1.78,
+   "status": "failed: POST https://queue.fal.run/alibaba/happy-wan/image-to-video: 401 {\"detail\":\"invalid key credentials\"}"
+  }
+ ],
+ "problems": [
+  "omnihuman: POST https://queue.fal.run/bytedance/omnihuman/v2: 401 {\"detail\":\"invalid key credentials\"}",
+  "moving-lips: POST https://queue.fal.run/alibaba/happy-wan/image-to-video: 401 {\"detail\":\"invalid key credentials\"}"
+ ],
+ "started": "2026-12-13T12:09:30Z",
+ "seconds": 15.0,
+ "words": "By the time the morning comes, I will have been driving all night long, by the time you wake, I will have gone.",
+ "estimate_usd": 5.15,
+ "scores": {
+  "before": {
+   "lip_sync": 4,
+   "movement": 2,
+   "camera": 2,
+   "likeness": 4,
+   "overall": 3,
+   "glitches": [
+    "0.0s: His mouth is already open before the first sung word.",
+    "4.4–4.8s: The upper teeth briefly soften and blend into the lip as his mouth changes shape.",
+    "5.1–5.4s: The front teeth briefly lose definition during the faster syllables.",
+    "8.4–8.6s: A sudden head and shoulder movement briefly blurs his facial features.",
+    "9.9–10.2s: A blurred, indistinct hand briefly enters the right edge of the frame, while his face smears slightly during the nod."
+   ],
+   "best_seconds": {
+    "start": 1.5,
+    "end": 7.5
+   },
+   "verdict": "The singing is reasonably well synchronised and his face stays recognisable, but the fixed gaze, stiff shoulders and limited camera movement make it feel more like an animated portrait than a music video.",
+   "usd": 0.08952,
+   "input_tokens": 8525
+  },
+  "magi": {
+   "lip_sync": 4,
+   "movement": 4,
+   "camera": 5,
+   "likeness": 4,
+   "overall": 4,
+   "glitches": [
+    "1.5–6.5s: The road and lane markings drift sideways into an implausible perspective through the side window.",
+    "4.5–14.9s: Small markings on the side window resemble garbled text.",
+    "5.0–10.5s: The rear-view mirror has indistinct, changing text-like markings.",
+    "7.0–7.5s: A dark band briefly sweeps across the rear-view mirror.",
+    "8.3–8.8s: His mouth opens noticeably before the second 'By the time' begins.",
+    "13.5–15.0s: His expression and gaze become unusually still."
+   ],
+   "best_seconds": {
+    "start": 8.9,
+    "end": 13.5
+   },
+   "verdict": "The smooth camera move, expressive singing and warm sunset lighting make this a convincing lesson shot, although the drifting road and slightly imperfect mouth timing give away the generation.",
+   "usd": 0.106256,
+   "input_tokens": 9472
+  }
+ },
+ "reel": "work/singer-test/out/morning-hook/reel.mp4",
+ "reel_order": [
+  "before",
+  "magi"
+ ],
+ "spent_usd": 4.7508,
+ "finished": "2026-12-13T12:20:29Z"
+}
