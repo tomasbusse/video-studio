@@ -238,7 +238,8 @@ def lips_body(ls, part, video_url, audio_url):
     if ls.get("host") == "pika":
         body = {"video_url": video_url, "audio_url": audio_url}
         if "kling-lipsync" in ls["model"]:
-            body["sound_end_time"] = int(part["seconds"] * 1000)
+            # where the words end: our voice track ends in 0.25 s of silence, and Kling refuses a time past the end
+            body["sound_end_time"] = max(1000, int(part["seconds"] * 1000) - 200)
     else:
         body = {"video": video_url, "audio": audio_url}
     return {**body, **(ls.get("params") or {})}
@@ -251,7 +252,14 @@ def make_lips(ls, part, shot, ctx, state):
 
     def submit():
         return submit_to(ls["model"], lips_body(ls, part, up(shot), up(part["voice"])))
-    url = st._job(state, ls["id"], f"part-{part['id']}", submit, wait)
+    step = f"part-{part['id']}"
+    try:
+        url = st._job(state, ls["id"], step, submit, wait)
+    except RuntimeError as e:
+        if " failed" not in str(e) and " cancelled" not in str(e):
+            raise
+        state.set({}, ls["id"], step)          # a failed job is not charged: forget it and submit once more
+        url = st._job(state, ls["id"], step, submit, wait)
     return st.download(url, ctx["work"] / f"{ls['id']}-{part['id']}.mp4")
 
 

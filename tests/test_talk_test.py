@@ -33,7 +33,7 @@ def test_pika_lip_sync_prices_and_requests():
         tt.lipsync_price("sync/sync-3/avatar")                    # not a WaveSpeed path
     part = {"seconds": 12.34}
     kling = tt.lips_body({"host": "pika", "model": "kling/kling-lipsync/avatar"}, part, "v", "a")
-    assert kling == {"video_url": "v", "audio_url": "a", "sound_end_time": 12340}
+    assert kling == {"video_url": "v", "audio_url": "a", "sound_end_time": 12140}
     sync3 = tt.lips_body({"host": "pika", "model": "sync/sync-3/avatar", "params": {"sync_mode": "cut_off"}},
                          part, "v", "a")
     assert sync3 == {"video_url": "v", "audio_url": "a", "sync_mode": "cut_off"}
@@ -210,3 +210,30 @@ def test_a_half_paid_model_skipped_for_balance_on_a_rerun_gives_back_its_unpaid_
     assert rep["routes"][-1]["status"].startswith("skipped: wavespeed balance")
     # the shots were already held; part b of Sync 3 (3 s) is given back, Astra scores MAGI alone
     assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 0.01)
+
+
+def test_a_failed_provider_job_is_forgotten_and_sent_once_more(tmp_path, monkeypatch):
+    saved = {}
+
+    class State:
+        def get(self, *keys):
+            return dict(saved.get(keys, {}))
+
+        def set(self, value, *keys):
+            saved[keys] = value
+    sent, waits = [], []
+    monkeypatch.setattr(tt, "pika_upload", lambda path: "u")
+    monkeypatch.setattr(tt, "pika_submit", lambda model, body: sent.append(body) or f"job{len(sent)}")
+
+    def wait(job):
+        waits.append(job)
+        if job == "old":
+            raise RuntimeError("Pika job old failed: provider_error")
+        return "https://example.invalid/v.mp4"
+    monkeypatch.setattr(tt, "pika_wait", wait)
+    monkeypatch.setattr(tt.st, "download", lambda url, path: path)
+    saved[("kl", "part-a")] = {"job": "old"}           # failed in an earlier run
+    ls = {"id": "kl", "model": "kling/kling-lipsync/avatar", "host": "pika"}
+    tt.make_lips(ls, {"id": "a", "seconds": 5.0, "voice": tmp_path / "v.wav"}, tmp_path / "s.mp4",
+                 {"work": tmp_path}, State())
+    assert waits == ["old", "job1"] and sent[0]["sound_end_time"] == 4800
