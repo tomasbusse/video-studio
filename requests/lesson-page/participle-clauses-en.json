@@ -1,13 +1,213 @@
 {
   "kind": "lesson-page",
   "slug": "participle-clauses-en",
-  "status": "draft: not started, waiting for the library pass (Phase 2) and Tomas's yes",
+  "style": "cinematic-song-lesson",
+  "status": "script written 2026-12-13; waiting for the singer-test pick (how the singer moves) and the song from ACE Music on the Mac",
   "lesson": "participle clauses",
   "level": "B2",
   "language": "en",
-  "length_seconds": 180,
+  "length_seconds": 210,
   "page": "lesson page: participle-clauses",
-  "made_by": ["claude", "astra"],
-  "cap_usd": 0,
-  "notes": "Duet pilot. cap_usd 0 means nothing paid runs. Tomas sets the cap when he says yes (plan: about $25 for both versions)."
+  "made_by": [
+    "claude",
+    "astra"
+  ],
+  "cap_usd": 10,
+  "cap_note": "Pilot cap, as told to Tomas 2026-12-13 (the plan allowed about $25). The song uses ACE credits (about 9 of 1,000 a month), not money.",
+  "order": [
+    "james-hello: real James clip from the library, within the first 2 seconds (RECIPES check 1 and 9)",
+    "hello: the singer announces the point, moving shot, board graphics",
+    "intro: the singer names the song and the counting task",
+    "song: performance from 2-3 angles on the hooks + story scenes on the beat, lyric captions, counter",
+    "rule: the three kinds, board graphics with pictures from the story scenes",
+    "same-subject: the one trap (dangling participle)",
+    "dialogue: two people use participle clauses, 20-30 s",
+    "relative: short relative clauses",
+    "james-invite: real James clip, then the invitation card",
+    "reprise: the chorus again under the end card"
+  ],
+  "song": {
+    "title": "Having Lost It All",
+    "made_in": "ACE Music on the Mac (`ace-music generate`, 2 takes, then `stems` for the chosen take)",
+    "style_id": "gospel-soul-60s",
+    "structure": "call-and-response",
+    "bpm": 90,
+    "voice": "f",
+    "prompt": "60s gospel soul, church organ, horns, powerful female voice, call-and-response choir, 90 bpm, call-and-response vocals between lead and backing voices, natural pace, clear, easy-to-understand lead vocal, every word distinct",
+    "style_note": "First pick of englisch-music's style rotation for B2 (node scripts/song_style.mjs next --level B2). Log it there with `song_style.mjs log` once the song is made.",
+    "counter": "participle clauses (every line that opens with -ing, a past participle or having, plus the two short relative clauses)",
+    "lyrics": "[Intro]\nOh, having lost it all...\n(Having lost it all)\n\n[Verse 1]\nWaking up at dawn, I hear the church bells ring.\n(Hear the bells ring)\nStanding at my window, I begin to sing.\n(Begin to sing)\nNot knowing where to go, I walk out the door.\n(Out the door)\nFeeling something new, I'm not afraid anymore.\n(Not afraid anymore)\n\n[Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Verse 2]\nBuilt on broken stones, this little church still stands.\n(Still it stands)\nWritten long ago, this song is in our hands.\n(In our hands)\nSung by every mother, it was passed down to me.\n(Down to me)\nWashed by summer rain, the streets look clean and free.\n(Clean and free)\n\n[Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Bridge]\nThe woman singing beside me has cried a thousand tears.\n(Singing beside me)\nThe letters written by my dad were kept for years.\n(Kept for years)\nHaving heard the choir, I know I'm not alone.\n(Not alone)\nHaving crossed the river, I am finally going home.\n(Going home)\n\n[Final Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Outro]\nHaving lost it all...\n(Found my way)",
+    "count_in_lyrics": 26,
+    "count_note": "Lead lines that open with a participle or are a short relative clause: intro 1, verse 1: 4, chorus 3 x 4, verse 2: 4, bridge 4, outro 1. The number said in the film is set from the chosen take's lyric timings, as in englisch-music."
+  },
+  "singer": {
+    "who": "An AI singer (not a real person, never James)",
+    "look": "A warm, confident Black woman in her early thirties with natural curly hair pinned up, small gold earrings, a mustard-yellow 1960s dress with a white collar, standing in a small sunlit brick church with wooden pews and stained-glass light, photorealistic, 50mm, soft film grain, warm 1960s colour",
+    "speaking_voice": "Gemini TTS Sulafat (warm), en-GB, with the noise-burst check",
+    "angles": [
+      "A: chest-up, slow push-in, by the altar, morning light from the left",
+      "B: three-quarter side, slow arc, choir soft behind her",
+      "C: wide from the back of the church, she walks down the aisle singing"
+    ],
+    "lip_sync": "hooks only (chorus first lines and the bridge); the rest is story scenes and wide shots"
+  },
+  "talks": [
+    {
+      "id": "hello",
+      "where": "before",
+      "text": "Hello! Today: participle clauses. They make your English shorter and more elegant. Walking home, I saw her.",
+      "board": {
+        "kicker": "TODAY · B2",
+        "title": "Participle Clauses",
+        "lines": [
+          "<span class=\"a\">Walking</span> home, I saw her.",
+          "= When I was walking home, I saw her."
+        ]
+      }
+    },
+    {
+      "id": "intro",
+      "where": "song",
+      "text": "My song is called Having Lost It All. Count with me: how many lines start with a participle?",
+      "board": {
+        "kicker": "THE SONG",
+        "title": "Having Lost It All",
+        "lines": [
+          "Count the <span class=\"a\">-ing</span>, <span class=\"b\">-ed</span> and <span class=\"a\">having</span> openings"
+        ]
+      }
+    },
+    {
+      "id": "rule",
+      "where": "after",
+      "text": "Three kinds. With ing: at the same time, or the reason. With the past participle: the passive. With having: it happened first.",
+      "board": {
+        "kicker": "THREE KINDS",
+        "title": "Which participle?",
+        "lines": [
+          "<span class=\"a\">Walking</span> in the light, I raise my voice. <small>same time</small>",
+          "<span class=\"b\">Built</span> on broken stones, the church still stands. <small>passive</small>",
+          "<span class=\"a\">Having lost</span> it all, I found my way. <small>first, then</small>"
+        ]
+      }
+    },
+    {
+      "id": "same-subject",
+      "where": "after",
+      "text": "One rule. The subject must be the same in both parts. Walking home, the rain started? No. Walking home, I got wet.",
+      "board": {
+        "kicker": "THE ONE TRAP",
+        "title": "Same subject",
+        "lines": [
+          "<s>Walking home, the rain started.</s>",
+          "<span class=\"a\">Walking</span> home, <span class=\"b\">I</span> got wet."
+        ]
+      }
+    },
+    {
+      "id": "relative",
+      "where": "after-dialogue",
+      "text": "And in short relative clauses: the woman singing beside me. The letters written by my dad.",
+      "board": {
+        "kicker": "SHORT RELATIVE CLAUSES",
+        "title": "who is / that were",
+        "lines": [
+          "the woman <span class=\"a\">singing</span> beside me = who is singing",
+          "the letters <span class=\"b\">written</span> by my dad = that were written"
+        ]
+      }
+    },
+    {
+      "id": "your-turn",
+      "where": "end",
+      "text": "Your turn: finish the sentence. Having finished my work, I...",
+      "board": {
+        "kicker": "YOUR TURN",
+        "title": "Having finished my work, I …",
+        "lines": []
+      }
+    }
+  ],
+  "dialogue": {
+    "seconds": 24,
+    "where": "after same-subject",
+    "setting": "A train station coffee stand at 7 in the morning, steam from the machine, commuters passing behind, warm light. Handheld two-shot, then singles. Same film look as the song.",
+    "characters": {
+      "Mia": "A cheerful woman in her late twenties, red scarf, holding two paper cups. Voice: Gemini TTS Leda, en-GB",
+      "Tom": "A tired man in his early thirties, crumpled suit, laptop bag. Voice: Gemini TTS Puck, en-GB"
+    },
+    "lines": [
+      {
+        "who": "Mia",
+        "text": "You look exhausted!"
+      },
+      {
+        "who": "Tom",
+        "text": "Having missed the last train, I slept at the office."
+      },
+      {
+        "who": "Mia",
+        "text": "At your desk? Seriously?"
+      },
+      {
+        "who": "Tom",
+        "text": "Not knowing what else to do, yes. And the coffee left in the machine was cold."
+      },
+      {
+        "who": "Mia",
+        "text": "Here. Bought on my way in, it's still hot."
+      },
+      {
+        "who": "Tom",
+        "text": "You're a hero."
+      }
+    ],
+    "on_screen": "Each participle clause is underlined in the caption as it is spoken: Having missed / Not knowing / left in the machine / Bought on my way in.",
+    "rules": "Words from our own voice track (Gemini TTS), never the video model's speech. AI actors only, never James. Route: the dialogue model models.json names (MAGI-2), or the singer test's winner if it does dialogue better."
+  },
+  "james": {
+    "need": "Two real clips of James from the library: a short hello for the first 2 seconds, and an invitation to the classes (or any clip where he speaks to camera about learning English). His own words only.",
+    "picked_by": "Astra, from the clip cards (library/clips.jsonl and the cards on R2)",
+    "never": "No AI speech, voice, lip sync or words in James's mouth (AGENTS rule 7)."
+  },
+  "story_scenes": [
+    {
+      "line": "Waking up at dawn, I hear the church bells ring.",
+      "shot": "Church bell tower against a pink dawn sky, bells swinging, slow tilt down to a sleeping small town."
+    },
+    {
+      "line": "Standing at my window, I begin to sing.",
+      "shot": "The singer at an open window in a small flat, curtains moving, she starts to sing (angle A route)."
+    },
+    {
+      "line": "Not knowing where to go, I walk out the door.",
+      "shot": "A front door opens onto an empty cobbled street, she steps out, camera follows from behind."
+    },
+    {
+      "line": "Built on broken stones, this little church still stands.",
+      "shot": "Slow push-in on an old brick church with patched, uneven stones, morning sun."
+    },
+    {
+      "line": "Sung by every mother, it was passed down to me.",
+      "shot": "An old hymn book passed from an elderly woman's hands to a young girl's hands, close-up."
+    },
+    {
+      "line": "Washed by summer rain, the streets look clean and free.",
+      "shot": "Wet street shining after rain, children running through puddles, low angle."
+    },
+    {
+      "line": "The woman singing beside me has cried a thousand tears.",
+      "shot": "A choir member in her sixties singing with her eyes closed, a tear on her cheek, warm backlight."
+    },
+    {
+      "line": "The letters written by my dad were kept for years.",
+      "shot": "A tin box of old handwritten letters opened on a kitchen table, hands untie the ribbon."
+    },
+    {
+      "line": "Having crossed the river, I am finally going home.",
+      "shot": "The singer walks across a small stone bridge at golden hour toward a lit house."
+    }
+  ],
+  "scene_rules": "Story scenes have no speech and no readable text: the cheapest scene model in models.json (Pika H3 Flex). Cut on the beat at 90 bpm (a cut every 2 or 4 bars). Lyric captions and the counter are code graphics.",
+  "checks": "docs/RECIPES.md checks 1-9; Claude checks every word of the lyrics, talks, captions and dialogue against this file."
 }
