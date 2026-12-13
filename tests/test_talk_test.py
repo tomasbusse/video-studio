@@ -210,6 +210,11 @@ def test_a_half_paid_model_skipped_for_balance_on_a_rerun_gives_back_its_unpaid_
     assert rep["routes"][-1]["status"].startswith("skipped: wavespeed balance")
     # the shots were already held; part b of Sync 3 (3 s) is given back, Astra scores MAGI alone
     assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 0.01)
+    # skipped again on a later run: the paid part a stays counted
+    rep = tt.run(rp, tmp_path / "out2", r2mod=r2, shot_maker=lambda p, c, s: tmp_path / "v.mp4",
+                 lips_maker=lambda *a: pytest.fail("must not submit"), speaker=speaker, scorer=scorer,
+                 balance_checker=lambda host: 0.1)
+    assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 0.01)
 
 
 def test_a_failed_provider_job_is_forgotten_and_sent_once_more(tmp_path, monkeypatch):

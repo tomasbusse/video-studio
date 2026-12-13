@@ -136,6 +136,8 @@
   "magi-alone",
   "pika-sync3"
  ],
- "spent_usd": 6.0572,
- "finished": "2026-12-13T14:40:03Z"
+ "spent_usd": 7.5,
+ "finished": "2026-12-13T14:40:03Z",
+ "spent_usd_counted": 6.0572,
+ "spent_note": "Paid in all about $7.50 of the $9 cap: MAGI-2 shots $2.00 (WaveSpeed), Sync 3 part a $1.62 on WaveSpeed before its credit ran out (run 1), Sync 3 on Pika $3.49 (run 4), Astra about $0.39 (three scores). Kling LipSync on Pika failed twice and was not charged (end time past the voice, then Kling's content check). Runs 5-6 counted too little after a refund bug, fixed in tools/talk_test.py. Tomas 2026-12-13: Sync 3 \"lipsync is very good\" -> the standard route."
 }

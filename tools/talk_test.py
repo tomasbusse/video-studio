@@ -327,18 +327,18 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
             state.set(round(spent, 4), "spent_usd")
             return True
 
-        def release(rid, usd, unpaid=None):
-            """Give back what was held but never paid: all of it if no job started, else `unpaid` (the parts
-            without a job). True when nothing at all was paid."""
+        def release(rid, usd, paid=0.0):
+            """Give back what was held but not paid: `paid` is the cost of the parts that have a provider job
+            (0 when none started). True when nothing at all was paid."""
             nonlocal spent
             have = held(rid, usd)
-            back = have if not st.started_a_job(state.get(rid)) else min(have, unpaid or 0.0)
+            back = round(have - paid, 4)
             if back <= 0:
                 return False
             spent -= back
-            state.set(round(have - back, 4), rid, "charged")
+            state.set(round(paid, 4), rid, "charged")
             state.set(round(spent, 4), "spent_usd")
-            return back >= have
+            return paid <= 0
 
         # 2. The moving shots (MAGI-2, its own lips): the base for every lip-sync model.
         shots = {}
@@ -349,7 +349,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
             try:
                 shots[p["id"]] = shot_maker(p, ctx, state)
             except Exception as e:
-                freed = release(rid, usd)
+                freed = release(rid, usd, usd if st.started_a_job(state.get(rid)) else 0.0)
                 report["problems"].append(f"{rid}: {st.redact(e)}" + (" (no job started, nothing paid)" if freed else ""))
         finished = []
 
@@ -387,7 +387,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
                     entry["status"] = f"skipped: {host} balance ${bal:.2f}, needs ${need:.2f} (nothing paid)"
                     report["problems"].append(f"{ls['id']}: {entry['status']}")
                     print(f"SKIPPED {ls['id']}: {entry['status']}", flush=True)
-                    release(ls["id"], lips_est[ls["id"]], need)   # give back what is held for the unpaid parts
+                    release(ls["id"], lips_est[ls["id"]], max(0.0, lips_est[ls["id"]] - need))   # keep only the paid parts
                     continue
             if not reserve(ls["id"], lips_est[ls["id"]]):
                 entry["status"] = "skipped: over the cap"
@@ -402,9 +402,9 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
                 print(f"{ls['id']}: made, ${lips_est[ls['id']]:.2f} (total ${spent:.2f})", flush=True)
             except Exception as e:
                 entry["status"] = f"failed: {st.redact(e)}"
-                unpaid = sum(math.ceil(p["seconds"]) * price for p in parts
-                             if not st.started_a_job(state.get(ls["id"], f"part-{p['id']}")))
-                if release(ls["id"], lips_est[ls["id"]], unpaid):
+                paid = sum(math.ceil(p["seconds"]) * price for p in parts
+                           if st.started_a_job(state.get(ls["id"], f"part-{p['id']}")))
+                if release(ls["id"], lips_est[ls["id"]], paid):
                     entry["status"] += " (no job started, nothing paid)"
                 report["problems"].append(f"{ls['id']}: {st.redact(e)}")
                 print(f"FAILED {ls['id']}: {st.redact(e)}", flush=True)
