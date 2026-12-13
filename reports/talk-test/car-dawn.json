@@ -33,7 +33,7 @@
    "model": "kling/kling-lipsync/avatar",
    "host": "pika",
    "estimate_usd": 0.3,
-   "status": "skipped: over the cap"
+   "status": "failed: Pika job media_dbb758cc-5ffe-4a42-b2e4-8231ecb15fe3 failed: {'code': 'provider_error', 'message': 'The sound_end_time must not exceed the total audio duration'}"
   },
   {
    "id": "pruna",
@@ -46,11 +46,10 @@
  ],
  "problems": [
   "sync3: skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)",
-  "kling: skipped, $9.00 + $0.30 would pass the cap",
-  "pruna: skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)",
-  "Astra did not score pika-sync3: the cap is reached"
+  "kling: Pika job media_dbb758cc-5ffe-4a42-b2e4-8231ecb15fe3 failed: {'code': 'provider_error', 'message': 'The sound_end_time must not exceed the total audio duration'}",
+  "pruna: skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)"
  ],
- "started": "2026-12-13T14:08:30Z",
+ "started": "2026-12-13T14:14:28Z",
  "seconds": 23.618,
  "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
  "estimate_usd": 11.29,
@@ -64,7 +63,7 @@
  },
  "balances": {
   "wavespeed": 0.129496,
-  "pika": 17.7875
+  "pika": 17.9284
  },
  "scores": {
   "magi-alone": {
@@ -102,6 +101,34 @@
    "verdict": "The cinematic push-in and convincing presenter are promising, but the visibly mismatched speech makes this unsuitable for a paid English lesson without a lip-sync pass.",
    "usd": 0.131968,
    "input_tokens": 10986
+  },
+  "pika-sync3": {
+   "lip_sync": 4,
+   "movement": 3,
+   "camera": 3,
+   "likeness": 4,
+   "overall": 3,
+   "glitches": [
+    "0.0–11.5s: The motorway runs towards the horizon through the side window, making the car appear to be travelling sideways.",
+    "0.4–0.9s: The mouth softens and loses definition as he turns towards the camera.",
+    "2.8–4.2s: The descending window reflection passes across his face and jacket, producing an odd moving boundary.",
+    "3.8–5.6s: His broad, nearly fixed toothy smile makes the articulation of 'Look at that sky!' less convincing.",
+    "7.4–7.9s: The lips briefly look unnaturally rounded and soft during the head turn.",
+    "11.6s: Abrupt cut from close-up to wide shot; the road orientation, scenery, sunlight and facial appearance change noticeably.",
+    "13.0–13.4s: The gesturing fingers become blurred and indistinct against the steering wheel.",
+    "14.8–15.5s: A very similar hand gesture repeats, with slightly smeared fingertips as the hand returns to the wheel.",
+    "16.4–17.0s: The mouth and teeth briefly lose definition during the turn into profile.",
+    "18.4–18.9s: The raised hand blurs into the foreground before dropping out of view.",
+    "21.3–21.7s: The exposed teeth look unusually uniform and slightly unstable during 'Easy'.",
+    "23.3–23.6s: A large, blurred pointing finger enters the foreground and the shot ends mid-gesture."
+   ],
+   "best_seconds": {
+    "start": 17.2,
+    "end": 22.4
+   },
+   "verdict": "The lip sync is convincing enough for a lesson, but the impossible road perspective, repetitive gestures and abrupt change of shot give away the artificial footage.",
+   "usd": 0.132664,
+   "input_tokens": 12128
   }
  },
  "reel": "work/talk-test/car-dawn/reel.mp4",
@@ -109,6 +136,6 @@
   "magi-alone",
   "pika-sync3"
  ],
- "spent_usd": 8.9995,
- "finished": "2026-12-13T14:12:34Z"
+ "spent_usd": 7.5212,
+ "finished": "2026-12-13T14:16:07Z"
 }
