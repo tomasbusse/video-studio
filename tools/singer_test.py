@@ -275,6 +275,13 @@ class State:
 
 # ---------------------------------------------------------------- the routes
 
+def started_a_job(saved):
+    """True if any step of a way has a provider job id saved (that job may have cost money)."""
+    if isinstance(saved, dict):
+        return bool(saved.get("job")) or any(started_a_job(v) for v in saved.values())
+    return False
+
+
 def _job(state, route_id, step, submit, wait):
     """Submit once (the id is saved before waiting), then wait; returns the provider's result."""
     saved = state.get(route_id, step)
@@ -416,6 +423,12 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, makers=None, scorer=No
                 print(f"{rid}: made, ${est[rid]:.2f} (total ${spent:.2f})", flush=True)
             except Exception as e:  # one failed way must not stop the others
                 entry["status"] = f"failed: {redact(e)}"
+                if not started_a_job(state.get(rid)):
+                    # The provider refused the first call, so no job ran and nothing was paid: give the money back.
+                    spent -= est[rid]
+                    state.set(False, rid, "charged")
+                    state.set(round(spent, 4), "spent_usd")
+                    entry["status"] += " (no job started, nothing paid)"
                 report["problems"].append(f"{rid}: {redact(e)}")
                 print(f"FAILED {rid}: {redact(e)}", flush=True)
         scores = {}

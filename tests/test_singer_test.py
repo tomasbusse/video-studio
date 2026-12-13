@@ -100,6 +100,10 @@ def test_run_makes_a_reel_skips_over_cap_and_never_pays_twice(tmp_path):
     assert (tmp_path / "out/reel.mp4").exists() and "in/out/t/reel.mp4" in r2.store
     assert rep["reel_order"][0] == "before"
     assert abs(st.seconds_of(tmp_path / "out/reel.mp4") - 12) < 0.3  # before + one way, 6 s each
+    # magi failed before any job started, so its price is not counted as spent.
+    omni_est = rep["routes"][0]["estimate_usd"]
+    assert abs(rep["spent_usd"] - (omni_est + 0.02)) < 1e-6
+    assert "nothing paid" in rep["routes"][1]["status"]
 
     # A second run: both ways are already counted, so nothing is added to the spend.
     spent = json.loads(r2.store["in/out/t/state.json"])["spent_usd"]
@@ -111,6 +115,12 @@ def test_run_makes_a_reel_skips_over_cap_and_never_pays_twice(tmp_path):
     rep3 = st.run(_request(tmp_path, cap=0.05, kinds=("omnihuman",)), tmp_path / "out3",
                   r2mod=FakeR2(files), makers=makers, scorer=scorer)
     assert rep3["routes"][0]["status"].startswith("skipped")
+
+
+def test_a_saved_job_id_anywhere_counts_as_started():
+    assert not st.started_a_job({}) and not st.started_a_job({"charged": True})
+    assert st.started_a_job({"happywan": {"job": "abc", "at": "t"}})
+    assert st.started_a_job({"kling": {"part0": {"job": "x"}}})
 
 
 def test_errors_never_carry_a_signed_link():

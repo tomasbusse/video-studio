@@ -8,7 +8,7 @@
    "label": "A: OmniHuman 2",
    "kind": "omnihuman",
    "estimate_usd": 1.575,
-   "status": "failed: POST https://queue.fal.run/bytedance/omnihuman/v2: 401 {\"detail\":\"invalid key credentials\"}"
+   "status": "failed: POST https://queue.fal.run/bytedance/omnihuman/v2: 401 {\"detail\":\"invalid key credentials\"} (no job started, nothing paid)"
   },
   {
    "id": "magi",
@@ -24,7 +24,7 @@
    "label": "C: HappyWan + Kling LipSync",
    "kind": "moving-shot-lipsync",
    "estimate_usd": 1.78,
-   "status": "failed: POST https://queue.fal.run/alibaba/happy-wan/image-to-video: 401 {\"detail\":\"invalid key credentials\"}"
+   "status": "failed: POST https://queue.fal.run/alibaba/happy-wan/image-to-video: 401 {\"detail\":\"invalid key credentials\"} (no job started, nothing paid)"
   }
  ],
  "problems": [
@@ -85,6 +85,7 @@
   "before",
   "magi"
  ],
- "spent_usd": 4.7508,
- "finished": "2026-12-13T12:20:29Z"
+ "spent_usd": 1.3958,
+ "finished": "2026-12-13T12:20:29Z",
+ "spent_note": "Corrected 2026-12-13: the run counted the two refused fal calls ($3.36) as spent. They failed at the first call (401, the FAL_KEY secret is not valid), so nothing was paid for them. Paid: MAGI-2 $1.20 (WaveSpeed) + Astra $0.20."
 }
