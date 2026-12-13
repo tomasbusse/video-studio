@@ -45,9 +45,10 @@ def test_the_request_is_ours_and_inside_its_cap():
     assert req["cap_usd"] <= 10 and len(req["parts"]) >= 1
     assert all("{words}" in p["prompt"] for p in req["parts"])
     assert "james" not in json.dumps(req).lower()                 # an AI character, never James
-    secs = [len(p["text"].split()) / 2.0 for p in req["parts"]]   # slow speech, to be safe
-    shots, lips = tt.estimate(secs, req["lipsync"])
-    assert shots + sum(lips.values()) + 0.3 * (len(req["lipsync"]) + 1) <= req["cap_usd"]
+    secs = [len(p["text"].split()) / 2.4 for p in req["parts"]]   # Charon spoke 2.5 words a second (run 1)
+    runs = [ls for ls in req["lipsync"] if not ls.get("instead_of")]   # a stand-in runs only if the other can't
+    shots, lips = tt.estimate(secs, runs)
+    assert shots + sum(lips.values()) + 0.3 * (len(runs) + 1) <= req["cap_usd"]
 
 
 def _wav_answer(samples, rate=24000):
@@ -130,3 +131,49 @@ def test_run_makes_every_version_and_a_refused_model_costs_nothing(tmp_path):
     tt.run(rp, tmp_path / "out2", r2mod=r2, shot_maker=shot_maker, lips_maker=lips_maker,
            speaker=lambda *a, **k: pytest.fail("spoke again"), scorer=scorer)
     assert json.loads(r2.store["o/state.json"])["spent_usd"] == pytest.approx(before)
+
+
+@needs_ffmpeg
+def test_a_low_balance_skips_for_free_and_a_half_paid_model_gives_back_its_unpaid_part(tmp_path):
+    def ff(*a):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *map(str, a)], check=True)
+    ff("-f", "lavfi", "-i", "testsrc=size=640x360:rate=30:duration=5", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+       tmp_path / "v.mp4")
+    ff("-f", "lavfi", "-i", "color=c=gray:size=640x360", "-frames:v", "1", tmp_path / "s.jpg")
+    req = {"slug": "t", "cap_usd": 9, "image": "in/s.jpg", "out": "o", "voice": "Charon",
+           "parts": [{"id": "a", "text": "one two three", "prompt": "{words}"},
+                     {"id": "b", "text": "four five six", "prompt": "{words}"}],
+           "lipsync": [{"id": "ws3", "label": "WS", "model": "sync/lipsync-3"},
+                       {"id": "pk3", "label": "Pika", "model": "sync/sync-3/avatar", "host": "pika",
+                        "instead_of": "ws3"},
+                       {"id": "kl", "label": "Kling", "model": "kling/kling-lipsync/avatar", "host": "pika"}]}
+    rp = tmp_path / "req.json"
+    rp.write_text(json.dumps(req))
+    r2 = FakeR2({"in/s.jpg": (tmp_path / "s.jpg").read_bytes()})
+
+    def speaker(text, voice, out, language=None):
+        ff("-f", "lavfi", "-i", "sine=frequency=300:duration=3", "-ar", "48000", "-ac", "2", out)
+    calls = []
+
+    def lips_maker(ls, part, shot, ctx, state):
+        calls.append((ls["id"], part["id"]))
+        if ls["id"] == "ws3":                      # part a went through and was paid, then the credit ran out
+            if part["id"] == "a":
+                state.set({"job": "j1"}, "ws3", "part-a")
+                return tmp_path / "v.mp4"
+            raise RuntimeError("400 Insufficient credits")
+        return tmp_path / "v.mp4"
+
+    def scorer(path, label):
+        return ({"lip_sync": 4, "movement": 4, "camera": 4, "likeness": 4, "overall": 4, "glitches": [],
+                 "best_seconds": {"start": 0, "end": 3}, "verdict": "fine"}, {"input_tokens": 5}, 0.01)
+    balances = {"wavespeed": 1.0, "pika": 0.5}     # enough for Kling (6 s x $0.012), not for Sync 3 on Pika
+
+    rep = tt.run(rp, tmp_path / "out", r2mod=r2, shot_maker=lambda p, c, s: tmp_path / "v.mp4",
+                 lips_maker=lips_maker, speaker=speaker, scorer=scorer, balance_checker=balances.get)
+    status = {r["id"]: r["status"] for r in rep["routes"]}
+    assert status["ws3"].startswith("failed") and "nothing paid" not in status["ws3"]
+    assert status["pk3"].startswith("skipped: pika balance") and ("pk3", "a") not in calls
+    assert status["kl"] == "made"
+    # paid: two shots, Sync 3 on part a only (3 s), Kling on 6 s, Astra twice (MAGI alone, Kling)
+    assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 6 * 0.012 + 0.02)

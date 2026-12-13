@@ -195,6 +195,31 @@ def pika_wait(job_id, minutes=25):
     raise RuntimeError(f"Pika job {job_id} not finished after {minutes} min; run again to keep waiting")
 
 
+def _number(obj, names):
+    """The first number under one of these keys, anywhere in a provider's answer."""
+    if isinstance(obj, dict):
+        for k in names:
+            if isinstance(obj.get(k), (int, float)) and not isinstance(obj.get(k), bool):
+                return float(obj[k])
+        for v in obj.values():
+            n = _number(v, names)
+            if n is not None:
+                return n
+    return None
+
+
+def balance_usd(host):
+    """Dollars left on the account of the key we use, or None if the provider won't say. Free to ask."""
+    try:
+        if host == "pika":
+            micro = _number(st.http("GET", PIKA_API + "billing/balance", headers=_pika_auth()), ["balance_micro_usd"])
+            return None if micro is None else round(micro / 1e6, 4)
+        auth = {"Authorization": "Bearer " + st.key("WAVESPEED_API_KEY")}
+        return _number(st.http("GET", st.WS_API + "balance", headers=auth), ["balance"])
+    except (Exception, SystemExit):          # no key or no answer: don't block, the provider refuses for free
+        return None
+
+
 # ---------------------------------------------------------------- the paid steps
 
 def make_shot(part, ctx, state):
@@ -233,7 +258,7 @@ def make_lips(ls, part, shot, ctx, state):
 # ---------------------------------------------------------------- the run
 
 def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_maker=None, speaker=None,
-        scorer=None):
+        scorer=None, balance_checker=None):
     req = json.loads(Path(request_path).read_text())
     slug, cap, prefix = req["slug"], float(req["cap_usd"]), req["out"].strip("/")
     model = req.get("astra_model", "gpt-6.3-astra")
@@ -276,26 +301,36 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
         prior = state.get("spent_usd")
         spent = float(prior) if isinstance(prior, (int, float)) else 0.0
 
+        def held(rid, usd):
+            have = state.get(rid, "charged")
+            return usd if have is True else float(have or 0.0)       # True: an older run held all of it
+
         def reserve(rid, usd):
+            """Hold this much of the cap for a paid step; a rerun only adds what is not held yet."""
             nonlocal spent
-            if state.get(rid, "charged") is True:
+            need = round(usd - held(rid, usd), 4)
+            if need <= 0:
                 return True
-            if spent + usd > cap:
-                report["problems"].append(f"{rid}: skipped, ${spent:.2f} + ${usd:.2f} would pass the cap")
+            if spent + need > cap:
+                report["problems"].append(f"{rid}: skipped, ${spent:.2f} + ${need:.2f} would pass the cap")
                 return False
-            spent += usd
-            state.set(True, rid, "charged")
+            spent += need
+            state.set(round(usd, 4), rid, "charged")
             state.set(round(spent, 4), "spent_usd")
             return True
 
-        def release(rid, usd):
+        def release(rid, usd, unpaid=None):
+            """Give back what was held but never paid: all of it if no job started, else `unpaid` (the parts
+            without a job). True when nothing at all was paid."""
             nonlocal spent
-            if not st.started_a_job(state.get(rid)):
-                spent -= usd
-                state.set(False, rid, "charged")
-                state.set(round(spent, 4), "spent_usd")
-                return True
-            return False
+            have = held(rid, usd)
+            back = have if not st.started_a_job(state.get(rid)) else min(have, unpaid or 0.0)
+            if back <= 0:
+                return False
+            spent -= back
+            state.set(round(have - back, 4), rid, "charged")
+            state.set(round(spent, 4), "spent_usd")
+            return back >= have
 
         # 2. The moving shots (MAGI-2, its own lips): the base for every lip-sync model.
         shots = {}
@@ -323,20 +358,46 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
         else:
             report["problems"].append("not every shot was made, so no lip-sync model ran")
         # 3. Each lip-sync model on every shot.
+        made = set()
+        report["balances"] = {}
         for ls in req["lipsync"] if len(shots) == len(parts) else []:
-            entry = {"id": ls["id"], "label": ls["label"], "model": ls["model"], "estimate_usd": lips_est[ls["id"]]}
+            host = ls.get("host", "wavespeed")
+            price = lipsync_price(ls["model"], host)
+            entry = {"id": ls["id"], "label": ls["label"], "model": ls["model"], "host": host,
+                     "estimate_usd": lips_est[ls["id"]]}
             report["routes"].append(entry)
+            if ls.get("instead_of") in made:
+                entry["status"] = f"not needed: {ls['instead_of']} was made"
+                continue
+            todo = [p for p in parts if not st.started_a_job(state.get(ls["id"], f"part-{p['id']}"))]
+            need = round(sum(math.ceil(p["seconds"]) for p in todo) * price, 4)
+            if need > 0:
+                if host not in report["balances"]:
+                    report["balances"][host] = (balance_checker or balance_usd)(host)
+                bal = report["balances"][host]
+                if bal is not None and bal < need:
+                    entry["status"] = f"skipped: {host} balance ${bal:.2f}, needs ${need:.2f} (nothing paid)"
+                    report["problems"].append(f"{ls['id']}: {entry['status']}")
+                    print(f"SKIPPED {ls['id']}: {entry['status']}", flush=True)
+                    if not st.started_a_job(state.get(ls["id"])):
+                        release(ls["id"], lips_est[ls["id"]])
+                    continue
             if not reserve(ls["id"], lips_est[ls["id"]]):
                 entry["status"] = "skipped: over the cap"
                 continue
             try:
                 clips = [lips_maker(ls, p, shots[p["id"]], ctx, state) for p in parts]
                 assemble(ls["id"], ls["label"], clips)
+                made.add(ls["id"])
+                if bal_known := report["balances"].get(host):
+                    report["balances"][host] = round(bal_known - need, 4)
                 entry.update(status="made", usd=lips_est[ls["id"]], r2=f"{prefix}/{ls['id']}.mp4")
                 print(f"{ls['id']}: made, ${lips_est[ls['id']]:.2f} (total ${spent:.2f})", flush=True)
             except Exception as e:
                 entry["status"] = f"failed: {st.redact(e)}"
-                if release(ls["id"], lips_est[ls["id"]]):
+                unpaid = sum(math.ceil(p["seconds"]) * price for p in parts
+                             if not st.started_a_job(state.get(ls["id"], f"part-{p['id']}")))
+                if release(ls["id"], lips_est[ls["id"]], unpaid):
                     entry["status"] += " (no job started, nothing paid)"
                 report["problems"].append(f"{ls['id']}: {st.redact(e)}")
                 print(f"FAILED {ls['id']}: {st.redact(e)}", flush=True)
