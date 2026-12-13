@@ -14,6 +14,7 @@ read it directly. Two more files complete the rules, and nothing else is needed:
 | Path | Holds |
 |---|---|
 | `catalog/videos.jsonl` | One line per video we have or plan: what, where, status, cost, made with |
+| `catalog/styles.json` | The named styles (Song Lesson, 3-Minute Lecture, ...). Tomas says "make it in the X style"; every catalogue line has its style |
 | `library/clips.jsonl` | One line per library clip (1,202): kind, length, James's O-Ton facts, captions, its name in R2 |
 | `requests/<kind>/<slug>.json` | One request file per film to make (kinds: `lesson-page`, `lesson-youtube`, `music-long`, `music-short`, `promo`) |
 | `engines/` | The film makers: `course-test`, `chart`, `vocab`, `factory` (rented Hetzner server). Song films still live in englisch-music |
@@ -47,6 +48,8 @@ read it directly. Two more files complete the rules, and nothing else is needed:
 6. **No media in git.** Clips, music, renders and posters go to R2 (below). Nothing over 50 MB in git.
 7. **James is real.** Use his real footage and his real photo. Never put words in his mouth: no AI speech, voice
    clone or lip sync of James.
+   **Every lesson film has a real James clip** (Tomas, 2026-12-13): his own footage from the library, chosen by
+   Astra from the clip cards. A film without one is not finished.
 8. **Work on your own.** When something is unclear, make the sensible choice and write it under "Assumptions" in
    the pull request. Stop only at a Mac-only step or a rule here.
 9. **Plain, short English for Tomas.** He often reads on his phone.

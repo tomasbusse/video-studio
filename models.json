@@ -42,11 +42,12 @@
     "happywan": {
       "provider": "Alibaba",
       "host": "Pika, fal",
-      "usd_per_second": {"480p": 0.05, "1080p": 0.20},
+      "usd_per_second": {"480p": 0.05, "720p": 0.10, "1080p": 0.20},
       "max_seconds": 45,
       "released": "2026-12-07",
       "checked": "2026-12-13",
-      "note": "Wan and HappyHorse in one model; prices are fal's, Pika's API price not published. Not yet tested by us."
+      "endpoint": "fal: alibaba/happy-wan/image-to-video",
+      "note": "Wan and HappyHorse in one model; prices are fal's (half price until 2027-01-14; we budget the full price), Pika's API price not published. Not yet tested by us."
     },
     "magi-2": {
       "provider": "Sand AI",
@@ -54,6 +55,61 @@
       "usd_per_second": {"1080p": 0.08},
       "max_seconds": 30,
       "note": "Lip-synced our own voice lines on 2026-12-03 (reference-to-video); re-voiced talking shots on 2026-12-06, so always check the lips."
+    },
+    "omnihuman-2": {
+      "provider": "ByteDance",
+      "host": "fal",
+      "endpoint": "fal: bytedance/omnihuman/v2",
+      "usd_per_second": {"default": 0.105},
+      "max_seconds": 300,
+      "checked": "2026-12-13",
+      "note": "Photo + our voice track in, a singing or talking person out; the prompt steers movement and camera. To test for moving singers (Tomas, 2026-12-13: the Atmee singer is too stiff)."
+    },
+    "kling-lipsync": {
+      "provider": "Kuaishou",
+      "host": "fal",
+      "endpoint": "fal: fal-ai/kling-video/lipsync/audio-to-video",
+      "usd_per_second": {"720p": 0.014},
+      "billing": "per input second, rounded up to 5 s steps",
+      "max_seconds": 10,
+      "checked": "2026-12-13",
+      "note": "Puts our voice track on the lips of an existing 720p or 1080p clip of 2 to 10 s. The cheap second step after a moving shot."
+    },
+    "sync-lipsync-3": {
+      "provider": "sync.",
+      "host": "WaveSpeed",
+      "endpoint": "sync/lipsync-3",
+      "usd_per_second": {"default": 0.135},
+      "billing": "per second of voice, rounded up",
+      "checked": "2026-12-13",
+      "note": "Video-to-video lip sync: redoes only the mouth of an existing shot to our voice. Rated best on hard shots (side faces, head turns, low light) in 2026 comparisons. For moving talking shots."
+    },
+    "pruna-lipsync": {
+      "provider": "Pruna AI (P-Video 2 Pro)",
+      "host": "WaveSpeed",
+      "endpoint": "pruna-ai/p-video-2-pro/lipsync",
+      "usd_per_second": {"default": 0.025},
+      "billing": "per second of the shorter of video and voice, rounded up, at most 60 s",
+      "checked": "2026-12-13",
+      "note": "Video-to-video lip sync at a fifth of sync-3's price; quality on moving shots not known yet."
+    },
+    "pika-sync-3": {
+      "provider": "sync.",
+      "host": "Pika (api.dev.pika.art)",
+      "endpoint": "pika: sync/sync-3/avatar",
+      "usd_per_second": {"default": 0.1397},
+      "billing": "$8.379 per minute of output; only finished jobs are charged",
+      "checked": "2026-12-13",
+      "note": "STANDARD lip sync after a MAGI-2 moving shot. Talk test 2026-12-13 (car at dawn, 24 s): Astra lips 4/5 (MAGI-2 alone 2/5); Tomas: \"lipsync is very good\". Same Sync 3 as on WaveSpeed, paid from the Pika balance. Fields: video_url, audio_url, sync_mode."
+    },
+    "pika-kling-lipsync": {
+      "provider": "Kuaishou",
+      "host": "Pika (api.dev.pika.art)",
+      "endpoint": "pika: kling/kling-lipsync/avatar",
+      "usd_per_second": {"default": 0.012},
+      "billing": "per second; only finished jobs are charged",
+      "checked": "2026-12-13",
+      "note": "Kling LipSync on the Pika balance: cheapest video-to-video lip sync. Needs sound_end_time in ms."
     },
     "longcat-video-avatar-1.6": {
       "provider": "Meituan",
@@ -99,10 +155,11 @@
   "routes": [
     {"scene": "real-james", "what": "Real James: hook, intro, outro", "model": "clip-library"},
     {"scene": "graphics", "what": "Chalkboard, charts, captions, quizzes, motion graphics", "model": "hyperframes-code"},
-    {"scene": "presenter", "what": "Presenter speaking our script (not James)", "model": "atmee", "resolution": "720p"},
+    {"scene": "talking-shot", "what": "An AI person talking on camera, moving (not James): hooks, short talks, up to 15 s a shot", "model": "magi-2", "resolution": "1080p", "then": "pika-sync-3", "status": "standard (Tomas, 2026-12-13: lip sync very good)"},
+    {"scene": "presenter", "what": "A long, still presenter take speaking our script (not James)", "model": "atmee", "resolution": "720p"},
     {"scene": "long-talking-take", "what": "One talking take over 15 s", "model": "longcat-video-avatar-1.6", "resolution": "720p"},
-    {"scene": "dialogue", "what": "Short dialogue between two people, our voice lines", "model": "magi-2", "resolution": "1080p"},
-    {"scene": "sung", "what": "Sung shots in song films", "model": "magi-2", "alternative": "atmee"},
+    {"scene": "dialogue", "what": "Short dialogue between two people, our voice lines", "model": "magi-2", "resolution": "1080p", "then": "pika-sync-3"},
+    {"scene": "sung", "what": "Sung shots in song films", "model": "magi-2", "then": "pika-sync-3", "alternative": "atmee", "status": "Sync 3 on singing still to be checked in the pilot"},
     {"scene": "b-roll", "what": "Scenes without speech: places, actions", "model": "pika-h3-flex", "resolution": "768p"},
     {"scene": "same-face", "what": "Same character across several silent shots", "model": "pika-reference-to-video", "resolution": "768p"},
     {"scene": "natural-sound", "what": "Scenes with natural sound: café, street, office", "model": "happyhorse-1.1", "resolution": "720p"},

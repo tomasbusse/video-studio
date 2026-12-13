@@ -1,0 +1,143 @@
+{
+ "slug": "car-dawn",
+ "request": "requests/talk-test/car-dawn.json",
+ "cap_usd": 9.0,
+ "routes": [
+  {
+   "id": "magi-alone",
+   "label": "MAGI-2 alone",
+   "status": "made",
+   "usd": 2.0
+  },
+  {
+   "id": "sync3",
+   "label": "A: MAGI-2 + Sync 3 lip sync",
+   "model": "sync/lipsync-3",
+   "host": "wavespeed",
+   "estimate_usd": 3.375,
+   "status": "skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)"
+  },
+  {
+   "id": "pika-sync3",
+   "label": "A: MAGI-2 + Sync 3 lip sync (on Pika)",
+   "model": "sync/sync-3/avatar",
+   "host": "pika",
+   "estimate_usd": 3.4925,
+   "status": "made",
+   "usd": 3.4925,
+   "r2": "work/talk-test/car-dawn/pika-sync3.mp4"
+  },
+  {
+   "id": "kling",
+   "label": "C: MAGI-2 + Kling lip sync",
+   "model": "kling/kling-lipsync/avatar",
+   "host": "pika",
+   "estimate_usd": 0.3,
+   "status": "failed: Pika job media_b62769cb-c991-466a-9894-def3f1b5c625 failed: {'code': 'content_moderation', 'message': 'Failure to pass the risk control system'}"
+  },
+  {
+   "id": "pruna",
+   "label": "B: MAGI-2 + P-Video lip sync",
+   "model": "pruna-ai/p-video-2-pro/lipsync",
+   "host": "wavespeed",
+   "estimate_usd": 0.625,
+   "status": "skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)"
+  }
+ ],
+ "problems": [
+  "sync3: skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)",
+  "kling: Pika job media_b62769cb-c991-466a-9894-def3f1b5c625 failed: {'code': 'content_moderation', 'message': 'Failure to pass the risk control system'}",
+  "pruna: skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)"
+ ],
+ "started": "2026-12-13T14:18:07Z",
+ "seconds": 23.618,
+ "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
+ "estimate_usd": 11.29,
+ "estimate_parts": {
+  "shots": 2.0,
+  "sync3": 3.375,
+  "pika-sync3": 3.4925,
+  "kling": 0.3,
+  "pruna": 0.625,
+  "astra": 1.5
+ },
+ "balances": {
+  "wavespeed": 0.129496,
+  "pika": 17.9284
+ },
+ "scores": {
+  "magi-alone": {
+   "lip_sync": 2,
+   "movement": 4,
+   "camera": 4,
+   "likeness": 4,
+   "overall": 3,
+   "glitches": [
+    "0.0–1.6s: Mouth movements follow the general speech rhythm but not the individual sounds of 'Having driven all night.'",
+    "1.8–3.1s: Smiling and rounded lip shapes do not accurately match 'I'm almost home.'",
+    "2.5–4.5s: The road appears to run away from the side window rather than ahead of the car, making the driving geometry implausible.",
+    "3.7–5.0s: He mostly holds a broad, toothy smile instead of articulating 'Look at that sky!'",
+    "5.2–5.9s: Mouth opens and moves during the audible pause.",
+    "6.0–8.6s: Lip shapes and closures drift against 'Leaving the city at midnight, I wasn't sure I'd make it,' particularly during the head turns.",
+    "9.0–10.0s: Mouth initially stays closed as 'But here I am' begins, then opens late.",
+    "10.2–11.3s: Insufficient articulation for 'tired but happy'; lips settle into a closed smile too early.",
+    "11.7s: Abrupt cut resets the camera distance, lighting, scenery and apparent facial proportions.",
+    "12.0–13.5s: Mouth shapes do not consistently follow 'a quick tip for your English'; rounded open mouth continues into the pause.",
+    "13.0–13.4s: Raised fingers briefly look soft and indistinct as the hand leaves the wheel.",
+    "13.7–15.4s: The mouth closes mid-phrase and reopens late during 'start with a participle.'",
+    "15.0–15.5s: Gesturing fingers briefly blur together as the hand returns to the wheel.",
+    "15.8–17.4s: Lip closures do not match 'Having finished my coffee,' particularly as he turns away.",
+    "17.5–18.7s: Pronounced open-mouth movement continues after 'I left' into the pause.",
+    "19.0–20.8s: Mouth timing drifts through 'Feeling tired, I stopped for a break,' with missing closures on the consonants.",
+    "20.9–21.3s: Rounded speaking movements continue during the pause before 'Easy, right?'",
+    "21.7–22.4s: Lips close before the end of 'Easy, right?' and resume moving during the following silence.",
+    "22.8–23.4s: Lips hold a closed smile through much of 'See you down the road!'",
+    "23.3–23.6s: A blurred pointing finger enters the foreground and the clip ends before the gesture resolves."
+   ],
+   "best_seconds": {
+    "start": 5.9,
+    "end": 9.9
+   },
+   "verdict": "The cinematic push-in and convincing presenter are promising, but the visibly mismatched speech makes this unsuitable for a paid English lesson without a lip-sync pass.",
+   "usd": 0.131968,
+   "input_tokens": 10986
+  },
+  "pika-sync3": {
+   "lip_sync": 4,
+   "movement": 3,
+   "camera": 3,
+   "likeness": 4,
+   "overall": 3,
+   "glitches": [
+    "0.0–11.5s: The motorway runs towards the horizon through the side window, making the car appear to be travelling sideways.",
+    "0.4–0.9s: The mouth softens and loses definition as he turns towards the camera.",
+    "2.8–4.2s: The descending window reflection passes across his face and jacket, producing an odd moving boundary.",
+    "3.8–5.6s: His broad, nearly fixed toothy smile makes the articulation of 'Look at that sky!' less convincing.",
+    "7.4–7.9s: The lips briefly look unnaturally rounded and soft during the head turn.",
+    "11.6s: Abrupt cut from close-up to wide shot; the road orientation, scenery, sunlight and facial appearance change noticeably.",
+    "13.0–13.4s: The gesturing fingers become blurred and indistinct against the steering wheel.",
+    "14.8–15.5s: A very similar hand gesture repeats, with slightly smeared fingertips as the hand returns to the wheel.",
+    "16.4–17.0s: The mouth and teeth briefly lose definition during the turn into profile.",
+    "18.4–18.9s: The raised hand blurs into the foreground before dropping out of view.",
+    "21.3–21.7s: The exposed teeth look unusually uniform and slightly unstable during 'Easy'.",
+    "23.3–23.6s: A large, blurred pointing finger enters the foreground and the shot ends mid-gesture."
+   ],
+   "best_seconds": {
+    "start": 17.2,
+    "end": 22.4
+   },
+   "verdict": "The lip sync is convincing enough for a lesson, but the impossible road perspective, repetitive gestures and abrupt change of shot give away the artificial footage.",
+   "usd": 0.132664,
+   "input_tokens": 12128
+  }
+ },
+ "reel": "work/talk-test/car-dawn/reel.mp4",
+ "reel_order": [
+  "magi-alone",
+  "pika-sync3"
+ ],
+ "spent_usd": 7.5,
+ "finished": "2026-12-13T14:40:03Z",
+ "spent_usd_counted": 6.0572,
+ "spent_note": "Paid in all about $7.50 of the $9 cap: MAGI-2 shots $2.00 (WaveSpeed), Sync 3 part a $1.62 on WaveSpeed before its credit ran out (run 1), Sync 3 on Pika $3.49 (run 4), Astra about $0.39 (three scores). Kling LipSync on Pika failed twice and was not charged (end time past the voice, then Kling's content check). Runs 5-6 counted too little after a refund bug, fixed in tools/talk_test.py. Tomas 2026-12-13: Sync 3 \"lipsync is very good\" -> the standard route."
+}
