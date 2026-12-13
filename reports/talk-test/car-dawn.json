@@ -28,7 +28,7 @@
   "sync3: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}",
   "pruna: POST https://api.wavespeed.ai/api/v3/pruna-ai/p-video-2-pro/lipsync: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
  ],
- "started": "2026-12-13T13:51:51Z",
+ "started": "2026-12-13T14:02:58Z",
  "seconds": 23.618,
  "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
  "estimate_usd": 6.9,
@@ -41,44 +41,45 @@
  "scores": {
   "magi-alone": {
    "lip_sync": 2,
-   "movement": 3,
+   "movement": 4,
    "camera": 4,
    "likeness": 4,
    "overall": 3,
    "glitches": [
-    "0.0–1.7s: The opening mouth movements are too broad and do not consistently match 'Having driven all night'.",
-    "2.4–3.3s: The descending window creates a distracting moving band across his face and mouth.",
-    "3.7–4.8s: He alternates between a fixed toothy smile and an exaggerated open mouth rather than clearly articulating 'Look at that sky!'",
-    "5.0–5.8s: His mouth remains open in a grin during the audible breathing pause.",
-    "6.3–7.4s: The lips settle into a smile while the narration continues, particularly during the turn towards the road.",
-    "7.5–8.6s: Rounded lips and exposed teeth do not convincingly track 'wasn't sure I'd make it'.",
-    "9.0–9.4s: His lips are initially closed as 'But here I am' begins.",
-    "10.3–11.2s: The jaw opens and closes in a simplified cycle that misses the consonants in 'tired but happy'.",
-    "11.6–11.7s: Abrupt cut resets the camera position, lighting, scenery and apparent facial proportions; the road visible through the side window changes orientation.",
-    "12.9–13.5s: The raised hand briefly blurs, with indistinct fingertips as it returns to the steering wheel.",
-    "13.0–14.5s: Mouth shapes continue through the phrase break and do not clearly match 'start with a participle'.",
-    "14.9–15.5s: The second hand gesture has soft, smeared finger edges and an unusually quick return to the wheel.",
-    "16.2–17.0s: The lips briefly close during the spoken example, then reopen abruptly as his head turns.",
-    "18.3–18.9s: The foreground hand becomes soft and indistinct; the mouth opens disproportionately wide for the accompanying speech.",
-    "19.0–19.5s: The mouth settles into a near-closed smile during 'Feeling tired'.",
-    "20.5–21.1s: A blurred hand enters the lower-right edge; his lips continue forming syllables after 'break' during the pause.",
-    "21.2–21.7s: The exaggerated rounded mouth does not convincingly form 'Easy, right?'",
-    "22.1–22.8s: He starts visibly articulating the farewell before the recorded voice begins it.",
-    "22.9–23.6s: His lips close into a smile while 'down the road' is still audible; the raised finger is blurred and the gesture is cut off."
+    "0.0–1.6s: Mouth movements follow the general speech rhythm but not the individual sounds of 'Having driven all night.'",
+    "1.8–3.1s: Smiling and rounded lip shapes do not accurately match 'I'm almost home.'",
+    "2.5–4.5s: The road appears to run away from the side window rather than ahead of the car, making the driving geometry implausible.",
+    "3.7–5.0s: He mostly holds a broad, toothy smile instead of articulating 'Look at that sky!'",
+    "5.2–5.9s: Mouth opens and moves during the audible pause.",
+    "6.0–8.6s: Lip shapes and closures drift against 'Leaving the city at midnight, I wasn't sure I'd make it,' particularly during the head turns.",
+    "9.0–10.0s: Mouth initially stays closed as 'But here I am' begins, then opens late.",
+    "10.2–11.3s: Insufficient articulation for 'tired but happy'; lips settle into a closed smile too early.",
+    "11.7s: Abrupt cut resets the camera distance, lighting, scenery and apparent facial proportions.",
+    "12.0–13.5s: Mouth shapes do not consistently follow 'a quick tip for your English'; rounded open mouth continues into the pause.",
+    "13.0–13.4s: Raised fingers briefly look soft and indistinct as the hand leaves the wheel.",
+    "13.7–15.4s: The mouth closes mid-phrase and reopens late during 'start with a participle.'",
+    "15.0–15.5s: Gesturing fingers briefly blur together as the hand returns to the wheel.",
+    "15.8–17.4s: Lip closures do not match 'Having finished my coffee,' particularly as he turns away.",
+    "17.5–18.7s: Pronounced open-mouth movement continues after 'I left' into the pause.",
+    "19.0–20.8s: Mouth timing drifts through 'Feeling tired, I stopped for a break,' with missing closures on the consonants.",
+    "20.9–21.3s: Rounded speaking movements continue during the pause before 'Easy, right?'",
+    "21.7–22.4s: Lips close before the end of 'Easy, right?' and resume moving during the following silence.",
+    "22.8–23.4s: Lips hold a closed smile through much of 'See you down the road!'",
+    "23.3–23.6s: A blurred pointing finger enters the foreground and the clip ends before the gesture resolves."
    ],
    "best_seconds": {
-    "start": 5.8,
-    "end": 8.8
+    "start": 5.9,
+    "end": 9.9
    },
-   "verdict": "The warm tracking shot and convincing face look professional, but the mismatched lips and pauses make it unsuitable for a finished English lesson.",
-   "usd": 0.128456,
-   "input_tokens": 10802
+   "verdict": "The cinematic push-in and convincing presenter are promising, but the visibly mismatched speech makes this unsuitable for a paid English lesson without a lip-sync pass.",
+   "usd": 0.131968,
+   "input_tokens": 10986
   }
  },
  "reel": "work/talk-test/car-dawn/reel.mp4",
  "reel_order": [
   "magi-alone"
  ],
- "spent_usd": 5.5035,
- "finished": "2026-12-13T13:52:58Z"
+ "spent_usd": 5.507,
+ "finished": "2026-12-13T14:04:12Z"
 }
