@@ -177,3 +177,36 @@ def test_a_low_balance_skips_for_free_and_a_half_paid_model_gives_back_its_unpai
     assert status["kl"] == "made"
     # paid: two shots, Sync 3 on part a only (3 s), Kling on 6 s, Astra twice (MAGI alone, Kling)
     assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 6 * 0.012 + 0.02)
+
+
+@needs_ffmpeg
+def test_a_half_paid_model_skipped_for_balance_on_a_rerun_gives_back_its_unpaid_part(tmp_path):
+    def ff(*a):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *map(str, a)], check=True)
+    ff("-f", "lavfi", "-i", "testsrc=size=640x360:rate=30:duration=5", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+       tmp_path / "v.mp4")
+    ff("-f", "lavfi", "-i", "color=c=gray:size=640x360", "-frames:v", "1", tmp_path / "s.jpg")
+    req = {"slug": "t", "cap_usd": 9, "image": "in/s.jpg", "out": "o", "voice": "Charon",
+           "parts": [{"id": "a", "text": "one two three", "prompt": "{words}"},
+                     {"id": "b", "text": "four five six", "prompt": "{words}"}],
+           "lipsync": [{"id": "ws3", "label": "WS", "model": "sync/lipsync-3"}]}
+    rp = tmp_path / "req.json"
+    rp.write_text(json.dumps(req))
+    r2 = FakeR2({"in/s.jpg": (tmp_path / "s.jpg").read_bytes()})
+    # An older run held all of Sync 3 (True), paid part a, then ran out of credit.
+    r2.store["o/state.json"] = json.dumps({"spent_usd": 8 * 0.08 + 6 * 0.135,
+                                           "shot-a": {"charged": True}, "shot-b": {"charged": True},
+                                           "ws3": {"charged": True, "part-a": {"job": "j1"}}}).encode()
+
+    def speaker(text, voice, out, language=None):
+        ff("-f", "lavfi", "-i", "sine=frequency=300:duration=3", "-ar", "48000", "-ac", "2", out)
+
+    def scorer(path, label):
+        return ({"lip_sync": 2, "movement": 4, "camera": 4, "likeness": 4, "overall": 3, "glitches": [],
+                 "best_seconds": {"start": 0, "end": 3}, "verdict": "x"}, {"input_tokens": 5}, 0.01)
+    rep = tt.run(rp, tmp_path / "out", r2mod=r2, shot_maker=lambda p, c, s: tmp_path / "v.mp4",
+                 lips_maker=lambda *a: pytest.fail("must not submit"), speaker=speaker, scorer=scorer,
+                 balance_checker=lambda host: 0.1)
+    assert rep["routes"][-1]["status"].startswith("skipped: wavespeed balance")
+    # the shots were already held; part b of Sync 3 (3 s) is given back, Astra scores MAGI alone
+    assert rep["spent_usd"] == pytest.approx(8 * 0.08 + 3 * 0.135 + 0.01)

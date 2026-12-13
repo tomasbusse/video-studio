@@ -379,8 +379,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
                     entry["status"] = f"skipped: {host} balance ${bal:.2f}, needs ${need:.2f} (nothing paid)"
                     report["problems"].append(f"{ls['id']}: {entry['status']}")
                     print(f"SKIPPED {ls['id']}: {entry['status']}", flush=True)
-                    if not st.started_a_job(state.get(ls["id"])):
-                        release(ls["id"], lips_est[ls["id"]])
+                    release(ls["id"], lips_est[ls["id"]], need)   # give back what is held for the unpaid parts
                     continue
             if not reserve(ls["id"], lips_est[ls["id"]]):
                 entry["status"] = "skipped: over the cap"
