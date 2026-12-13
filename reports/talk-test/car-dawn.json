@@ -13,30 +13,58 @@
    "id": "sync3",
    "label": "A: MAGI-2 + Sync 3 lip sync",
    "model": "sync/lipsync-3",
+   "host": "wavespeed",
    "estimate_usd": 3.375,
-   "status": "failed: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
+   "status": "skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)"
+  },
+  {
+   "id": "pika-sync3",
+   "label": "A: MAGI-2 + Sync 3 lip sync (on Pika)",
+   "model": "sync/sync-3/avatar",
+   "host": "pika",
+   "estimate_usd": 3.4925,
+   "status": "made",
+   "usd": 3.4925,
+   "r2": "work/talk-test/car-dawn/pika-sync3.mp4"
+  },
+  {
+   "id": "kling",
+   "label": "C: MAGI-2 + Kling lip sync",
+   "model": "kling/kling-lipsync/avatar",
+   "host": "pika",
+   "estimate_usd": 0.3,
+   "status": "skipped: over the cap"
   },
   {
    "id": "pruna",
    "label": "B: MAGI-2 + P-Video lip sync",
    "model": "pruna-ai/p-video-2-pro/lipsync",
+   "host": "wavespeed",
    "estimate_usd": 0.625,
-   "status": "failed: POST https://api.wavespeed.ai/api/v3/pruna-ai/p-video-2-pro/lipsync: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"} (no job started, nothing paid)"
+   "status": "skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)"
   }
  ],
  "problems": [
-  "sync3: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}",
-  "pruna: POST https://api.wavespeed.ai/api/v3/pruna-ai/p-video-2-pro/lipsync: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
+  "sync3: skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)",
+  "kling: skipped, $9.00 + $0.30 would pass the cap",
+  "pruna: skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)",
+  "Astra did not score pika-sync3: the cap is reached"
  ],
- "started": "2026-12-13T14:02:58Z",
+ "started": "2026-12-13T14:08:30Z",
  "seconds": 23.618,
  "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
- "estimate_usd": 6.9,
+ "estimate_usd": 11.29,
  "estimate_parts": {
   "shots": 2.0,
   "sync3": 3.375,
+  "pika-sync3": 3.4925,
+  "kling": 0.3,
   "pruna": 0.625,
-  "astra": 0.9
+  "astra": 1.5
+ },
+ "balances": {
+  "wavespeed": 0.129496,
+  "pika": 17.7875
  },
  "scores": {
   "magi-alone": {
@@ -78,8 +106,9 @@
  },
  "reel": "work/talk-test/car-dawn/reel.mp4",
  "reel_order": [
-  "magi-alone"
+  "magi-alone",
+  "pika-sync3"
  ],
- "spent_usd": 5.507,
- "finished": "2026-12-13T14:04:12Z"
+ "spent_usd": 8.9995,
+ "finished": "2026-12-13T14:12:34Z"
 }
