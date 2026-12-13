@@ -105,3 +105,18 @@ def test_sources_can_come_from_several_roots(tmp_path):
     assert lu.find_source(row("a", "stock", "local/a.mp4"), roots) == tmp_path / "mac/local/a.mp4"
     assert lu.find_source(row("b", "stock", "drive/b.mp4"), roots) == tmp_path / "backup/drive/b.mp4"
     assert lu.find_source(row("c", "stock", "drive/c.mp4"), roots) is None
+
+
+def test_progress_bar_reads_the_log():
+    import library_progress as lp
+    log = ("manifest 1202 clips | already in R2: 10 clips | to send: 1560 files, 32.50 GB | not on disk: 0\n"
+           "1/1560 library/a.mp4 5 MB | 0.01 of 32.50 GB | 4.0 MB/s | about 135 min left\n"
+           "FAILED library/x.mp4: r2: curl failed (22)\n"
+           "400/1560 library/b.mp4 9 MB | 8.12 of 32.50 GB | 11.3 MB/s | about 36 min left\n")
+    line, finished = lp.status(log)
+    assert not finished and "25%" in line and "8.1 of 32.5 GB" in line and "400/1560" in line
+    assert "about 36 min left" in line and "1 failed" in line
+    line, finished = lp.status(log + "done: 1202 of 1202 clips in R2, 1 failed, 0 not on disk\n")
+    assert finished and "100%" in line and "1202 of 1202" in line
+    assert lp.status("")[0].startswith("waiting")
+    assert lp.bar(0.5, 10) == "█████░░░░░"
