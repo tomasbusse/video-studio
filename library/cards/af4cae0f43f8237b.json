@@ -1,0 +1,74 @@
+{
+ "id": "af4cae0f43f8237b",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.08952,
+ "clip_seconds": 10.8,
+ "summary": "James explains in German that personal reasons for learning English include holidays, getting by in a hotel and ordering in a restaurant.",
+ "james_on_camera": true,
+ "people": "James, seated, wearing a dark navy button-down shirt and gesturing with both hands.",
+ "speech_language": "de",
+ "transcript": "Englisch lernen aus ganz persönlichen Gründen. Ähm, Urlaub, ja. Also, wie komme ich klar in einem Hotel oder wie bestelle ich in einem Restaurant?",
+ "setting": "Office or study with books on a low shelf, a wooden desk, a lit adjustable desk lamp, a green glass container and bright windows behind James.",
+ "shot": "mixed",
+ "camera": "cut sequence",
+ "on_screen_text": "None.",
+ "sound": "Clear German speech, audible breaths and faint room tone; no music.",
+ "quality_score": 4,
+ "quality_flags": [
+  "embedded-fade-to-white"
+ ],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 2.8,
+   "use": "Short German hook introducing personal motivations for learning English."
+  },
+  {
+   "start": 3.88,
+   "end": 5.32,
+   "use": "Brief holiday motivation soundbite: “Urlaub, ja.”"
+  },
+  {
+   "start": 5.56,
+   "end": 8.52,
+   "use": "German lead-in to a practical hotel English lesson."
+  },
+  {
+   "start": 5.56,
+   "end": 10.8,
+   "use": "Combined hotel and restaurant questions; retain the full audio and cover the outgoing picture fade if necessary."
+  },
+  {
+   "start": 0,
+   "end": 10.8,
+   "use": "Complete German interview excerpt introducing holiday English and everyday travel situations."
+  }
+ ],
+ "good_for": [
+  "German-language lesson hook",
+  "Presenter introduction to travel English",
+  "Personal motivation for learning English",
+  "Hotel English lesson introduction",
+  "Restaurant English lesson introduction",
+  "Interview cutaway of James gesturing"
+ ],
+ "tags": [
+  "james",
+  "james-oton",
+  "interview-de",
+  "trainer-talking-head",
+  "deutsch",
+  "englisch-lernen",
+  "persönliche-gründe",
+  "motivation",
+  "urlaub",
+  "reiseenglisch",
+  "hotel",
+  "restaurant",
+  "bestellen",
+  "travel-english",
+  "office",
+  "gestures"
+ ],
+ "notes": "The supplied transcript omits the audible “Ähm” before “Urlaub.” No direct Sie or du address occurs; the examples are phrased in the first person. James looks mostly just off camera rather than directly into the lens. The angled close-up is a deliberate second camera angle, not a single stray frame: the frontal medium close-up cuts to a tight side close-up at 1.28 s and returns at 3.28 s. An embedded fade to white begins around 10.40 s while the final word is being spoken; there is virtually no clean tail. Use a cutaway over the ending if the fade is unsuitable. James is visible throughout. Clear, well-lit interview footage, better suited to synchronous presenter use than generic office B-roll because his mouth is visibly moving."
+}

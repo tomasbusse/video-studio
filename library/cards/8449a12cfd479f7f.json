@@ -1,0 +1,68 @@
+{
+ "id": "8449a12cfd479f7f",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.071064,
+ "clip_seconds": 15.04,
+ "summary": "A slow push-in across a sunlit office desk moves past an open laptop and steaming coffee cup towards a desk calendar marked with a bright red sticky note.",
+ "james_on_camera": false,
+ "people": "No people visible.",
+ "speech_language": "none",
+ "transcript": "",
+ "setting": "Unoccupied modern office with a wooden desk, open laptop, coffee cup and saucer, loose documents, black pen, spiral-bound desk calendar, office chairs and large windows overlooking an out-of-focus cityscape. Warm sunlight streams in from the upper left.",
+ "shot": "mixed",
+ "camera": "zoom",
+ "on_screen_text": "The laptop displays an email-style interface with illegible text. The calendar shows '01' and numerous visible date numbers, including repeated and incorrectly ordered numbers. The weekday headings are garbled. The red sticky note is blank. No captions or titles.",
+ "sound": "silence",
+ "quality_score": 3,
+ "quality_flags": [
+  "ai-generated",
+  "ai-glitch",
+  "incorrect-calendar-dates",
+  "garbled-text",
+  "no-audio"
+ ],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 4.5,
+   "use": "Strong establishing shot of an office workstation; ideal for introducing an email or workplace communication lesson."
+  },
+  {
+   "start": 4.5,
+   "end": 7.5,
+   "use": "Closer office detail with rising coffee steam, laptop and red reminder note; suitable for a short voice-over bridge about deadlines or follow-ups."
+  }
+ ],
+ "good_for": [
+  "b-roll: office",
+  "b-roll: email",
+  "lesson opening",
+  "workplace communication",
+  "email follow-ups",
+  "deadline reminder",
+  "time management",
+  "voice-over background"
+ ],
+ "tags": [
+  "ai-generated",
+  "office",
+  "desk",
+  "laptop",
+  "email",
+  "inbox",
+  "coffee",
+  "steam",
+  "calendar",
+  "red sticky note",
+  "deadline",
+  "reminder",
+  "paperwork",
+  "business English",
+  "sunlight",
+  "city window",
+  "slow push-in",
+  "no people",
+  "silent"
+ ],
+ "notes": "The older caption misidentifies the calendar and sticky note: this is a freestanding spiral-bound desk calendar, not a wall calendar, and the red note is attached to the calendar, not the paperwork. The black circle is in the upper-right header above the date grid, not around a particular date. The camera makes a continuous smooth push-in from a medium desk composition to a calendar close-up, rather than remaining static. Contrary to the earlier text assessment, the calendar numbers become clearly visible and expose obvious AI errors: repeated dates, nonsensical ordering, multiple numbers in individual cells and malformed weekday headings. These become increasingly distracting from approximately 8 seconds onwards, especially in the final close-up. Use the opening portion only for a polished lesson; do not use the calendar as a teaching example. The laptop resembles an email interface, but its exact contents cannot be verified. No audio track. Confirmed duration 15.0417 seconds, 1920×1080, 24 fps."
+}

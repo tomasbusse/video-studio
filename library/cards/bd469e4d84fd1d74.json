@@ -1,0 +1,68 @@
+{
+ "id": "bd469e4d84fd1d74",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.077664,
+ "clip_seconds": 9.92,
+ "summary": "A woman sits at a desk using a laptop, moving her lips and gesturing towards the screen as if taking part in an online conversation.",
+ "james_on_camera": false,
+ "people": "One woman with long dark hair wearing a white T-shirt, seated at a desk.",
+ "speech_language": "none",
+ "transcript": "",
+ "setting": "Home-office-style workspace with a light wooden desk, muted grey-green wall, white laptop, blue-green drinking glass, notebooks, pen and partially visible plant.",
+ "shot": "medium",
+ "camera": "handheld",
+ "on_screen_text": "None.",
+ "sound": "silence",
+ "quality_score": 5,
+ "quality_flags": [],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 1.36,
+   "use": "Woman concentrating on her laptop and moving her fingers over the keyboard area."
+  },
+  {
+   "start": 1.36,
+   "end": 4.8,
+   "use": "Woman looks towards the screen, gestures briefly and returns her hand to the laptop; suitable for an online meeting example."
+  },
+  {
+   "start": 4.8,
+   "end": 8.88,
+   "use": "Expressive hand gesture followed by focused interaction with the laptop; useful for remote-working or online-learning B-roll."
+  },
+  {
+   "start": 0,
+   "end": 9.92,
+   "use": "Full uninterrupted shot of a woman apparently participating in an online conversation, suitable beneath narration."
+  }
+ ],
+ "good_for": [
+  "b-roll: home office",
+  "b-roll: remote working",
+  "b-roll: online English lesson",
+  "example of a video call",
+  "example of an online meeting",
+  "business communication",
+  "present perfect example under narration"
+ ],
+ "tags": [
+  "stock",
+  "home-office",
+  "remote-work",
+  "working-from-home",
+  "laptop",
+  "woman",
+  "online-class",
+  "video-call",
+  "virtual-meeting",
+  "business-english",
+  "gesturing",
+  "typing",
+  "desk",
+  "computer",
+  "present-perfect",
+  "silent-b-roll"
+ ],
+ "notes": "The previous caption broadly matches the scene but understates the apparent conversation: the woman repeatedly moves her lips and gestures towards the laptop rather than simply typing. The screen is not visible, so a video call or online class cannot be confirmed. An audio track exists, but it sounds silent throughout; no discernible room tone, speech, typing or music. Do not treat the visible lip movements as transcribable dialogue. Single continuous medium close-up with slight lateral camera drift, soft foreground objects and a well-focused face. A faint embossed mark on the laptop lid is not clearly identifiable. No cuts, subtitles or visible watermark. The final frame ends mid-gesture. Previously used in the signal-words-present-perfect lesson according to the supplied library notes."
+}

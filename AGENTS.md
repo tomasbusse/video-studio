@@ -14,10 +14,12 @@ read it directly. Two more files complete the rules, and nothing else is needed:
 | Path | Holds |
 |---|---|
 | `catalog/videos.jsonl` | One line per video we have or plan: what, where, status, cost, made with |
+| `library/clips.jsonl` | One line per library clip (1,202): kind, length, James's O-Ton facts, captions, its name in R2 |
 | `requests/<kind>/<slug>.json` | One request file per film to make (kinds: `lesson-page`, `lesson-youtube`, `music-long`, `music-short`, `promo`) |
 | `engines/` | The film makers: `course-test`, `chart`, `vocab`, `factory` (rented Hetzner server). Song films still live in englisch-music |
 | `docs/` | `RECIPES.md`, plus notes on single engines |
 | `.github/workflows/` | One workflow per kind of film (being built) |
+| `tools/`, `scripts/` | `r2.py` (signed R2 links), the library upload and list, the GitHub secrets copier |
 
 ## How a film is made
 
@@ -53,7 +55,7 @@ read it directly. Two more files complete the rules, and nothing else is needed:
 
 | Where | Holds |
 |---|---|
-| `video-factory-clips` (private): `library/<clip id>.mp4` | Each library clip once, named by its id in `manifest.jsonl` |
+| `video-factory-clips` (private): `library/<clip id>.<ext>`, `library/sheets/<clip id>.jpg` | Each library clip once, named by its id in `library/clips.jsonl`, and its 2x2 contact sheet |
 | `video-factory-clips`: `work/<film>/` | Drafts, renders, ledger, Astra's notes. Deleted after 30 days |
 | `video-factory-clips`: `films/<film>/v<n>/` | Finished versions: film, Short, poster, subtitles, card with what it was made with |
 | `lesson-films` (public, own web address) | Approved films only |
@@ -72,7 +74,8 @@ play films from R2 with a native `<video>` player; YouTube is the second home, n
 - `engines/course-test/build.py` reads clips from `CLIP_ROOT` on the Mac and the Gemini key from
   `video-generator/.env.local`. Both move to R2 and the environment.
 - `engines/chart/build.py` calls `~/apps/avatar-tests/pika.sh`.
-- The library clips are on the Simmonds BK drive until the one-time upload to R2.
+- The library clips are on the Simmonds BK drive until the one-time upload to R2 (`tools/library_upload.py`, run on
+  the Mac; it resumes where it stopped).
 - YouTube upload, and songs in ACE Music.
 
 When a cloud task reaches one of these, stop there, push what is done, and write in the pull request the exact

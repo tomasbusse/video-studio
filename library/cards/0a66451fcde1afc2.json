@@ -1,0 +1,65 @@
+{
+ "id": "0a66451fcde1afc2",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.090008,
+ "clip_seconds": 13.33,
+ "summary": "James explains in German that tailored learning material is introduced within the CEFR framework, emphasising his points with small hand gestures.",
+ "james_on_camera": true,
+ "people": "James, wearing a black blazer and black crew-neck T-shirt, with a small silver hoop earring.",
+ "speech_language": "de",
+ "transcript": "Ab da fließt das maßgeschneiderte Material ein. Aber immer eingebettet in den klaren CEFR-Rahmen.",
+ "setting": "Indoor talking-head setup against a plain off-white wall with a visible corner and soft shadows.",
+ "shot": "medium",
+ "camera": "static",
+ "on_screen_text": "none",
+ "sound": "German speech, audible breaths, faint room tone and a short burst of mechanical tapping at the end. No music.",
+ "quality_score": 3,
+ "quality_flags": [
+  "raw take",
+  "tight headroom",
+  "uneven framing",
+  "audible breaths",
+  "end handling noise"
+ ],
+ "best_segments": [
+  {
+   "start": 1.03,
+   "end": 5.07,
+   "use": "First complete German sentence introducing the use of tailored learning material."
+  },
+  {
+   "start": 5.59,
+   "end": 11.52,
+   "use": "German explanation that the material remains embedded in the CEFR framework, with the acronym spoken letter by letter."
+  },
+  {
+   "start": 1.03,
+   "end": 11.52,
+   "use": "Complete two-sentence explanation of the teaching method; use with original synchronous speech."
+  }
+ ],
+ "good_for": [
+  "German-language explanation of the teaching method",
+  "Personalised business English training",
+  "CEFR framework explanation",
+  "Course methodology overview",
+  "Presenter talking-head insert"
+ ],
+ "tags": [
+  "James",
+  "German speech",
+  "CEFR",
+  "maßgeschneidertes Material",
+  "personalised learning",
+  "teaching method",
+  "curriculum",
+  "language proficiency framework",
+  "trainer-talking-head",
+  "plain-background",
+  "black blazer",
+  "hand gestures",
+  "landscape",
+  "raw take"
+ ],
+ "notes": "The older caption is broadly correct, but this is a specific German-language explanation of the teaching method, not generic talking-head footage. James remains substantially facing the camera; there is no pronounced profile turn. He starts leaning close to the lens, steps back and then leans forward again. The top of his hair is frequently cropped, and the lighting is rather bright. His gestures are mostly low in frame. Trim the opening breath and repositioning before 1.03 s and the post-speech pause, reach towards the camera and tapping noise after 11.52 s. The second sentence sounds like 'klaren', though the pronunciation is slightly indistinct. CEFR is pronounced as separate English letter names. The opening 'Ab da' refers to preceding context, so this is better as part of a methodology explanation than a standalone introduction. The home-studio location and test-session purpose cannot be independently confirmed."
+}

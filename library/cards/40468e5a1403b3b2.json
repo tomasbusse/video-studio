@@ -1,0 +1,64 @@
+{
+ "id": "40468e5a1403b3b2",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.091624,
+ "clip_seconds": 20.55,
+ "summary": "James and another man wait in a training room while a woman demonstrates a laptop cue and gives German directions for a filmed scene.",
+ "james_on_camera": true,
+ "people": "James in a teal button-down shirt and grey trousers stands against the back wall; a man in a dark T-shirt, black trousers and black trainers with white stripes stands beside the table; a woman with long dark hair dressed in black briefly enters from the right and leans over the laptop.",
+ "speech_language": "de",
+ "transcript": "Frau: Du müsstest eigentlich gleich ... Ich mach gleich noch mal eine Aufnahme von hier, ich zoome rein und dann musst du von ... ich ... auf den ... ich halte auf den Laptop und du kommst dann, ähm, von hinten, klappst ihn zu und dann sagst du so was so: Jetzt genug der Worte, wir kümmern uns jetzt um dein Englisch, los geht's, und dann ...\nMann: Okay, ähm, ich glaube, als ich ...",
+ "setting": "Bright seminar or training room with white walls, parquet flooring, ceiling lights, a blank flip chart, an illuminated softbox on a stand and an open silver laptop on a rectangular table.",
+ "shot": "wide",
+ "camera": "handheld",
+ "on_screen_text": "None legible.",
+ "sound": "German speech with quiet room ambience, movement noises and a few light knocks; no music.",
+ "quality_score": 2,
+ "quality_flags": [
+  "other-person",
+  "visible-production-equipment",
+  "portrait-orientation",
+  "handheld-drift",
+  "off-camera-directions",
+  "cut-off-speech"
+ ],
+ "best_segments": [
+  {
+   "start": 2.67,
+   "end": 6.67,
+   "use": "Behind-the-scenes establishing shot of the two men waiting beside the laptop and studio light; mute original audio."
+  },
+  {
+   "start": 9.33,
+   "end": 12.0,
+   "use": "Behind-the-scenes insert of the woman reaching across the table to demonstrate the laptop cue."
+  },
+  {
+   "start": 12.67,
+   "end": 15.33,
+   "use": "Relatively steady two-person waiting shot before James raises his hand to his head; use muted."
+  }
+ ],
+ "good_for": [
+  "Behind-the-scenes montage",
+  "Making-of footage",
+  "Production setup",
+  "Rehearsing a filmed presentation"
+ ],
+ "tags": [
+  "James",
+  "behind-the-scenes",
+  "photo-shoot",
+  "video-production",
+  "rehearsal",
+  "German-directions",
+  "training-room",
+  "laptop",
+  "softbox",
+  "flip-chart",
+  "three-people",
+  "portrait-video",
+  "waiting"
+ ],
+ "notes": "The displayed video is portrait, 1080 × 1920, not landscape 1920 × 1080 as listed. Neither man has his back to the camera: the foreground man is mostly in profile and James faces generally towards the camera from the back wall. The foreground man's trainers are black with white stripes, not white. The earlier caption misses a third person: a woman enters at approximately 9.33 seconds and withdraws by 12.00 seconds. She gives production directions rather than delivering a lesson; the quoted German promotional line is hers, not James's. The laptop remains open throughout. James touches his hair and the back of his head around 15.67–18.67 seconds. A male reply begins at approximately 18.30 seconds and is cut off at the end; speaker attribution is uncertain. The final words are incomplete. Slight handheld reframing, prominent lighting equipment and substantial empty floor space make this unsuitable as finished lesson footage. Limited value as muted behind-the-scenes B-roll only."
+}

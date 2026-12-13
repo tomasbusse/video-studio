@@ -1,0 +1,75 @@
+{
+ "id": "3db8594aba67159d",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.099608,
+ "clip_seconds": 9.0,
+ "summary": "James explains in German that his company has enough experience to handle large projects involving 20, 30 or 40 employees, with a cutaway to a woman teaching in a classroom.",
+ "james_on_camera": true,
+ "people": "James, seated in a navy shirt; a woman wearing glasses, a rust-coloured sweater and a black skirt teaching in a classroom.",
+ "speech_language": "de",
+ "transcript": "Wir sind erfahren genug, um ein großes Projekt umzusetzen, sag ich mal zwanzig, dreißig, vierzig Mitarbeiter.",
+ "setting": "Office or study with books, bright windows, a wooden desk and a lit black desk lamp; then a bright classroom with green chalkboards, a flip chart and parquet flooring.",
+ "shot": "mixed",
+ "camera": "cut sequence",
+ "on_screen_text": "No titles or subtitles. Handwritten English notes on the classroom chalkboard, including a circled 'be allowed to'; other board and flip-chart writing is largely indistinct.",
+ "sound": "Clear German speech from James throughout, with faint room ambience and no audible music. His voice continues over the classroom cutaway.",
+ "quality_score": 4,
+ "quality_flags": [
+  "other-person",
+  "opening-fade",
+  "embedded-cutaway"
+ ],
+ "best_segments": [
+  {
+   "start": 0.36,
+   "end": 8.0,
+   "use": "Clean interview picture of James speaking and gesturing; retain the original audio from the beginning if using the complete sentence."
+  },
+  {
+   "start": 0.0,
+   "end": 5.88,
+   "use": "German sound bite about having sufficient experience to implement a large project; cover the opening fade if necessary."
+  },
+  {
+   "start": 5.88,
+   "end": 9.0,
+   "use": "Spoken example of project scale: 'sag ich mal zwanzig, dreißig, vierzig Mitarbeiter', with expansive hand gestures followed by classroom footage."
+  },
+  {
+   "start": 8.0,
+   "end": 9.0,
+   "use": "Brief classroom B-roll of a woman teaching beside a chalkboard; mute for independent reuse."
+  }
+ ],
+ "good_for": [
+  "German-language company introduction",
+  "Explaining experience and project capacity",
+  "Corporate language training for larger groups",
+  "Business vocabulary: experience, projects and employees",
+  "Listening practice: numbers and team sizes",
+  "Classroom teaching B-roll"
+ ],
+ "tags": [
+  "James",
+  "German",
+  "interview-de",
+  "talking-head",
+  "business-English",
+  "B2B",
+  "Firmen",
+  "Erfahrung",
+  "Projektmanagement",
+  "große Projekte",
+  "Mitarbeiter",
+  "Teams",
+  "Gruppengröße",
+  "Zahlen",
+  "corporate-training",
+  "classroom",
+  "teacher",
+  "chalkboard",
+  "office",
+  "hand-gestures"
+ ],
+ "notes": "James is visible from 0.00 to 8.00 seconds, confirming the supplied 88.89% figure. The older visual caption misses the hard cut at 8.00 seconds to a woman teaching; James's speech continues across that cut. The opening picture fades in from white over approximately 0.36 seconds, with speech already underway. James looks down and then slightly off-camera rather than consistently addressing the lens. The interview is a static medium close-up, followed by a wider classroom shot. The supplied transcript is accurate. No direct form of address occurs, so the 'Sie' register cannot be established from this excerpt. The wording gives employee numbers as examples, not a formally specified project-size range. There is very little audio tail after 'Mitarbeiter'; avoid trimming the ending. Use the original continuous audio and replace the final picture if a James-only sequence is required."
+}

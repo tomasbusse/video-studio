@@ -1,0 +1,17 @@
+{
+ "note": "Sample: Astra writes clip cards for 10 short clips of different kinds, so Tomas can judge the cards and the real cost before any batch.",
+ "model": "gpt-6.3-astra",
+ "cap_usd": 2,
+ "clips": [
+  "614aa96f6450c2ff",
+  "3db8594aba67159d",
+  "af4cae0f43f8237b",
+  "40468e5a1403b3b2",
+  "316c73c37f327ef5",
+  "8449a12cfd479f7f",
+  "0ac0528de3d5d9f0",
+  "3174d556c45687c7",
+  "0a66451fcde1afc2",
+  "bd469e4d84fd1d74"
+ ]
+}

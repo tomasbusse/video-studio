@@ -1,0 +1,67 @@
+{
+ "id": "614aa96f6450c2ff",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.085896,
+ "clip_seconds": 9.12,
+ "summary": "James explains in German that making phone calls seems to cause a great deal of anxiety for many people.",
+ "james_on_camera": true,
+ "people": "James, seated, wearing a dark navy button-down shirt, speaking to someone just off camera.",
+ "speech_language": "de",
+ "transcript": "Telefonate, also so, das scheint immer so, ähm, ganz viel Angst, ähm, zu bereiten für viele Menschen.",
+ "setting": "Office or study with books on a wooden surface, bright windows and a lit black adjustable desk lamp in the background.",
+ "shot": "mixed",
+ "camera": "cut sequence",
+ "on_screen_text": "None.",
+ "sound": "Clear German speech with natural breaths and faint room tone; no music.",
+ "quality_score": 4,
+ "quality_flags": [
+  "fade-to-white",
+  "tight-audio-cut"
+ ],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 9.12,
+   "use": "Complete German interview statement introducing anxiety about telephone calls; retain the ending fade or cover it with another visual."
+  },
+  {
+   "start": 0,
+   "end": 4.88,
+   "use": "Opening medium close-up of James introducing the topic of phone calls; suitable for a lesson hook."
+  },
+  {
+   "start": 4.88,
+   "end": 7.88,
+   "use": "Expressive side-angle close-up emphasizing anxiety, followed by a slight smile."
+  },
+  {
+   "start": 7.88,
+   "end": 8.6,
+   "use": "Wider return to the interview angle before the white fade begins."
+  }
+ ],
+ "good_for": [
+  "German-language lesson hook",
+  "Introducing telephone anxiety",
+  "Normalising learners' fear of making business calls",
+  "Presenter interview: barriers to speaking English",
+  "Introduction to telephone confidence training"
+ ],
+ "tags": [
+  "James",
+  "German",
+  "Telefonate",
+  "Angst vor Telefonaten",
+  "Hemmungen",
+  "Sprechangst",
+  "telephone anxiety",
+  "business English",
+  "phone calls",
+  "learner confidence",
+  "interview-de",
+  "trainer-talking-head",
+  "office",
+  "two-camera interview"
+ ],
+ "notes": "The supplied transcript omits the additional 'so' after 'also' and both audible 'ähm' fillers. There is no direct form of address, so the stated Sie register cannot be established from this excerpt. James looks mostly off camera rather than directly into the lens. The profile view is a sustained three-second shot, not a single frame: hard cuts at 4.88 and 7.88 seconds. The final shot is slightly wider than the opening. A baked-in fade to white starts around 8.60 seconds and continues through the final word, leaving virtually no clean tail. Speech starts immediately, with little editing handle at either end. Good interview footage, but not literal phone-call B-roll: no telephone is visible or used."
+}

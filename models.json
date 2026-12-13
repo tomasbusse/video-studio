@@ -10,7 +10,7 @@
     "clip-library": {
       "provider": "our own footage",
       "usd_per_second": {"any": 0.0},
-      "note": "1,202 clips in englisch-lehrer/videos/_index/manifest.jsonl; real James on camera in 71 clips"
+      "note": "1,202 clips, listed in library/clips.jsonl, kept in R2 under library/; real James on camera in 71 clips"
     },
     "hyperframes-code": {
       "provider": "HyperFrames (HTML to video), written by Astra or Claude",
@@ -86,9 +86,10 @@
     "gpt-6.3-astra": {
       "provider": "OpenAI",
       "kind": "watches and listens, writes text and code",
-      "usd_per_million_tokens": {"input": 8.0, "output": 40.0},
+      "usd_per_million_tokens": {"input": 8.0, "cached": 0.4, "output": 40.0, "long_input": 16.0, "long_cached": 0.8, "long_output": 60.0, "long_from_tokens": 272000},
       "usd_per_minute_of_video_watched": 0.40,
-      "note": "About 828 tokens a second of video at 2 frames a second."
+      "checked": "2026-12-13",
+      "note": "About 828 tokens a second of video at 2 frames a second (404 per 768x432 frame, 20 per second of sound). Above 272k input tokens the long rates apply to the whole request. Batch is half price."
     }
   },
   "retired": {
