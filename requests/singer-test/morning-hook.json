@@ -1,0 +1,29 @@
+{
+ "note": "Moving-singer test (Tomas, 2026-12-13: the singer just stares at the camera). The Future Perfect hook of By the Time the Morning Comes (song seconds 43.25-58.25), made 3 ways and scored by Astra against the old Atmee shots. Tomas picks the way for the participle clauses film.",
+ "slug": "morning-hook",
+ "inputs": "work/singer-test",
+ "cap_usd": 6,
+ "astra_model": "gpt-6.3-astra",
+ "routes": [
+  {
+   "id": "omnihuman",
+   "label": "A: OmniHuman 2",
+   "kind": "omnihuman",
+   "prompt": "He sings this line with warmth and feeling, like a live performance. Natural upper-body movement: he sways gently with the rhythm, breathes between phrases, turns his head slightly and lifts one hand on the word morning. The camera starts in a medium shot and slowly pushes in to a close-up while drifting a little to the left. Soft dawn light. His face stays clearly visible."
+  },
+  {
+   "id": "magi",
+   "label": "B: MAGI-2",
+   "kind": "magi",
+   "prompt": "Image 1 is the singer and Audio 1 is his singing voice. He sings exactly these words: \"{words}\". He sits at the wheel of a car on an empty highway at dawn, singing to the road ahead with feeling, then turns to the camera for the last words. The camera starts at the side window and tracks slowly forward to a three-quarter front view of his face. Warm sunrise light, shallow depth of field, cinematic. One continuous shot with no cuts. Only his voice, no other speech."
+  },
+  {
+   "id": "moving-lips",
+   "label": "C: HappyWan + Kling LipSync",
+   "kind": "moving-shot-lipsync",
+   "resolution": "720p",
+   "split_at": [8.3],
+   "prompt": "He stands and sings with feeling, swaying gently and moving one hand with the music. The camera moves in a slow half circle around him, from the front to a three-quarter side view, then pushes in a little. His face stays visible the whole time and his mouth moves softly. Dawn light. One continuous shot with no cuts."
+  }
+ ]
+}

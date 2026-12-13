@@ -1,0 +1,90 @@
+# Moving-singer test: one sung line made several ways (OmniHuman 2, MAGI-2, HappyWan + Kling LipSync), scored by
+# Astra against the old Atmee shot, joined into one reel. Start it by pushing a request file to requests/singer-test/
+# (any branch), or by hand with the file's path. The cap in the request is the most the run may spend; job ids are
+# kept in R2, so running it again waits for the same jobs and pays nothing twice.
+# Results: the reel and each clip as a workflow artifact and in R2 (<inputs>/out/<slug>/), the report in
+# reports/singer-test/<slug>.json, committed back to the same branch.
+name: Singer test
+
+on:
+  push:
+    paths: ["requests/singer-test/*.json"]
+  workflow_dispatch:
+    inputs:
+      request:
+        description: "Request file, e.g. requests/singer-test/morning-hook.json"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: singer-test-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find the request files
+        id: req
+        env:
+          INPUT: ${{ github.event.inputs.request }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$INPUT" ]; then files="$INPUT"
+          else
+            base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base="HEAD~1"
+            files="$(git diff --name-only --diff-filter=AM "$base" HEAD -- ':(glob)requests/singer-test/*.json' | tr '\n' ' ')"
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Requests: ${files:-none}"
+
+      - name: Install ffmpeg
+        if: steps.req.outputs.files != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+
+      - name: Make, score and join
+        if: steps.req.outputs.files != ''
+        env:              # the keys only in this step
+          FILES: ${{ steps.req.outputs.files }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          for k in FAL_KEY WAVESPEED_API_KEY OPENAI_API_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            [ -n "${!k}" ] || { echo "::error::$k is not set. Tomas runs scripts/github-secrets.sh on the Mac."; exit 1; }
+          done
+          for f in $FILES; do
+            slug="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['slug'])" "$f")"
+            echo "## $f" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/singer_test.py "$f" --out "out/$slug" | tee -a "$RUNNER_TEMP/out.txt"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -n 30 "$RUNNER_TEMP/out.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Keep the clips for 7 days
+        if: always() && steps.req.outputs.files != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: singer-test
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Commit the report to this branch
+        if: always() && steps.req.outputs.files != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/singer-test 2>/dev/null || true
+          git diff --cached --quiet && { echo "no report"; exit 0; }
+          git commit -m "Singer test report: ${{ steps.req.outputs.files }}"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -42,11 +42,12 @@
     "happywan": {
       "provider": "Alibaba",
       "host": "Pika, fal",
-      "usd_per_second": {"480p": 0.05, "1080p": 0.20},
+      "usd_per_second": {"480p": 0.05, "720p": 0.10, "1080p": 0.20},
       "max_seconds": 45,
       "released": "2026-12-07",
       "checked": "2026-12-13",
-      "note": "Wan and HappyHorse in one model; prices are fal's, Pika's API price not published. Not yet tested by us."
+      "endpoint": "fal: alibaba/happy-wan/image-to-video",
+      "note": "Wan and HappyHorse in one model; prices are fal's (half price until 2027-01-14; we budget the full price), Pika's API price not published. Not yet tested by us."
     },
     "magi-2": {
       "provider": "Sand AI",
@@ -54,6 +55,25 @@
       "usd_per_second": {"1080p": 0.08},
       "max_seconds": 30,
       "note": "Lip-synced our own voice lines on 2026-12-03 (reference-to-video); re-voiced talking shots on 2026-12-06, so always check the lips."
+    },
+    "omnihuman-2": {
+      "provider": "ByteDance",
+      "host": "fal",
+      "endpoint": "fal: bytedance/omnihuman/v2",
+      "usd_per_second": {"default": 0.105},
+      "max_seconds": 300,
+      "checked": "2026-12-13",
+      "note": "Photo + our voice track in, a singing or talking person out; the prompt steers movement and camera. To test for moving singers (Tomas, 2026-12-13: the Atmee singer is too stiff)."
+    },
+    "kling-lipsync": {
+      "provider": "Kuaishou",
+      "host": "fal",
+      "endpoint": "fal: fal-ai/kling-video/lipsync/audio-to-video",
+      "usd_per_second": {"720p": 0.014},
+      "billing": "per input second, rounded up to 5 s steps",
+      "max_seconds": 10,
+      "checked": "2026-12-13",
+      "note": "Puts our voice track on the lips of an existing 720p or 1080p clip of 2 to 10 s. The cheap second step after a moving shot."
     },
     "longcat-video-avatar-1.6": {
       "provider": "Meituan",
