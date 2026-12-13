@@ -93,6 +93,24 @@
       "checked": "2026-12-13",
       "note": "Video-to-video lip sync at a fifth of sync-3's price; quality on moving shots not known yet."
     },
+    "pika-sync-3": {
+      "provider": "sync.",
+      "host": "Pika (api.dev.pika.art)",
+      "endpoint": "pika: sync/sync-3/avatar",
+      "usd_per_second": {"default": 0.1397},
+      "billing": "$8.379 per minute of output; only finished jobs are charged",
+      "checked": "2026-12-13",
+      "note": "The same Sync 3 lip sync as on WaveSpeed, paid from the Pika balance. Fields: video_url, audio_url, sync_mode."
+    },
+    "pika-kling-lipsync": {
+      "provider": "Kuaishou",
+      "host": "Pika (api.dev.pika.art)",
+      "endpoint": "pika: kling/kling-lipsync/avatar",
+      "usd_per_second": {"default": 0.012},
+      "billing": "per second; only finished jobs are charged",
+      "checked": "2026-12-13",
+      "note": "Kling LipSync on the Pika balance: cheapest video-to-video lip sync. Needs sound_end_time in ms."
+    },
     "longcat-video-avatar-1.6": {
       "provider": "Meituan",
       "host": "WaveSpeed",

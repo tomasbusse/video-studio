@@ -15,7 +15,8 @@ Inputs: the request (text parts, voice, prompts, lip-sync models, cap) and the r
 Outputs in R2 under `out`, in --out (the workflow artifact) and reports/talk-test/<slug>.json.
 Money: priced from models.json before each paid call and skipped past cap_usd; job ids saved before waiting, so a
 second run never pays twice; a call refused at once (no job) is not counted.
-Keys from the environment: WAVESPEED_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY, R2_*. Nothing prints a key or a link.
+Keys from the environment: WAVESPEED_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY, R2_*, and PIKA_API_KEY for a lip-sync
+model with "host": "pika" (Pika's developer API has Sync 3 and Kling LipSync on one prepaid balance). Nothing prints a key or a link.
 """
 import array
 import base64
@@ -57,10 +58,12 @@ text). Give the best stretch of 3 to 8 seconds, and one plain sentence as your v
 
 # ---------------------------------------------------------------- prices
 
-def lipsync_price(model_path):
-    """Dollars a second of voice for the lip-sync model with this WaveSpeed path, from models.json."""
+def lipsync_price(model_path, host="wavespeed"):
+    """Dollars a second of voice for a lip-sync model, from models.json: its endpoint is the WaveSpeed path, or
+    "<host>: <path>" for another host (e.g. "pika: sync/sync-3/avatar")."""
+    names = {model_path} if host == "wavespeed" else {f"{host}: {model_path}"}
     for m in st.MODELS.values():
-        if m.get("endpoint") == model_path:
+        if m.get("endpoint") in names:
             p = m["usd_per_second"]
             return p.get("default", max(p.values()))
     raise ValueError(f"no price in models.json for {model_path}")
@@ -75,7 +78,7 @@ def estimate(parts_seconds, lipsyncs):
     """Dollars at most: one MAGI-2 shot per part plus every lip-sync model on every part (billed by whole seconds of
     voice), from models.json."""
     shots = sum(shot_seconds(s) for s in parts_seconds) * st.per_second("magi-2", "1080p")
-    lips = {ls["id"]: round(sum(math.ceil(s) for s in parts_seconds) * lipsync_price(ls["model"]), 4)
+    lips = {ls["id"]: round(sum(math.ceil(s) for s in parts_seconds) * lipsync_price(ls["model"], ls.get("host", "wavespeed")), 4)
             for ls in lipsyncs}
     return round(shots, 4), lips
 
@@ -146,6 +149,52 @@ def _ask_gemini(body):
     return voice_pcm(base64.b64decode(part["data"]), part.get("mimeType", ""))
 
 
+# ---------------------------------------------------------------- Pika's developer API (same models, one balance)
+
+PIKA_API = "https://api.dev.pika.art/"
+
+
+def _pika_auth():
+    return {"X-API-Key": st.key("PIKA_API_KEY")}
+
+
+def pika_upload(path):
+    path = Path(path)
+    kind = {".mp4": "video/mp4", ".wav": "audio/wav", ".jpg": "image/jpeg", ".png": "image/png"}[path.suffix]
+    t = st.http("POST", PIKA_API + "v1/media/uploads", {"content_type": kind, "size_bytes": path.stat().st_size},
+                _pika_auth())
+    req = urllib.request.Request(t["upload_url"], data=path.read_bytes(), method="PUT", headers=t.get("headers") or {})
+    urllib.request.urlopen(req, timeout=300).read()
+    return t["url"]
+
+
+def pika_submit(model_path, body):
+    return st.http("POST", PIKA_API + "v1/media/" + model_path, body, _pika_auth())["id"]
+
+
+def _output_url(out):
+    if isinstance(out, str):
+        return out
+    if isinstance(out, list) and out:
+        return _output_url(out[0])
+    if isinstance(out, dict):
+        for k in ("url", "video_url", "video"):
+            if out.get(k):
+                return _output_url(out[k])
+    raise RuntimeError("Pika job finished without a video address")
+
+
+def pika_wait(job_id, minutes=25):
+    for _ in range(minutes * 6):
+        j = st.http("GET", PIKA_API + f"v1/media/jobs/{job_id}", headers=_pika_auth())
+        if j.get("status") == "completed":
+            return _output_url(j.get("output"))
+        if j.get("status") in ("failed", "cancelled"):
+            raise RuntimeError(f"Pika job {job_id} {j['status']}: {st.redact(j.get('error'))[:300]}")
+        time.sleep(10)
+    raise RuntimeError(f"Pika job {job_id} not finished after {minutes} min; run again to keep waiting")
+
+
 # ---------------------------------------------------------------- the paid steps
 
 def make_shot(part, ctx, state):
@@ -159,12 +208,25 @@ def make_shot(part, ctx, state):
     return st.download(url, ctx["work"] / f"shot-{part['id']}.mp4")
 
 
+def lips_body(ls, part, video_url, audio_url):
+    """The request for one part. Pika names the fields video_url/audio_url; Kling there also wants the voice's end."""
+    if ls.get("host") == "pika":
+        body = {"video_url": video_url, "audio_url": audio_url}
+        if "kling-lipsync" in ls["model"]:
+            body["sound_end_time"] = int(part["seconds"] * 1000)
+    else:
+        body = {"video": video_url, "audio": audio_url}
+    return {**body, **(ls.get("params") or {})}
+
+
 def make_lips(ls, part, shot, ctx, state):
     """A video-to-video lip-sync model: the same shot, the mouth redone to our voice."""
+    pika = ls.get("host") == "pika"
+    up, submit_to, wait = (pika_upload, pika_submit, pika_wait) if pika else (st.ws_upload, st.ws_submit, st.ws_wait)
+
     def submit():
-        return st.ws_submit(ls["model"], {"video": st.ws_upload(shot), "audio": st.ws_upload(part["voice"]),
-                                          **(ls.get("params") or {})})
-    url = st._job(state, ls["id"], f"part-{part['id']}", submit, st.ws_wait)
+        return submit_to(ls["model"], lips_body(ls, part, up(shot), up(part["voice"])))
+    url = st._job(state, ls["id"], f"part-{part['id']}", submit, wait)
     return st.download(url, ctx["work"] / f"{ls['id']}-{part['id']}.mp4")
 
 
@@ -281,6 +343,10 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
         # 4. Astra watches each one.
         scores = {}
         for rid, label, path in finished:
+            kept = state.get("scores", rid)
+            if kept:
+                scores[rid] = kept
+                continue
             if spent + st.ASTRA_EST_PER_CLIP * 2 > cap:
                 report["problems"].append(f"Astra did not score {rid}: the cap is reached")
                 continue
@@ -288,6 +354,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, shot_maker=None, lips_
                 score, usage, cost = (scorer or (lambda p_, l_: astra_score(p_, l_, words, model)))(path, label)
                 spent += cost
                 scores[rid] = {**score, "usd": cost, "input_tokens": usage.get("input_tokens", 0)}
+                state.set(scores[rid], "scores", rid)
+                state.set(round(spent, 4), "spent_usd")
                 print(f"Astra on {rid}: overall {score['overall']}, lips {score['lip_sync']} (${cost:.3f})", flush=True)
             except Exception as e:
                 report["problems"].append(f"Astra on {rid}: {st.redact(e)}")

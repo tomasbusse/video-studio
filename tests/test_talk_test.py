@@ -26,6 +26,20 @@ def test_prices_come_from_models_json():
     assert lips["s"] == pytest.approx((13 + 3) * 0.135)
 
 
+def test_pika_lip_sync_prices_and_requests():
+    assert tt.lipsync_price("sync/sync-3/avatar", "pika") == pytest.approx(0.1397)
+    assert tt.lipsync_price("kling/kling-lipsync/avatar", "pika") == pytest.approx(0.012)
+    with pytest.raises(ValueError):
+        tt.lipsync_price("sync/sync-3/avatar")                    # not a WaveSpeed path
+    part = {"seconds": 12.34}
+    kling = tt.lips_body({"host": "pika", "model": "kling/kling-lipsync/avatar"}, part, "v", "a")
+    assert kling == {"video_url": "v", "audio_url": "a", "sound_end_time": 12340}
+    sync3 = tt.lips_body({"host": "pika", "model": "sync/sync-3/avatar", "params": {"sync_mode": "cut_off"}},
+                         part, "v", "a")
+    assert sync3 == {"video_url": "v", "audio_url": "a", "sync_mode": "cut_off"}
+    assert tt.lips_body({"model": "sync/lipsync-3"}, part, "v", "a") == {"video": "v", "audio": "a"}
+
+
 def test_the_request_is_ours_and_inside_its_cap():
     req = json.loads(REQUEST.read_text())
     assert req["cap_usd"] <= 10 and len(req["parts"]) >= 1
