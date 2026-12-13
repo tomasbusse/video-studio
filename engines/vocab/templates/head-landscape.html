@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>Airport English Short</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Kalam"; font-weight: 400; src: url("assets/kalam-400.woff2") format("woff2"); }
+@font-face { font-family: "Kalam"; font-weight: 700; src: url("assets/kalam-700.woff2") format("woff2"); }
+:root { --chalk: #f3f1e7; --yellow: #f7d84a; --blue: #8acdf6; --green: #9be58e; --wood: #6e4a2a; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1c3a2f; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Kalam", cursive; color: var(--chalk);
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #2e5646 0%, #26493b 45%, #1d392e 100%); }
+#frame { position: absolute; inset: 14px; border: 2px solid rgba(243,241,231,.35); border-radius: 26px; box-shadow: 0 0 0 40px #13241d, inset 0 0 50px rgba(0,0,0,.35); pointer-events: none; }
+#bgtex { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.w { display: inline-block; filter: url(#chalk); text-shadow: 0 0 3px rgba(255,255,255,.25); line-height: 1.12; }
+.abs { position: absolute; }
+.y { color: var(--yellow); } .b { color: var(--blue); } .g { color: var(--green); } .bold { font-weight: 700; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+#head { position: absolute; left: 70px; right: 70px; top: 70px; display: flex; justify-content: space-between; align-items: baseline; }
+.tv { position: absolute; overflow: hidden; background: #0f1d18; }
+.tv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pol { position: absolute; left: 70px; top: 200px; width: 940px; background: #f4f1e8; padding: 20px 20px 22px; box-shadow: 0 18px 40px rgba(0,0,0,.5); transform: rotate(-1.5deg); }
+.pol .tv { position: relative; width: 900px; height: 506px; }
+.tape { position: absolute; width: 170px; height: 44px; background: rgba(240,232,200,.78); left: 385px; top: -22px; transform: rotate(3deg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.word { left: 70px; right: 70px; top: 880px; font-size: 150px; white-space: nowrap; }
+.de { left: 76px; right: 70px; top: 1080px; font-size: 86px; }
+.ex { left: 76px; right: 90px; top: 1270px; font-size: 76px; white-space: normal; }
+.note { left: 76px; right: 70px; top: 1540px; font-size: 56px; opacity: .85; }
+#dots { position: absolute; left: 0; right: 0; top: 1720px; display: flex; justify-content: center; gap: 26px; }
+#dots i { width: 26px; height: 26px; border-radius: 50%; border: 4px solid var(--chalk); opacity: .5; filter: url(#chalk); }
+.teacher { left: 160px; top: 190px; width: 760px; height: 960px; border-radius: 26px; border: 6px solid var(--chalk); filter: url(#chalkline); }
+.opt { left: 110px; font-size: 86px; }
+.stack { position: absolute; left: 70px; right: 70px; top: 1190px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.stack .w { max-width: 940px; }
+.qring { position: absolute; left: 80px; width: 880px; height: 140px; border: 8px solid var(--green); border-radius: 80px; filter: url(#chalk); opacity: 0; }
+.timer { position: absolute; left: 110px; right: 110px; top: 1450px; height: 18px; border-radius: 9px; background: rgba(243,241,231,.15); overflow: hidden; }
+.timer .bar { height: 100%; width: 100%; background: var(--yellow); transform-origin: left; }
+#ring { position: absolute; left: 80px; width: 880px; height: 150px; border: 8px solid var(--green); border-radius: 80px; filter: url(#chalk); opacity: 0; }
+
+/* 16:9 layout: picture left, chalk right */
+#head { left: 90px !important; right: 90px !important; top: 46px !important; }
+.pol { left: 90px !important; top: 240px !important; width: 940px; }
+.teacher, #jbox { left: 90px !important; top: 245px !important; width: 960px !important; height: 540px !important; }
+.teacher { border-radius: 22px; }
+#jl { left: 96px !important; top: 815px !important; }
+.word { left: 1110px !important; right: 80px !important; top: 300px !important; font-size: 112px !important; }
+.de { left: 1114px !important; right: 80px !important; top: 465px !important; font-size: 64px !important; }
+.ex { left: 1114px !important; right: 90px !important; top: 590px !important; font-size: 56px !important; }
+.note { left: 1114px !important; top: 830px !important; font-size: 44px !important; }
+.stack { left: 1110px !important; right: 80px !important; top: 280px !important; align-items: flex-start !important; text-align: left !important; }
+.stack .w { max-width: 730px !important; }
+#hk1, #ot1 { font-size: 70px !important; } #hk2 { font-size: 72px !important; } #hk3 { font-size: 52px !important; }
+#ot2 { font-size: 52px !important; } #ot3 { font-size: 46px !important; } #ot4 { font-size: 72px !important; }
+#j1 { font-size: 70px !important; } #j2 { font-size: 86px !important; } #j3 { font-size: 46px !important; }
+#qz1 { left: 1110px !important; right: 80px !important; top: 180px !important; text-align: left !important; font-size: 84px !important; }
+#qz1b { left: 1114px !important; right: 80px !important; top: 285px !important; text-align: left !important; font-size: 46px !important; }
+.opt { left: 1140px !important; font-size: 70px !important; }
+.qring { left: 1112px !important; width: 720px !important; height: 116px !important; }
+.timer { left: 1140px !important; right: 110px !important; top: 870px !important; }
+#qzE { left: 1110px !important; right: 80px !important; top: 450px !important; text-align: left !important; font-size: 72px !important; }
+#qzE2 { left: 1110px !important; right: 80px !important; top: 630px !important; text-align: left !important; font-size: 60px !important; }
+#dots { top: 975px !important; left: 1110px !important; right: auto !important; justify-content: flex-start !important; }
+#brand { top: 985px !important; left: 90px !important; right: auto !important; text-align: left !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="chalk" x="-10%" y="-20%" width="120%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="noise" />
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.3" result="grain" />
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="tex" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="warp" />
+    <feDisplacementMap in="tex" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <filter id="chalkline"><feTurbulence type="fractalNoise" baseFrequency="0.04" seed="5" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2"/></filter>
+</defs></svg>
+

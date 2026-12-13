@@ -1,0 +1,105 @@
+{
+  "updated": "2026-12-05",
+  "songs": [
+    {
+      "slug": "ill-be-there-at-eight",
+      "title": "I'll Be There at Eight",
+      "level": "A2",
+      "topic": "will for promises and quick decisions",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "could-you-tell-me-where",
+      "title": "Could You Tell Me Where",
+      "level": "B1",
+      "topic": "indirect questions (Could you tell me where … is?)",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "how-long-have-you-been-waiting",
+      "title": "How Long Have You Been Waiting",
+      "level": "B1",
+      "topic": "present perfect continuous with for and since",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "if-i-had-known",
+      "title": "If I Had Known",
+      "level": "B2",
+      "topic": "third conditional (If I had known, I would have …)",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "on-friday-at-nine",
+      "title": "On Friday at Nine",
+      "level": "A2",
+      "topic": "prepositions of time: at, on, in",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "ill-get-back-to-you",
+      "title": "I'll Get Back to You",
+      "level": "B1",
+      "topic": "phrasal verbs at work",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "never-too-late",
+      "title": "Never Too Late",
+      "level": "B1",
+      "topic": "too and enough (too old, not good enough, brave enough)",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "she-told-me",
+      "title": "She Told Me",
+      "level": "B2",
+      "topic": "reported speech (said, told, asked; tense backshift)",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "can-i-have-the-bill",
+      "title": "Can I Have the Bill?",
+      "level": "A2",
+      "topic": "polite requests in a café: Can I have …? Could I have …?",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    },
+    {
+      "slug": "i-wish-you-lived-closer",
+      "title": "I Wish You Lived Closer",
+      "level": "B1",
+      "topic": "wish + past simple (wishes about now)",
+      "status": "replaced",
+      "batch": "batch-01",
+      "updated": "2026-12-05",
+      "replacedBy": "i-wish-you-lived-near-me"
+    },
+    {
+      "slug": "i-wish-you-lived-near-me",
+      "title": "I Wish You Lived Near Me",
+      "level": "B1",
+      "topic": "wish + past simple (wishes about now)",
+      "status": "made",
+      "batch": "batch-01",
+      "updated": "2026-12-05"
+    }
+  ]
+}

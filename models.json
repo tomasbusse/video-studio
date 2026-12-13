@@ -1,0 +1,114 @@
+{
+  "updated": "2026-12-13",
+  "currency": "USD",
+  "note": "The only place for prices. Engines, the cost cap and the dashboard read this file. Re-check a price before a big batch and after any launch offer ends.",
+  "targets": {
+    "lesson_film_3min_usd": 5.0,
+    "default_task_cap_usd": 10.0
+  },
+  "models": {
+    "clip-library": {
+      "provider": "our own footage",
+      "usd_per_second": {"any": 0.0},
+      "note": "1,202 clips in englisch-lehrer/videos/_index/manifest.jsonl; real James on camera in 71 clips"
+    },
+    "hyperframes-code": {
+      "provider": "HyperFrames (HTML to video), written by Astra or Claude",
+      "usd_per_second": {"any": 0.0}
+    },
+    "pika-h3-flex": {
+      "provider": "Pika",
+      "host": "api.dev.pika.art",
+      "usd_per_second": {"480p": 0.01, "768p": 0.02, "1080p": 0.035},
+      "max_seconds": 15,
+      "checked": "2026-11-06",
+      "note": "Two price lists said this was a launch offer and the regular price is double. Read billing.charge_micro_usd after the first job of a batch."
+    },
+    "pika-reference-to-video": {
+      "provider": "Pika",
+      "host": "api.dev.pika.art",
+      "usd_per_second": {"480p": 0.03, "768p": 0.06},
+      "checked": "2026-11-06"
+    },
+    "happyhorse-1.1": {
+      "provider": "Alibaba",
+      "host": "WaveSpeed",
+      "usd_per_second": {"480p": 0.07, "720p": 0.14, "1080p": 0.18},
+      "max_seconds": 15,
+      "references": "1 to 9 images",
+      "checked": "2026-12-13",
+      "note": "Replaces Seedance (Tomas, 2026-12-13). Its own speech is weaker: exact words always come from our voice track."
+    },
+    "happywan": {
+      "provider": "Alibaba",
+      "host": "Pika, fal",
+      "usd_per_second": {"480p": 0.05, "1080p": 0.20},
+      "max_seconds": 45,
+      "released": "2026-12-07",
+      "checked": "2026-12-13",
+      "note": "Wan and HappyHorse in one model; prices are fal's, Pika's API price not published. Not yet tested by us."
+    },
+    "magi-2": {
+      "provider": "Sand AI",
+      "host": "WaveSpeed",
+      "usd_per_second": {"1080p": 0.08},
+      "max_seconds": 30,
+      "note": "Lip-synced our own voice lines on 2026-12-03 (reference-to-video); re-voiced talking shots on 2026-12-06, so always check the lips."
+    },
+    "longcat-video-avatar-1.6": {
+      "provider": "Meituan",
+      "host": "WaveSpeed",
+      "usd_per_second": {"480p": 0.04, "720p": 0.08},
+      "max_seconds": 64
+    },
+    "atmee": {
+      "provider": "Atmee",
+      "usd_per_second": {"720p": 0.02},
+      "note": "Paid in credits; the dollar figure is approximate."
+    },
+    "gemini-omni-1.2-flash": {
+      "provider": "Google",
+      "usd_per_second": {"default": 0.07},
+      "note": "Worth one test for scenes with natural sound."
+    },
+    "minimax-h3": {"provider": "MiniMax", "usd_per_second": {"default": 0.10}},
+    "kling-4.0": {"provider": "Kuaishou", "usd_per_second": {"default": 0.157}},
+    "veo-3.1-lite": {"provider": "Google", "usd_per_second": {"default": 0.05}},
+    "blender-modal": {
+      "provider": "Modal GPUs",
+      "usd_per_render": 1.0,
+      "note": "About $1 a render. Never render Cycles on the Mac."
+    },
+    "gemini-tts": {
+      "provider": "Google",
+      "note": "Premium prebuilt voices only, with the noise-burst check. No lite or system voices."
+    },
+    "gpt-6.3-astra": {
+      "provider": "OpenAI",
+      "kind": "watches and listens, writes text and code",
+      "usd_per_million_tokens": {"input": 8.0, "output": 40.0},
+      "usd_per_minute_of_video_watched": 0.40,
+      "note": "About 828 tokens a second of video at 2 frames a second."
+    }
+  },
+  "retired": {
+    "seedance-2.5": "Too expensive: $0.36 a second at 720p (Tomas, 2026-12-13). HappyHorse 1.1 replaces it.",
+    "higgsfield": "Not used since October 2026 (Tomas, 2026-12-13)."
+  },
+  "routes": [
+    {"scene": "real-james", "what": "Real James: hook, intro, outro", "model": "clip-library"},
+    {"scene": "graphics", "what": "Chalkboard, charts, captions, quizzes, motion graphics", "model": "hyperframes-code"},
+    {"scene": "presenter", "what": "Presenter speaking our script (not James)", "model": "atmee", "resolution": "720p"},
+    {"scene": "long-talking-take", "what": "One talking take over 15 s", "model": "longcat-video-avatar-1.6", "resolution": "720p"},
+    {"scene": "dialogue", "what": "Short dialogue between two people, our voice lines", "model": "magi-2", "resolution": "1080p"},
+    {"scene": "sung", "what": "Sung shots in song films", "model": "magi-2", "alternative": "atmee"},
+    {"scene": "b-roll", "what": "Scenes without speech: places, actions", "model": "pika-h3-flex", "resolution": "768p"},
+    {"scene": "same-face", "what": "Same character across several silent shots", "model": "pika-reference-to-video", "resolution": "768p"},
+    {"scene": "natural-sound", "what": "Scenes with natural sound: café, street, office", "model": "happyhorse-1.1", "resolution": "720p"},
+    {"scene": "hero", "what": "Opening, thumbnail moment, close-ups that must look real", "model": "happyhorse-1.1", "resolution": "1080p"},
+    {"scene": "long-single-take", "what": "One scene in a single take without cuts, 16 to 45 s", "model": "happywan", "resolution": "1080p", "status": "to test in the pilot"},
+    {"scene": "draft", "what": "Drafts and tests", "model": "pika-h3-flex", "resolution": "480p"},
+    {"scene": "3d-set", "what": "3D sets: studio wall, classroom", "model": "blender-modal"},
+    {"scene": "voice", "what": "Every spoken line", "model": "gemini-tts"}
+  ]
+}

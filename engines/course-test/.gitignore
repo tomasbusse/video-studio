@@ -1,0 +1,4 @@
+.curlcfg
+.venv-lyria/
+__pycache__/
+.pytest_cache/

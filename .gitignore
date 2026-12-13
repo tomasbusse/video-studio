@@ -1,0 +1,22 @@
+# keys never go into git
+.env
+.env.*
+!.env.example
+# media lives on R2, not in git
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+renders/
+out/
+# tool state
+__pycache__/
+.pytest_cache/
+.venv*/
+node_modules/
+.claude/tdd-guard/
+.DS_Store
