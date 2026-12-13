@@ -14,7 +14,7 @@ REPO="${REPO:-tomasbusse/video-studio}"
 ENVLOCAL="$HOME/apps/video-generator/.env.local"
 set_ok=(); missing=()
 
-put() {   # put NAME  (value on stdin)
+put() {   # put NAME < <(source)   (value on stdin; process substitution keeps put in this shell, so the lists add up)
   local name="$1" value
   value="$(cat)"
   if [ -z "$value" ]; then missing+=("$name"); return; fi
@@ -46,11 +46,11 @@ PY
 }
 
 for n in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY PIKA_API_KEY ATMEE_API_KEY WAVESPEED_API_KEY FAL_KEY OPENAI_API_KEY; do
-  first_of "$n" | put "$n"
+  put "$n" < <(first_of "$n")
 done
-first_of GEMINI_API_KEY GOOGLE_GENERATIVE_AI_API_KEY GOOGLE_API_KEY | put GEMINI_API_KEY
-from_modal token_id | put MODAL_TOKEN_ID
-from_modal token_secret | put MODAL_TOKEN_SECRET
+put GEMINI_API_KEY < <(first_of GEMINI_API_KEY GOOGLE_GENERATIVE_AI_API_KEY GOOGLE_API_KEY)
+put MODAL_TOKEN_ID < <(from_modal token_id)
+put MODAL_TOKEN_SECRET < <(from_modal token_secret)
 
 echo "set in $REPO: ${set_ok[*]:-none}"
 [ ${#missing[@]} -eq 0 ] || echo "NOT FOUND (not set): ${missing[*]}"
