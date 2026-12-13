@@ -47,12 +47,14 @@ def load(manifest):
     return [json.loads(line) for line in Path(manifest).read_text().splitlines() if line.strip()]
 
 
-def find_source(row, root):
-    """The canonical copy, else the first other copy that is on disk."""
-    for rel in [row["path"], *row.get("paths", [])]:
-        f = Path(root) / rel
-        if f.is_file():
-            return f
+def find_source(row, roots):
+    """The canonical copy, else the first other copy that is on disk, looking in each root in turn."""
+    roots = [roots] if isinstance(roots, (str, Path)) else roots
+    for root in roots:
+        for rel in [row["path"], *row.get("paths", [])]:
+            f = Path(root) / rel
+            if f.is_file():
+                return f
     return None
 
 
@@ -79,7 +81,8 @@ def plan(rows, have, root, sheets_dir=None, kinds=None, ids=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--manifest", default=str(VIDEOS / "_index/manifest.jsonl"))
-    ap.add_argument("--root", default=str(VIDEOS), help="folder the manifest paths are relative to")
+    ap.add_argument("--root", action="append", help="folder the manifest paths are relative to; repeat to look in "
+                    "more places, e.g. a copy of the offload on another drive (default: ~/apps/englisch-lehrer/videos)")
     ap.add_argument("--sheets", default=None, help="contact sheets folder (default: <manifest folder>/cache/sheets)")
     ap.add_argument("--kind", action="append", help="only these kinds (repeatable)")
     ap.add_argument("--ids-from", help="a request file with a \"clips\" list: send only those clips")
@@ -96,7 +99,7 @@ def main(argv=None):
     sheets = a.sheets or str(Path(a.manifest).parent / "cache/sheets")
     have = set(r2.list_keys("library"))
     ids = set(json.loads(Path(a.ids_from).read_text())["clips"]) if a.ids_from else None
-    jobs, missing = plan(rows, have, a.root, sheets, set(a.kind) if a.kind else None, ids)
+    jobs, missing = plan(rows, have, a.root or [str(VIDEOS)], sheets, set(a.kind) if a.kind else None, ids)
     clips_in_r2 = sum(clip_key(r) in have for r in rows)
     total = sum(j[3] for j in jobs)
     print(f"manifest {len(rows)} clips | already in R2: {clips_in_r2} clips | to send: {len(jobs)} files, "

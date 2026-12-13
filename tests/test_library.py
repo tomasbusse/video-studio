@@ -94,3 +94,14 @@ def test_plan_can_take_only_named_clips(tmp_path):
     rows = [row("a", "stock", "a.mp4"), row("b", "final-film", "b.mp4"), row("c", "stock", "c.mp4")]
     jobs, _ = lu.plan(rows, set(), tmp_path, None, None, {"b", "c"})
     assert [j[0] for j in jobs] == ["library/c.mp4", "library/b.mp4"]
+
+
+def test_sources_can_come_from_several_roots(tmp_path):
+    (tmp_path / "mac/local").mkdir(parents=True)
+    (tmp_path / "backup/drive").mkdir(parents=True)
+    (tmp_path / "mac/local/a.mp4").write_bytes(b"x")
+    (tmp_path / "backup/drive/b.mp4").write_bytes(b"x")
+    roots = [tmp_path / "mac", tmp_path / "backup"]
+    assert lu.find_source(row("a", "stock", "local/a.mp4"), roots) == tmp_path / "mac/local/a.mp4"
+    assert lu.find_source(row("b", "stock", "drive/b.mp4"), roots) == tmp_path / "backup/drive/b.mp4"
+    assert lu.find_source(row("c", "stock", "drive/c.mp4"), roots) is None
