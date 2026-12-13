@@ -21,6 +21,8 @@ Astra checks every film against this list before Tomas sees it. Claude checks th
 8. **James is real.** His real photo (`james-splash.jpg`) or real footage. Edited stills and silent motion from his
    real photo are allowed after Tomas has seen them; speech, lip sync or words in his mouth never are
    (Tomas, 2026-10-09 and 2026-10-17).
+9. **A James clip in every lesson film** (Tomas, 2026-12-13): at least one clip of the real James from the
+   library, picked by Astra from the clip cards to fit the lesson. Astra fails the check if there is none.
 
 ## Formats
 

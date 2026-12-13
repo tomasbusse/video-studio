@@ -28,7 +28,57 @@ MUSIC_TOPICS = {"song-short", "song-50s"}
 
 FIELDS = ["id", "title", "category", "format", "language", "status", "page", "youtube_id", "youtube_short_id",
           "views", "seconds", "r2", "poster", "cost_usd", "made_with", "character", "grammar", "level", "topic",
-          "made", "published", "source", "notes"]
+          "made", "published", "source", "notes", "style"]
+
+
+# Styles live in catalog/styles.json. A few videos do not follow the title rules in style_for(): named here.
+STYLE_BY_ID = {
+    "promo": ["T0ggxV9TlxY", "D9r3vy2u8TY", "v_UlA8FmLsI", "QK26Ac7tjII", "_quDMRjS1hw", "BMUUlZNbeuY",
+              "9FckR6c_4qA", "lwp9lQUSbL4", "S2cAL4Iuz6M"],
+    "learning-tips": ["Kd6SkrsRa2E", "Tpsige7_Lck", "s4fjOgqrxzg", "xxVzPxyoF0w", "ULgom28E0U4", "pi9YdHPWAKM",
+                      "jgxV0NpAXCA", "25RNA4kW9rE"],
+    "archive": ["ibL0EKMvDog", "np42PPLThao", "E1F282ZkEz4", "xTKuPKjn-dM", "WewMwO1soaM", "XX5HiSTdNhU",
+                "g-lrsX8z8V4"],
+}
+_STYLE_OF_ID = {vid: style for style, ids in STYLE_BY_ID.items() for vid in ids}
+SONG_WORDS = re.compile(r"song|canci[oó]n|canzone|chanson|m[uú]sica|musik", re.I)
+THREE_MINUTES = re.compile(r"\b3 (minutes|minuten|minutos|minuti)\b", re.I)
+
+
+def style_for(row):
+    """The style id (catalog/styles.json) of one catalogue line, from what we know about it."""
+    if row.get("style"):
+        return row["style"]
+    title, fmt, secs = row["title"] or "", row["format"], row["seconds"] or 0
+    year = int((row["published"] or "0000")[:4] or 0)
+    vid = row["youtube_id"]
+    if vid in _STYLE_OF_ID:
+        return _STYLE_OF_ID[vid]
+    if "OLD VERSION" in title or title.startswith("Archive ("):
+        return "archive"
+    if THREE_MINUTES.search(title):
+        return "board-lecture"
+    if SONG_WORDS.search(title) and secs >= 150:
+        return "song-lesson"
+    if row["category"] == "music":
+        return "song-short" if fmt == "short-9x16" else "song-film"
+    if re.search(r"\b24\b", title):
+        return "speak-along"
+    if "Round-Up" in title:
+        return "round-up"
+    if fmt == "podcast" or "podcast" in title.lower():
+        return "business-podcast"
+    if "Airport English" in title:
+        return "vocab-quiz"
+    if fmt == "short-9x16":
+        return "idiom-short"
+    if "James Simmonds" in title or "Q and A" in title or "Q&A" in title:
+        return "james-qa"
+    if "Becky" in title or "live English lesson" in title or secs >= 1500:
+        return "live-lesson"
+    if year and year <= 2013:
+        return "classic-lesson"
+    return "unsorted"
 
 
 def blank(**kw):
@@ -109,7 +159,8 @@ def build(today=None):
                        poster=film.get("poster"), character="singer")
         if vid in lessons:
             lf = lessons[vid]
-            row.update(grammar=lf.get("grammar"), level=lf.get("level"), language=lf.get("language"),
+            row.update(style="board-lecture" if lf.get("kind") == "lecture" else "song-lesson",
+                       grammar=lf.get("grammar"), level=lf.get("level"), language=lf.get("language"),
                        character="singer and James", notes=lf.get("song"))
         if row["made_with"] == []:
             row["notes"] = row["notes"] or "made before the cost ledger: models not recorded"
@@ -136,6 +187,7 @@ def build(today=None):
                 else "published", youtube_id=vid, grammar=lf.get("grammar"), level=lf.get("level"),
                 seconds=lf.get("durationSec"), poster=lf.get("poster"), character="singer and James",
                 published=lf.get("publishAt"), source="englisch.music lessonFilms.ts",
+                style="board-lecture" if lf.get("kind") == "lecture" else "song-lesson",
                 notes="made before the cost ledger: models not recorded"))
             seen.add(vid)
 
@@ -146,7 +198,7 @@ def build(today=None):
             rows.append(blank(
                 id=f"song-{s['slug']}", title=s["title"], category="music", format="long-16x9", language="en",
                 status="idea", grammar=s.get("topic"), level=s.get("level"), made=s.get("updated"),
-                page=f"https://englisch.music/songs/{s['slug']}", source="song-stock",
+                page=f"https://englisch.music/songs/{s['slug']}", source="song-stock", style="song-film",
                 notes="song is made; film not made yet"))
 
     # Films we plan (kept by hand).
@@ -154,6 +206,8 @@ def build(today=None):
     if planned.exists():
         for p in json.loads(planned.read_text(encoding="utf-8")):
             rows.append(blank(**p))
+    for row in rows:
+        row["style"] = style_for(row)
     return rows
 
 
@@ -163,9 +217,13 @@ def main():
     counts = {}
     for r in rows:
         counts[(r["category"], r["status"])] = counts.get((r["category"], r["status"]), 0) + 1
+    styles = {}
+    for r in rows:
+        styles[r["style"]] = styles.get(r["style"], 0) + 1
     print(f"{len(rows)} videos -> {OUT.relative_to(HERE.parent)}")
     for (cat, st), n in sorted(counts.items()):
         print(f"  {cat:7} {st:10} {n}")
+    print("by style: " + ", ".join(f"{k} {v}" for k, v in sorted(styles.items(), key=lambda kv: -kv[1])))
 
 
 if __name__ == "__main__":
