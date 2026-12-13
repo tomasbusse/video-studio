@@ -1,0 +1,113 @@
+{
+ "slug": "airport-vocab",
+ "title": "Airport English",
+ "voice": "Aoede",
+ "intro": [
+  {
+   "id": "h1",
+   "say": "Fliegen Sie bald nach London?"
+  },
+  {
+   "id": "h2",
+   "say": "Diese sechs Wörter brauchen Sie am Flughafen. Und am Ende gibt es ein kleines Quiz!"
+  }
+ ],
+ "scene": {
+  "lines": [
+   {
+    "id": "w1a",
+    "say": "Check-in. Der Check-in-Schalter."
+   },
+   {
+    "id": "w1b",
+    "say": "Where is the check-in desk?"
+   },
+   {
+    "id": "w2a",
+    "say": "Boarding pass. Die Bordkarte."
+   },
+   {
+    "id": "w2b",
+    "say": "Here is my boarding pass."
+   },
+   {
+    "id": "w3a",
+    "say": "Hand luggage. Das Handgepäck."
+   },
+   {
+    "id": "w3b",
+    "say": "Can I take this as hand luggage?"
+   },
+   {
+    "id": "w4a",
+    "say": "Gate. Das Gate, also der Flugsteig."
+   },
+   {
+    "id": "w4b",
+    "say": "Our flight leaves from gate twelve."
+   },
+   {
+    "id": "w5a",
+    "say": "Delayed. Verspätet."
+   },
+   {
+    "id": "w5b",
+    "say": "Sorry, my flight is delayed."
+   },
+   {
+    "id": "w6a",
+    "say": "Customs. Der Zoll."
+   },
+   {
+    "id": "w6b",
+    "say": "I have nothing to declare."
+   },
+   {
+    "id": "q0",
+    "say": "Quiz! Wie heißt das auf Englisch? Sie haben drei Sekunden."
+   },
+   {
+    "id": "a1",
+    "say": "Customs!"
+   },
+   {
+    "id": "a2",
+    "say": "Boarding pass!"
+   },
+   {
+    "id": "a3",
+    "say": "Delayed!"
+   },
+   {
+    "id": "a4",
+    "say": "Hand luggage!"
+   },
+   {
+    "id": "a5",
+    "say": "Check-in!"
+   },
+   {
+    "id": "a6",
+    "say": "Gate!"
+   },
+   {
+    "id": "qe",
+    "say": "Wie viele hatten Sie richtig? Schreiben Sie es in die Kommentare!"
+   }
+  ]
+ },
+ "outro": [
+  {
+   "id": "o1",
+   "say": "Und jetzt: Benutzen Sie die neuen Wörter!"
+  },
+  {
+   "id": "o2",
+   "say": "In unseren Konversationskursen sprechen Sie in kleinen Live-Gruppen mit echten Lehrkräften."
+  },
+  {
+   "id": "o3",
+   "say": "Erster Monat zehn Euro. Simmonds Punkt online."
+  }
+ ]
+}

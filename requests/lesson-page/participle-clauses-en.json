@@ -1,0 +1,13 @@
+{
+  "kind": "lesson-page",
+  "slug": "participle-clauses-en",
+  "status": "draft: not started, waiting for the library pass (Phase 2) and Tomas's yes",
+  "lesson": "participle clauses",
+  "level": "B2",
+  "language": "en",
+  "length_seconds": 180,
+  "page": "lesson page: participle-clauses",
+  "made_by": ["claude", "astra"],
+  "cap_usd": 0,
+  "notes": "Duet pilot. cap_usd 0 means nothing paid runs. Tomas sets the cap when he says yes (plan: about $25 for both versions)."
+}
