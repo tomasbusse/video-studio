@@ -116,3 +116,9 @@ def test_run_makes_a_reel_skips_over_cap_and_never_pays_twice(tmp_path):
 def test_errors_never_carry_a_signed_link():
     msg = st.redact('bad input {"image_url": "https://acc.r2.cloudflarestorage.com/b/k.jpg?X-Amz-Signature=abc&X"}')
     assert "X-Amz" not in msg and "https://acc.r2.cloudflarestorage.com/b/k.jpg" in msg
+
+
+def test_the_command_line_takes_the_workflow_arguments():
+    a = st.parse(["singer_test.py", "requests/singer-test/x.json", "--out", "out/x"])
+    assert (a.request, a.out, a.dry_run) == ("requests/singer-test/x.json", "out/x", False)
+    assert st.parse(["s", "r.json", "--dry-run"]).dry_run

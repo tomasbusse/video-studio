@@ -60,6 +60,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
+          set -o pipefail
           for k in FAL_KEY WAVESPEED_API_KEY OPENAI_API_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
             [ -n "${!k}" ] || { echo "::error::$k is not set. Tomas runs scripts/github-secrets.sh on the Mac."; exit 1; }
           done

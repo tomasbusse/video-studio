@@ -445,20 +445,24 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, makers=None, scorer=No
     return report
 
 
+def parse(argv):
+    import argparse
+    ap = argparse.ArgumentParser(description="Moving-singer test")
+    ap.add_argument("request")
+    ap.add_argument("--out", default="singer-test-out")
+    ap.add_argument("--dry-run", action="store_true")
+    return ap.parse_args(argv[1:])
+
+
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    if len(args) != 1:
-        raise SystemExit(__doc__)
-    out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else Path("singer-test-out")
-    if "--out" in argv:
-        args = [a for a in args if a != str(out)]
-    report = run(args[0], out, dry_run="--dry-run" in argv)
-    reports = REPO / "reports/singer-test"
-    reports.mkdir(parents=True, exist_ok=True)
-    if "--dry-run" not in argv:
+    a = parse(argv)
+    report = run(a.request, Path(a.out), dry_run=a.dry_run)
+    if not a.dry_run:
+        reports = REPO / "reports/singer-test"
+        reports.mkdir(parents=True, exist_ok=True)
         (reports / f"{report['slug']}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps({k: report.get(k) for k in ("estimate_usd", "spent_usd", "reel_order", "problems")}, indent=1))
-    return 1 if report.get("problems") and not report.get("scores") and "--dry-run" not in argv else 0
+    return 1 if report.get("problems") and not report.get("scores") and not a.dry_run else 0
 
 
 if __name__ == "__main__":
