@@ -31,14 +31,16 @@
     "made_in": "ACE Music on the Mac (`ace-music generate`, 2 takes, then `stems` for the chosen take)",
     "style_id": "gospel-soul-60s",
     "structure": "call-and-response",
-    "bpm": 90,
+    "bpm": 92,
     "voice": "f",
-    "prompt": "60s gospel soul, church organ, horns, powerful female voice, call-and-response choir, 90 bpm, call-and-response vocals between lead and backing voices, natural pace, clear, easy-to-understand lead vocal, every word distinct",
+    "prompt": "60s gospel soul, church organ, horns, powerful female voice, call-and-response choir, authentic 60s gospel soul arrangement and production, 92 bpm, call-and-response vocals between lead and backing voices, clear diction",
     "style_note": "First pick of englisch-music's style rotation for B2 (node scripts/song_style.mjs next --level B2). Log it there with `song_style.mjs log` once the song is made.",
     "counter": "participle clauses (every line that opens with -ing, a past participle or having, plus the two short relative clauses)",
     "lyrics": "[Intro]\nOh, having lost it all...\n(Having lost it all)\n\n[Verse 1]\nWaking up at dawn, I hear the church bells ring.\n(Hear the bells ring)\nStanding at my window, I begin to sing.\n(Begin to sing)\nNot knowing where to go, I walk out the door.\n(Out the door)\nFeeling something new, I'm not afraid anymore.\n(Not afraid anymore)\n\n[Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Verse 2]\nBuilt on broken stones, this little church still stands.\n(Still it stands)\nWritten long ago, this song is in our hands.\n(In our hands)\nSung by every mother, it was passed down to me.\n(Down to me)\nWashed by summer rain, the streets look clean and free.\n(Clean and free)\n\n[Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Bridge]\nThe woman singing beside me has cried a thousand tears.\n(Singing beside me)\nThe letters written by my dad were kept for years.\n(Kept for years)\nHaving heard the choir, I know I'm not alone.\n(Not alone)\nHaving crossed the river, I am finally going home.\n(Going home)\n\n[Final Chorus]\nHaving lost it all, I found my way.\n(Found my way!)\nLifted by your love, I'm here to stay.\n(Here to stay!)\nWalking in the light, I raise my voice.\n(Raise your voice!)\nKnowing what I know, I made my choice.\n(Made my choice!)\n\n[Outro]\nHaving lost it all...\n(Found my way)",
     "count_in_lyrics": 26,
-    "count_note": "Lead lines that open with a participle or are a short relative clause: intro 1, verse 1: 4, chorus 3 x 4, verse 2: 4, bridge 4, outro 1. The number said in the film is set from the chosen take's lyric timings, as in englisch-music."
+    "count_note": "Lead lines that open with a participle or are a short relative clause: intro 1, verse 1: 4, chorus 3 x 4, verse 2: 4, bridge 4, outro 1. The number said in the film is set from the chosen take's lyric timings, as in englisch-music.",
+    "prompt_note": "Genre-led prompt (Tomas 2026-12-13: \"all songs sound the same\"): no slow-delivery words, one short clarity phrase. Built by englisch-music's song_style.mjs on branch claude/song-prompts-genre-led-1797173892.",
+    "genre_check": "Astra listens to both takes: is 60s gospel soul obvious within the first 10 s (organ, horns, choir answering the lead)? A take that sounds like generic pop is not used."
   },
   "singer": {
     "who": "An AI singer (not a real person, never James)",
