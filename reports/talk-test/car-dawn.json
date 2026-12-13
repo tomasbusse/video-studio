@@ -14,7 +14,7 @@
    "label": "A: MAGI-2 + Sync 3 lip sync",
    "model": "sync/lipsync-3",
    "estimate_usd": 3.375,
-   "status": "failed: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"}"
+   "status": "failed: POST https://api.wavespeed.ai/api/v3/sync/lipsync-3: 400 {\"code\":400,\"message\":\"Insufficient credits. Please top up your account to continue (https://wavespeed.ai/top-up).\"} (shot a was made and paid before the credit ran out)"
   },
   {
    "id": "pruna",
@@ -79,5 +79,6 @@
   "magi-alone"
  ],
  "spent_usd": 5.4947,
- "finished": "2026-12-13T13:16:13Z"
+ "finished": "2026-12-13T13:16:13Z",
+ "spent_note": "WaveSpeed ran out of credit during the run. Paid: the two MAGI-2 shots $2.00, Sync 3 on shot a (about 12 s, about $1.62; its job id is saved, so a rerun reuses it) and Astra $0.12, about $3.74. spent_usd above still holds Sync 3's full reservation. Left after a top-up: Sync 3 on shot b (about $1.62), P-Video on both shots (about $0.60), Astra."
 }
