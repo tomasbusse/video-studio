@@ -1,6 +1,7 @@
 {
  "note": "Moving-singer test (Tomas, 2026-12-13: the singer just stares at the camera). The Future Perfect hook of By the Time the Morning Comes (song seconds 43.25-58.25), made 3 ways and scored by Astra against the old Atmee shots. Tomas picks the way for the participle clauses film.",
  "slug": "morning-hook",
+ "run": 2,
  "inputs": "work/singer-test",
  "cap_usd": 6,
  "astra_model": "gpt-6.3-astra",
