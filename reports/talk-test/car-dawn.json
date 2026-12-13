@@ -33,7 +33,7 @@
    "model": "kling/kling-lipsync/avatar",
    "host": "pika",
    "estimate_usd": 0.3,
-   "status": "failed: Pika job media_dbb758cc-5ffe-4a42-b2e4-8231ecb15fe3 failed: {'code': 'provider_error', 'message': 'The sound_end_time must not exceed the total audio duration'}"
+   "status": "failed: Pika job media_b62769cb-c991-466a-9894-def3f1b5c625 failed: {'code': 'content_moderation', 'message': 'Failure to pass the risk control system'}"
   },
   {
    "id": "pruna",
@@ -46,10 +46,10 @@
  ],
  "problems": [
   "sync3: skipped: wavespeed balance $0.13, needs $1.75 (nothing paid)",
-  "kling: Pika job media_dbb758cc-5ffe-4a42-b2e4-8231ecb15fe3 failed: {'code': 'provider_error', 'message': 'The sound_end_time must not exceed the total audio duration'}",
+  "kling: Pika job media_b62769cb-c991-466a-9894-def3f1b5c625 failed: {'code': 'content_moderation', 'message': 'Failure to pass the risk control system'}",
   "pruna: skipped: wavespeed balance $0.13, needs $0.62 (nothing paid)"
  ],
- "started": "2026-12-13T14:14:28Z",
+ "started": "2026-12-13T14:18:07Z",
  "seconds": 23.618,
  "words": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy. So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
  "estimate_usd": 11.29,
@@ -136,6 +136,6 @@
   "magi-alone",
   "pika-sync3"
  ],
- "spent_usd": 7.5212,
- "finished": "2026-12-13T14:16:07Z"
+ "spent_usd": 6.0572,
+ "finished": "2026-12-13T14:40:03Z"
 }
