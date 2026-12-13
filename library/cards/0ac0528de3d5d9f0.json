@@ -1,0 +1,85 @@
+{
+ "id": "0ac0528de3d5d9f0",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.086736,
+ "clip_seconds": 15.04,
+ "summary": "The camera glides right across an empty sunlit office as a printer feeds out a sheet of paper, passing a cordless phone, computer monitors with sticky notes, filing equipment and a wall clock.",
+ "james_on_camera": false,
+ "people": "No people or faces visible.",
+ "speech_language": "none",
+ "transcript": "",
+ "setting": "Empty office with older-style computer equipment, beige filing cabinets, olive-green walls and warm morning light filtering through horizontal Venetian blinds.",
+ "shot": "medium",
+ "camera": "pan",
+ "on_screen_text": "Clock numerals towards the end; indistinct markings on a monitor and an illegible label on a document storage box. No readable words, captions or subtitles.",
+ "sound": "silence",
+ "quality_score": 4,
+ "quality_flags": [
+  "AI-generated",
+  "illegible-generated-text",
+  "partially-cropped-clock"
+ ],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 3.5,
+   "use": "Printer feeding out a sheet of paper; strong visual for 'print out' or office equipment vocabulary."
+  },
+  {
+   "start": 4,
+   "end": 7.5,
+   "use": "Cordless desk phone with illuminated blue display, keyboard and monitor with coloured sticky notes; useful for phone and workstation vocabulary."
+  },
+  {
+   "start": 5,
+   "end": 8,
+   "use": "Closer view of the sticky notes and computer workstation; useful for reminders or 'write down'."
+  },
+  {
+   "start": 9.75,
+   "end": 12.5,
+   "use": "Upright manila folders, stacked document trays and an archive box; useful for paperwork, filing and 'sort out'."
+  },
+  {
+   "start": 0,
+   "end": 12,
+   "use": "Continuous atmospheric office establishing shot under narration, ending before the cropped clock becomes prominent."
+  }
+ ],
+ "good_for": [
+  "b-roll: empty office",
+  "morning office establishing shot",
+  "office equipment vocabulary",
+  "phrasal verbs: print out, write down, sort out, file away",
+  "telephone vocabulary",
+  "paperwork and filing cutaway",
+  "background for teacher voice-over"
+ ],
+ "tags": [
+  "ai-generated",
+  "seedance-2.0",
+  "office",
+  "empty-office",
+  "morning",
+  "printer",
+  "photocopier",
+  "print-out",
+  "cordless-phone",
+  "computer",
+  "monitor",
+  "keyboard",
+  "sticky-notes",
+  "filing-cabinet",
+  "folders",
+  "document-trays",
+  "archive-box",
+  "wall-clock",
+  "venetian-blinds",
+  "sunlight",
+  "lateral-dolly",
+  "silent",
+  "business-english",
+  "office-phrasal-verbs"
+ ],
+ "notes": "Confirmed AI-generated source, 1920×1080, 24 fps, 15.0417 seconds, no audio track. One uninterrupted rightward lateral tracking move with a slight upward reframing near the end, rather than a simple stationary pan. The blinds are behind the office equipment, not between the camera and the scene. Contrary to the older caption and generation prompt, there is no clearly visible half-open filing drawer with folders: the folders stand in a wire rack on top of a cabinet. The cordless phone display is already illuminated when it enters view; no visible activation or actual phone call. The printer does visibly feed out paper. The clock remains cropped by the upper frame edge even at the end, so avoid using it to teach a precise time. The archive-box label looks like generated pseudo-text. Warm, coherent lighting and smooth movement make the first 12 seconds useful B-roll, although the dated equipment and subdued lighting suggest a quiet, older office rather than a busy modern workplace. No James footage."
+}

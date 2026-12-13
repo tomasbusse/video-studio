@@ -1,0 +1,10 @@
+{"at": "2026-12-13T11:34:06Z", "clip": "614aa96f6450c2ff", "model": "gpt-6.3-astra", "input_tokens": 6307, "output_tokens": 886, "usd": 0.085896, "clip_seconds": 9.12, "wall_seconds": 27.3}
+{"at": "2026-12-13T11:34:42Z", "clip": "3db8594aba67159d", "model": "gpt-6.3-astra", "input_tokens": 6951, "output_tokens": 1100, "usd": 0.099608, "clip_seconds": 9.0, "wall_seconds": 33.5}
+{"at": "2026-12-13T11:35:16Z", "clip": "af4cae0f43f8237b", "model": "gpt-6.3-astra", "input_tokens": 6325, "output_tokens": 973, "usd": 0.08952, "clip_seconds": 10.8, "wall_seconds": 31.3}
+{"at": "2026-12-13T11:35:57Z", "clip": "40468e5a1403b3b2", "model": "gpt-6.3-astra", "input_tokens": 6518, "output_tokens": 987, "usd": 0.091624, "clip_seconds": 20.55, "wall_seconds": 34.5}
+{"at": "2026-12-13T11:37:14Z", "clip": "316c73c37f327ef5", "model": "gpt-6.3-astra", "input_tokens": 8179, "output_tokens": 1602, "usd": 0.129512, "clip_seconds": 25.57, "wall_seconds": 60.7}
+{"at": "2026-12-13T11:37:41Z", "clip": "8449a12cfd479f7f", "model": "gpt-6.3-astra", "input_tokens": 5008, "output_tokens": 775, "usd": 0.071064, "clip_seconds": 15.04, "wall_seconds": 24.4}
+{"at": "2026-12-13T11:38:10Z", "clip": "0ac0528de3d5d9f0", "model": "gpt-6.3-astra", "input_tokens": 6452, "output_tokens": 878, "usd": 0.086736, "clip_seconds": 15.04, "wall_seconds": 26.1}
+{"at": "2026-12-13T11:38:43Z", "clip": "3174d556c45687c7", "model": "gpt-6.3-astra", "input_tokens": 8127, "output_tokens": 931, "usd": 0.102256, "clip_seconds": 22.14, "wall_seconds": 29.6}
+{"at": "2026-12-13T11:39:13Z", "clip": "0a66451fcde1afc2", "model": "gpt-6.3-astra", "input_tokens": 7426, "output_tokens": 765, "usd": 0.090008, "clip_seconds": 13.33, "wall_seconds": 26.5}
+{"at": "2026-12-13T11:39:38Z", "clip": "bd469e4d84fd1d74", "model": "gpt-6.3-astra", "input_tokens": 6108, "output_tokens": 720, "usd": 0.077664, "clip_seconds": 9.92, "wall_seconds": 22.0}

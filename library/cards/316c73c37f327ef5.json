@@ -1,0 +1,91 @@
+{
+ "id": "316c73c37f327ef5",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.129512,
+ "clip_seconds": 25.57,
+ "summary": "James explains in German how rewarding it is to see learners become more confident and uninhibited, intercut with footage of him teaching, three adult learners and a laptop showing his interview.",
+ "james_on_camera": true,
+ "people": "James in a navy button-down shirt during the interview and in a black T-shirt teaching at the chalkboard; three adult learners (a man with glasses, a man in a striped sweater and a woman in a purple top); additional out-of-focus people behind the laptop.",
+ "speech_language": "de",
+ "transcript": "Das ist ein schönes Erlebnis, nicht nur für, ähm, für, für, für den Kunden, ähm, aber auch für uns. Ähm, wir freuen uns wirklich, also für Menschen, die vielleicht, also so souveräner und, ähm, hemmungsloser, ähm, in die Welt, also so jetzt, ähm, unterwegs sind, ähm, weil die ein bisschen mehr von der Welt verstehen.",
+ "setting": "Interview in a study-like room with books, a wooden desk, an illuminated adjustable lamp and bright windows; classroom with green chalkboards; bright classroom with large windows, white tables, books, papers and pens; laptop on a table with people behind it.",
+ "shot": "mixed",
+ "camera": "cut sequence",
+ "on_screen_text": "Handwritten English grammar notes on the green chalkboard, including “Semimodals”, “Must”, “Can”, “Should”, “have to”, “be able to”, “ought to”, “be allowed to” and “Snakes are not snacks.” Other example sentences are partially obscured or out of focus. No titles or burned-in subtitles.",
+ "sound": "German interview speech throughout, including over the classroom and laptop cutaways; natural breaths, pauses, faint room tone and a brief rustling sound around 18 seconds. No music or distinct classroom dialogue.",
+ "quality_score": 4,
+ "quality_flags": [
+  "other-person",
+  "blur"
+ ],
+ "best_segments": [
+  {
+   "start": 0,
+   "end": 9.48,
+   "use": "Stable medium interview shot of James in a navy shirt. German soundbite about the experience being rewarding for both the customer and the school; expressive hand gestures."
+  },
+  {
+   "start": 9.48,
+   "end": 13.64,
+   "use": "Classroom B-roll of James in profile turning towards the chalkboard and smiling at learners. Some motion and focus softness during the turn."
+  },
+  {
+   "start": 12.36,
+   "end": 13.64,
+   "use": "Best short chalkboard insert: smiling James beside the English semi-modal grammar notes."
+  },
+  {
+   "start": 13.64,
+   "end": 15.72,
+   "use": "Return to the interview; James emphasises his point about confidence."
+  },
+  {
+   "start": 15.72,
+   "end": 19.64,
+   "use": "Three adult learners listening, smiling and reacting around white classroom tables. Useful silent reaction or small-group learning B-roll."
+  },
+  {
+   "start": 19.64,
+   "end": 23.96,
+   "use": "Animated interview shot of James gesturing, leaning forward and smiling as he describes learners going out into the world."
+  },
+  {
+   "start": 23.96,
+   "end": 25.56,
+   "use": "Laptop displaying James's interview, with people out of focus behind it; short digital-learning or video-lesson insert."
+  }
+ ],
+ "good_for": [
+  "German-language school introduction",
+  "Teacher interview",
+  "Benefits of language learning",
+  "Learner confidence and motivation",
+  "B-roll: James teaching English grammar",
+  "B-roll: adult classroom reactions",
+  "B-roll: small-group business English course",
+  "B-roll: laptop-based learning",
+  "Semi-modal verbs lesson introduction"
+ ],
+ "tags": [
+  "James",
+  "Simmonds",
+  "German speech",
+  "interview",
+  "talking-head",
+  "vorstellung-series",
+  "teacher",
+  "adult learners",
+  "classroom",
+  "chalkboard",
+  "semi-modals",
+  "English grammar",
+  "learner confidence",
+  "motivation",
+  "group learning",
+  "laptop",
+  "video learning",
+  "4K",
+  "25fps"
+ ],
+ "notes": "Verified 3840×2160, 25 fps, 25.5718 seconds with audio. This is already an edited interview montage, not an uninterrupted source take. The chalkboard teacher appears to be James himself, not a separate teacher. His interview eyeline is mostly slightly off-camera. The learners are mainly listening and reacting rather than visibly holding a group discussion. The previous caption omits the final laptop shot beginning at 23.96. The chalkboard shot briefly softens during camera movement; the interview and group shots are generally clean. German speech contains repeated words, fillers, long pauses and an awkward sentence construction, so it is better suited to an authentic school-profile film or muted B-roll than to a polished language model. The interview audio continues across all inserts; there is no separate audible teaching or learner conversation. The claimed duplicate relationship and 4K re-export history cannot be verified from this file alone."
+}

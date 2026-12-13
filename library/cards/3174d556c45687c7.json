@@ -1,0 +1,80 @@
+{
+ "id": "3174d556c45687c7",
+ "made_with": "gpt-6.3-astra",
+ "usd": 0.102256,
+ "clip_seconds": 22.14,
+ "summary": "James asks in German how progress can be measured in a standardised way when each course is tailored to the client's company.",
+ "james_on_camera": true,
+ "people": "James, wearing a black blazer over a black crew-neck T-shirt and a small silver hoop earring.",
+ "speech_language": "de",
+ "transcript": "Hier die große Frage. Wenn jede Kurs individuell auf euer Unternehmen zugeschnitten ist, wie messen wir den Fortschritt auf eine standardisierte Art?",
+ "setting": "Indoors against a plain off-white wall with a visible corner on the left, softly lit from the front.",
+ "shot": "medium",
+ "camera": "static",
+ "on_screen_text": "none",
+ "sound": "German speech, quiet room ambience, audible breaths and several knocks, shuffling and creaking sounds during the setup and ending; no music.",
+ "quality_score": 3,
+ "quality_flags": [
+  "raw take",
+  "setup noise",
+  "inconsistent framing",
+  "occasional motion blur",
+  "cropped head",
+  "spoken grammatical error"
+ ],
+ "best_segments": [
+  {
+   "start": 3.3,
+   "end": 5.1,
+   "use": "Silent thinking reaction: James presses his palms together at his mouth and looks directly into the lens. Mute the source audio."
+  },
+  {
+   "start": 5.9,
+   "end": 7.65,
+   "use": "Short German hook: “Hier die große Frage.” James gestures towards the viewer and leans forward."
+  },
+  {
+   "start": 8.1,
+   "end": 18.85,
+   "use": "Full German question about measuring progress in customised company courses. Review the spoken grammatical slip before publication."
+  },
+  {
+   "start": 14.05,
+   "end": 18.85,
+   "use": "Strongest standalone spoken excerpt: “Wie messen wir den Fortschritt auf eine standardisierte Art?” Direct eye contact and an emphatic questioning expression."
+  },
+  {
+   "start": 18.85,
+   "end": 20.25,
+   "use": "Quiet, expectant look into the camera after the question; useful as a thinking pause."
+  }
+ ],
+ "good_for": [
+  "German-language lesson hook",
+  "Introduction to measuring learning progress",
+  "Corporate English course methodology",
+  "Discussion prompt about standardised assessment",
+  "Presenter reaction shot",
+  "Thinking pause"
+ ],
+ "tags": [
+  "James",
+  "German",
+  "talking head",
+  "trainer",
+  "business English",
+  "Unternehmen",
+  "Fortschritt",
+  "Lernfortschritt",
+  "individual training",
+  "customised courses",
+  "standardised assessment",
+  "progress measurement",
+  "rhetorical question",
+  "thoughtful gesture",
+  "plain background",
+  "black blazer",
+  "direct to camera"
+ ],
+ "notes": "The earlier still-frame caption misses the main content: this is a coherent German question, not just a thoughtful gesture. James starts very close to the camera, moves almost entirely out of frame to the right at approximately 1.5–2.2 seconds, then returns with his palms together. The hands-to-mouth gesture precedes the speech. The eyes-closed moments are brief blinks or pauses, not the main action. Speech starts at approximately 6.0 seconds and ends at 18.7 seconds. He appears to say “jede Kurs” rather than the grammatically correct “jeder Kurs”; retained as heard in the transcript. For a polished lesson, prefer the standalone question from 14.05 seconds. The camera stays still; James's movements change the framing and occasionally crop his hair. Cut before he approaches the camera again at approximately 20.5 seconds. The plain indoor location is confirmed, but its being a home studio is not independently verifiable. Actual duration 22.135 seconds, 1920×1080, 30 fps."
+}
