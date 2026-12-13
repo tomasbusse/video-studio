@@ -86,3 +86,11 @@ def test_committed_clip_list_matches_the_upload_names():
     cards = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(cards) == len({c["id"] for c in cards}) > 1000
     assert all(c["r2"] == lu.clip_key({"id": c["id"], "path": c["source_path"]}) for c in cards)
+
+
+def test_plan_can_take_only_named_clips(tmp_path):
+    for n in ("a.mp4", "b.mp4", "c.mp4"):
+        (tmp_path / n).write_bytes(b"x")
+    rows = [row("a", "stock", "a.mp4"), row("b", "final-film", "b.mp4"), row("c", "stock", "c.mp4")]
+    jobs, _ = lu.plan(rows, set(), tmp_path, None, None, {"b", "c"})
+    assert [j[0] for j in jobs] == ["library/c.mp4", "library/b.mp4"]

@@ -9,6 +9,7 @@ drive footage), finished films last. No key or link is ever printed.
   python3 tools/library_upload.py --dry-run      # what would be sent, and which clips are not on disk
   python3 tools/library_upload.py                # send everything that R2 does not have yet
   python3 tools/library_upload.py --kind james-oton --kind ai-generated
+  python3 tools/library_upload.py --ids-from requests/library-cards/drafts/sample-10.json   # just these clips
   python3 tools/library_upload.py --check        # compare R2 with the manifest, send nothing
 
 Defaults: manifest ~/apps/englisch-lehrer/videos/_index/manifest.jsonl, clips under ~/apps/englisch-lehrer/videos/.
@@ -55,9 +56,10 @@ def find_source(row, root):
     return None
 
 
-def plan(rows, have, root, sheets_dir=None, kinds=None):
+def plan(rows, have, root, sheets_dir=None, kinds=None, ids=None):
     """(jobs, missing): jobs are (key, file, content type, bytes) for what R2 lacks, most useful first."""
-    rows = sorted((r for r in rows if not kinds or r["kind"] in kinds), key=lambda r: (kind_rank(r["kind"]), r["bytes"]))
+    rows = sorted((r for r in rows if (not kinds or r["kind"] in kinds) and (not ids or r["id"] in ids)),
+                  key=lambda r: (kind_rank(r["kind"]), r["bytes"]))
     jobs, missing = [], []
     for r in rows:
         key = clip_key(r)
@@ -80,6 +82,7 @@ def main(argv=None):
     ap.add_argument("--root", default=str(VIDEOS), help="folder the manifest paths are relative to")
     ap.add_argument("--sheets", default=None, help="contact sheets folder (default: <manifest folder>/cache/sheets)")
     ap.add_argument("--kind", action="append", help="only these kinds (repeatable)")
+    ap.add_argument("--ids-from", help="a request file with a \"clips\" list: send only those clips")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
@@ -92,7 +95,8 @@ def main(argv=None):
     rows = load(a.manifest)
     sheets = a.sheets or str(Path(a.manifest).parent / "cache/sheets")
     have = set(r2.list_keys("library"))
-    jobs, missing = plan(rows, have, a.root, sheets, set(a.kind) if a.kind else None)
+    ids = set(json.loads(Path(a.ids_from).read_text())["clips"]) if a.ids_from else None
+    jobs, missing = plan(rows, have, a.root, sheets, set(a.kind) if a.kind else None, ids)
     clips_in_r2 = sum(clip_key(r) in have for r in rows)
     total = sum(j[3] for j in jobs)
     print(f"manifest {len(rows)} clips | already in R2: {clips_in_r2} clips | to send: {len(jobs)} files, "
