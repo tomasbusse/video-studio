@@ -39,7 +39,12 @@ Work down this order and stop at the first that fits:
 
 1. **Our clip library** (free). Astra's clip cards say what is said and shown in each clip.
 2. **Code graphics** in HyperFrames (free): chalkboard, charts, captions, quizzes.
-3. **Cheap generated clips:** Pika H3 Flex for scenes without speech, Atmee for a presenter, MAGI-2 for dialogue.
+3. **Cheap generated clips:** Pika H3 Flex for scenes without speech, Atmee for a long still presenter take.
+   **People talking or singing on camera (never James): MAGI-2 for the moving shot, then Sync 3 lip sync on Pika**
+   (the standard since the talk test, 2026-12-13: Astra lips 4/5 against 2/5 for MAGI-2 alone; Tomas: "lipsync is
+   very good"). MAGI-2 brings the camera moves and the movement, Sync 3 redoes only the mouth to our own voice
+   track. Together about $0.22 a second, so keep these shots short (hooks, dialogue, up to 15 s each) and fill the
+   rest with library clips, graphics and B-roll.
 4. **Premium only where it shows:** HappyHorse 1.1 for natural sound and hero shots, HappyWan for a long single
    take (still to be tested).
 
@@ -47,6 +52,15 @@ Work down this order and stop at the first that fits:
 
 Example: a 3-minute lesson film with 20 s of James, 60 s of presenter, 70 s of graphics, 20 s of B-roll and two
 5 s hero shots costs about $4 in clips. Target: under $5.
+
+## Prompts for moving shots
+
+- **Say which way things move.** In a car, write where the road runs and that the car drives along it, e.g.
+  "the road runs straight ahead through the windscreen, the car drives along it". In the talk test MAGI-2 drew the
+  car crossing the road sideways, seen through the side window (Tomas, 2026-12-13).
+- One camera move per shot, named plainly: slow push-in, slow arc, tracking beside.
+- Two shots that follow each other keep the same light, place and framing size, or the cut looks like a jump
+  (Astra marked the hard cut between the two talk-test shots).
 
 ## Before paying
 
