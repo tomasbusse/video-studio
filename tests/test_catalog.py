@@ -62,3 +62,13 @@ def test_song_lessons_and_lectures_come_from_the_lesson_film_list():
     styles = {r["youtube_id"]: r["style"] for r in ROWS}
     for film in build_catalog.lesson_films():
         assert styles[film["videoId"]] == ("board-lecture" if film.get("kind") == "lecture" else "song-lesson")
+
+
+def test_style_previews_name_known_styles_and_dashboard_files():
+    styles = {s["id"] for s in json.loads((ROOT / "catalog/styles.json").read_text())["styles"]}
+    previews = json.loads((ROOT / "catalog/style_previews.json").read_text())["previews"]
+    for style, p in previews.items():
+        assert style in styles
+        assert p["image"].startswith("/_blob/")
+        assert p.get("video", "/_blob/").startswith("/_blob/")
+        assert len(p["youtube"]) == 11

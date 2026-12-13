@@ -1,0 +1,28 @@
+{
+  "note": "One preview per style for the Studio dashboard. image and video are files uploaded to the dashboard (its /_blob/ addresses, which only work inside it). youtube is the video the preview comes from; caption says what it shows. Made from films already in the englisch-music repo (public/videos, public/films). Styles without a line have no preview yet.",
+  "updated": "2026-12-13",
+  "previews": {
+    "song-lesson": {
+      "image": "/_blob/b53bec79aeef82aa0ba3258e5c7aaa89",
+      "youtube": "5zWyY_8VMMs",
+      "caption": "While the Coffee's Brewing, lesson film (poster)"
+    },
+    "board-lecture": {
+      "image": "/_blob/4e41e06f05266a113b83c886fdeb783c",
+      "youtube": "sSRnE0QDzw0",
+      "caption": "That's What I Do, lecture (poster)"
+    },
+    "song-film": {
+      "image": "/_blob/4bdae3f2890700c44165f868343d3d30",
+      "video": "/_blob/bfaf37ad740119d6021305e0ba84d1e5",
+      "youtube": "wGKgdYbEb7A",
+      "caption": "If You Call Me, 15 s from 0:20"
+    },
+    "song-short": {
+      "image": "/_blob/1ebefc18bb6b9cf9b9b88cd1a60209bf",
+      "video": "/_blob/6fafbad979ec4af1a77a73e88da2c52f",
+      "youtube": "aembCahqa5g",
+      "caption": "If I Were the Wind, first 15 s of the Short"
+    }
+  }
+}

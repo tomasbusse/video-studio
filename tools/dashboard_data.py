@@ -4,7 +4,7 @@
     python3 tools/dashboard_data.py OUT_DIR
 
 Writes OUT_DIR/catalog.json (one row per video, with its style's name, a "made with" line and its YouTube link)
-and OUT_DIR/styles.json (one row per style). They are uploaded to the dashboard as its "catalog" and "styles"
+and OUT_DIR/styles.json (one row per style, with its preview from catalog/style_previews.json). They are uploaded to the dashboard as its "catalog" and "styles"
 sources. No network, no keys.
 """
 import json
@@ -32,6 +32,8 @@ def made_with_text(row):
 def build(root=ROOT):
     styles = json.loads((root / "catalog/styles.json").read_text(encoding="utf-8"))["styles"]
     names = {s["id"]: s["name"] for s in styles}
+    prev_file = root / "catalog/style_previews.json"
+    previews = json.loads(prev_file.read_text(encoding="utf-8"))["previews"] if prev_file.exists() else {}
     catalog = []
     for line in (root / "catalog/videos.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
@@ -46,6 +48,10 @@ def build(root=ROOT):
         "formats": ", ".join(s.get("formats") or []), "languages": ", ".join(s.get("languages") or []),
         "engine": s.get("engine") or "", "cost": s.get("cost") or "",
         "examples": " ".join(s.get("examples") or []), "order": i,
+        "preview_image": previews.get(s["id"], {}).get("image") or "",
+        "preview_video": previews.get(s["id"], {}).get("video") or "",
+        "preview_youtube": previews.get(s["id"], {}).get("youtube") or "",
+        "preview_caption": previews.get(s["id"], {}).get("caption") or "",
     } for i, s in enumerate(styles)]
     return catalog, style_rows
 
