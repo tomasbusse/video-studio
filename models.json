@@ -75,6 +75,24 @@
       "checked": "2026-12-13",
       "note": "Puts our voice track on the lips of an existing 720p or 1080p clip of 2 to 10 s. The cheap second step after a moving shot."
     },
+    "sync-lipsync-3": {
+      "provider": "sync.",
+      "host": "WaveSpeed",
+      "endpoint": "sync/lipsync-3",
+      "usd_per_second": {"default": 0.135},
+      "billing": "per second of voice, rounded up",
+      "checked": "2026-12-13",
+      "note": "Video-to-video lip sync: redoes only the mouth of an existing shot to our voice. Rated best on hard shots (side faces, head turns, low light) in 2026 comparisons. For moving talking shots."
+    },
+    "pruna-lipsync": {
+      "provider": "Pruna AI (P-Video 2 Pro)",
+      "host": "WaveSpeed",
+      "endpoint": "pruna-ai/p-video-2-pro/lipsync",
+      "usd_per_second": {"default": 0.025},
+      "billing": "per second of the shorter of video and voice, rounded up, at most 60 s",
+      "checked": "2026-12-13",
+      "note": "Video-to-video lip sync at a fifth of sync-3's price; quality on moving shots not known yet."
+    },
     "longcat-video-avatar-1.6": {
       "provider": "Meituan",
       "host": "WaveSpeed",

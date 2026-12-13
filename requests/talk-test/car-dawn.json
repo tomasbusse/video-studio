@@ -1,0 +1,27 @@
+{
+ "note": "Talking-shot test (Tomas, 2026-12-13: MAGI-2's camera angles and car scene are great, its lip sync is terrible; make a 30 s talking video with the same idea). MAGI-2 makes two moving shots with our Gemini voice, then two video-to-video lip-sync models redo the mouth to the same voice. Astra scores all three.",
+ "slug": "car-dawn",
+ "run": 1,
+ "image": "work/singer-test/singer.jpg",
+ "out": "work/talk-test/car-dawn",
+ "voice": "Charon",
+ "language": "en-GB",
+ "cap_usd": 9,
+ "astra_model": "gpt-6.3-astra",
+ "parts": [
+  {
+   "id": "a",
+   "text": "Having driven all night, I'm almost home. Look at that sky! Leaving the city at midnight, I wasn't sure I'd make it. But here I am, tired but happy.",
+   "prompt": "Image 1 is the man and Audio 1 is his voice. He says exactly these words: \"{words}\". He drives a car on an empty highway at dawn and talks to the camera like a friend in the passenger seat, glancing between the road and the camera, relaxed and smiling. The camera starts outside the side window and tracks slowly forward to a three-quarter front view of his face. Warm sunrise light, shallow depth of field, cinematic. One continuous shot with no cuts. Only his voice, no music, no other speech."
+  },
+  {
+   "id": "b",
+   "text": "So, a quick tip for your English: start with a participle. Having finished my coffee, I left. Feeling tired, I stopped for a break. Easy, right? See you down the road!",
+   "prompt": "Image 1 is the man and Audio 1 is his voice. He says exactly these words: \"{words}\". Inside the car on the same highway at sunrise, seen from the passenger seat: he talks to the camera with small natural hand gestures, his eyes going back to the road between sentences. The camera starts in a medium shot and slowly pushes in to a close-up of his face. Golden morning light through the windscreen, shallow depth of field, cinematic. One continuous shot with no cuts. Only his voice, no music, no other speech."
+  }
+ ],
+ "lipsync": [
+  {"id": "sync3", "label": "A: MAGI-2 + Sync 3 lip sync", "model": "sync/lipsync-3"},
+  {"id": "pruna", "label": "B: MAGI-2 + P-Video lip sync", "model": "pruna-ai/p-video-2-pro/lipsync"}
+ ]
+}
