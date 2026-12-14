@@ -11,7 +11,7 @@
  "spent_usd": 0.6203,
  "costs": [
   {
-   "what": "_v6: shot1_v6, 4 s at 480p + 4 s guide",
+   "what": "pika-h3-flex: shot1_v6, 4 s at 480p + 4 s guide",
    "usd": 0.24,
    "provider": "pika",
    "model": "pika/pika-h3-flex/reference-to-video",
@@ -26,7 +26,7 @@
    "output_tokens": 403
   },
   {
-   "what": "_v6: shot2_v6, 4 s at 480p + 4 s guide",
+   "what": "pika-h3-flex: shot2_v6, 4 s at 480p + 4 s guide",
    "usd": 0.24,
    "provider": "pika",
    "model": "pika/pika-h3-flex/reference-to-video",

@@ -1003,8 +1003,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             st, en = float(s_["start"]), float(s_["end"])
             g_ = shot_guide(guide, st, en, secs, out / f"guide-shot{n}.mp4")
             a_ = audio_slice(dialogue, st, secs, out / f"voice-shot{n}.wav") if (mine and req.get("voice_to_video")) else None
-            tag = f"_{req['take_tag']}" if req.get("take_tag") and s_["shot"] not in use_takes else ""
-            clips.append({"name": f"shot{n}{tag}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
+            ttag = f"_{req['take_tag']}" if req.get("take_tag") and s_["shot"] not in use_takes else ""
+            clips.append({"name": f"shot{n}{ttag}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
         for c, (s_, _, _) in zip(clips, shots_todo):
             c["use"] = use_takes.get(s_["shot"])
             if not c["use"]:
@@ -1068,7 +1068,13 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                     job = state.get(f"{name}_job")
                     if not job:
                         body = {"video_url": up(clip), "audio_url": up(voice), **(lips_cfg.get("params") or {})}
-                        job = pika_submit(lips_cfg.get("model", "sync/sync-3/avatar"), body)
+                        try:
+                            job = pika_submit(lips_cfg.get("model", "sync/sync-3/avatar"), body)
+                        except RuntimeError as e:   # refused, not charged: the shot keeps its own take
+                            why = "Pika balance too low" if "insufficient_balance" in str(e) else redact(e)[:200]
+                            report["problems"].append(f"{c['name']}: no lip sync ({why}); run again after a top-up")
+                            save()
+                            return None
                         state.set(f"{name}_job", job)
                     print(f"waiting for lip sync job {job} ({name}) on pika", flush=True)
                     url, charged = pika_wait(job)
