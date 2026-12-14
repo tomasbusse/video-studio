@@ -1,0 +1,60 @@
+{
+ "slug": "mv-weekend-p1b",
+ "request": "requests/motion-film/mv-weekend-p1b.json",
+ "dry_run": false,
+ "cap_usd": 1.4,
+ "rebuilt": "From the run log of Actions run 49384721458: the film was made and reviewed, but committing the report failed on a ledger merge conflict with the run before it (fixed: .gitattributes merge=union). The shot-by-shot review is lost; its summary and the total are from the log. Shot costs: Pika list price, as every settled 480p H3 clip of 14 Dec.",
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.2936,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_037e6bda-c73d-4b28-9d7c-7a60111ee947",
+   "charged": "settled (rebuilt)"
+  },
+  {
+   "what": "pika-h3-flex: shot2, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_37b5cdc3-dfba-40b8-bc7d-aa6afb996691",
+   "charged": "settled (rebuilt)"
+  },
+  {
+   "what": "pika-h3-flex: shot3, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_1f181047-33ed-41bf-84f6-4239158fc6f2",
+   "charged": "settled (rebuilt)"
+  },
+  {
+   "what": "pika-h3-flex: shot4, 6 s at 480p + 6 s guide",
+   "usd": 0.36,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_36fa746f-b93c-4fa6-afac-b62474239dc1",
+   "charged": "settled (rebuilt)"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2136,
+   "model": "gpt-6.3-astra"
+  }
+ ],
+ "r2": {
+  "guide": "work/mv-weekend/p1b/guide.mp4",
+  "sing": "work/mv-weekend/p1b/sing.wav",
+  "film": "work/mv-weekend/p1b/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mv-weekend/p1b/guide-vs-film.mp4"
+ },
+ "problems": [],
+ "astra_review_summary": "Theo looks convincing, and the opening office scene and stretch work well. The laptop closure is missing from view, and the singing does not match the words closely enough for an English lesson. Keep the first two shots and redo the last two before publishing."
+}

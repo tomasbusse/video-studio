@@ -1,0 +1,2 @@
+# Two Motion film runs append to the ledger at once: keep both sides
+reports/motion-film/ledger.jsonl merge=union
