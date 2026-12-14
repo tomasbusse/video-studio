@@ -61,6 +61,16 @@ only: no names of the artist, the song, brands, or recognisable places from it, 
 person's look. Tomas's own rules for our videos: no boring singing into the camera, many different places and lots of
 movement; people sing on camera only in short close-ups while they move.{brief}"""
 
+# Astra picks its own frame rate and size in video_read, so the cost is set here. Measured 14 Dec 2026 on a 10 s sample:
+# 2 fps at 480x360 with sound = about 550 input tokens a second (a 5.5 min film = about 185k tokens, about $2 in all).
+# Above 272k input tokens the whole request is billed at the long rate (models.json), so the reading stays bounded.
+READ = """
+
+How to watch (cost limit): read the whole film in ONE video_read call from start to end, frames at 2 fps (or, for a
+film over 5 minutes, the highest rate under the reader's 600-frame limit), frame size 480x360, with the sound. After that you may read at most two short passages again (each under 15 seconds) at a bigger
+size if you need a detail. Keep the total input under 250,000 tokens."""
+MAX_TOOL_CALLS = 4   # video_metadata + the one full read + two short re-reads
+
 BRIEF = """
 
 Our film to make in this style (write one prompt per shot, in this order, each 300-700 characters, for the video
@@ -73,17 +83,21 @@ def run(video, name, out, brief=None, model="gpt-6.3-astra"):
     out.mkdir(parents=True, exist_ok=True)
     if video.stat().st_size > MAX_UPLOAD:
         raise SystemExit(f"{video.stat().st_size / 1e6:.0f} MB is over the upload limit: make a smaller copy first")
-    text = PROMPT.format(brief=BRIEF.format(text=Path(brief).read_text().strip()) if brief else "")
+    text = PROMPT.format(brief=BRIEF.format(text=Path(brief).read_text().strip()) if brief else "") + READ
     file_id = ac.upload(video)
     try:
         t0 = time.time()
         resp = ac._call("POST", "/responses", {
-            "model": model, "tools": [{"type": "video_read", "execution": "server"}],
+            "model": model, "tools": [{"type": "video_read", "execution": "server"}], "max_tool_calls": MAX_TOOL_CALLS,
             "input": [{"role": "user", "content": [
                 {"type": "input_video_reference", "execution": "server", "file_id": file_id},
                 {"type": "input_text", "text": text}]}],
-            "text": {"format": {"type": "json_schema", "name": "style_guide", "strict": True, "schema": SCHEMA}}})
-        guide = json.loads(ac.output_text(resp))
+            "text": {"format": {"type": "json_schema", "name": "style_guide", "strict": True, "schema": SCHEMA}}},
+            timeout=1800)
+        kept = {**resp, "output": [{**i, "output": "[frames and sound left out]"} if i.get("type") == "video_read_call_output"
+                                   else i for i in resp.get("output", [])]}
+        (out / f"{name}.response.json").write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n")
+        guide = json.loads(last_text(resp))
     finally:
         try:
             ac._call("DELETE", f"/files/{file_id}")
@@ -100,6 +114,15 @@ def run(video, name, out, brief=None, model="gpt-6.3-astra"):
     (out / f"{name}.md").write_text(to_markdown(guide))
     print(json.dumps({"style_name": guide["style_name"], "usd": cost, "summary": guide["summary"]}, ensure_ascii=False, indent=1))
     return guide
+
+
+def last_text(resp):
+    """The answer is the last message: Astra may write a short note between tool calls before it."""
+    texts = [c["text"] for i in resp.get("output", []) if i.get("type") == "message"
+             for c in i.get("content", []) if c.get("type") == "output_text"]
+    if not texts:
+        raise ValueError(f"no text in the answer (status {resp.get('status')})")
+    return texts[-1]
 
 
 def to_markdown(g):
