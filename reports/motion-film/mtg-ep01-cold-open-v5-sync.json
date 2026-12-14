@@ -1,0 +1,346 @@
+{
+ "slug": "mtg-ep01-cold-open-v5-sync",
+ "request": "requests/motion-film/mtg-ep01-cold-open-v5-sync.json",
+ "dry_run": false,
+ "cap_usd": 1.5,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.2591,
+ "costs": [
+  {
+   "what": "sync-3: shot2_sync, 4 s",
+   "usd": 0.5586,
+   "provider": "pika",
+   "model": "sync/sync-3/avatar",
+   "job": "media_ba95ee71-f352-4a05-88a0-39cbdcc8b9ee",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot2_sync",
+   "usd": 0.141,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 14831,
+   "output_tokens": 558
+  },
+  {
+   "what": "sync-3: shot4_sync, 3 s",
+   "usd": 0.4189,
+   "provider": "pika",
+   "model": "sync/sync-3/avatar",
+   "job": "media_e697c549-4bd9-46fd-8e90-f328bbde9972",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot4_sync",
+   "usd": 0.1331,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 13820,
+   "output_tokens": 563
+  },
+  {
+   "what": "gemini: review the film",
+   "usd": 0.0075,
+   "model": "gemini-3.8-flash",
+   "input_tokens": 6014,
+   "output_tokens": 1498
+  }
+ ],
+ "r2": {
+  "guide": "work/mtg-ep01-cold-open-v5-sync/guide.mp4",
+  "dialogue": "work/mtg-ep01-cold-open-v5-sync/dialogue.wav",
+  "film": "work/mtg-ep01-cold-open-v5-sync/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-v5-sync/guide-vs-film.mp4"
+ },
+ "problems": [],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 4.0,
+    "name": "S01 wide: Lena runs in from the rain"
+   },
+   {
+    "shot": 2,
+    "start": 4.0,
+    "end": 8.0,
+    "name": "S02 close tracking shot: Lena on the phone"
+   },
+   {
+    "shot": 3,
+    "start": 8.0,
+    "end": 12.0,
+    "name": "S03 side-on medium: up the escalator"
+   },
+   {
+    "shot": 4,
+    "start": 12.0,
+    "end": 15.0,
+    "name": "S04 close-up: top of the escalator, she looks up"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lena-sheet",
+   "defines": "Lena Weber's series sheet: her face, hair, mustard coat, navy roll-neck, brown bag",
+   "r2": "work/mtg-ep01-cold-open-v5-sync/refs/ref-lena-sheet.jpg"
+  },
+  {
+   "id": "station-arch",
+   "defines": "the station (made by Codex): arched glass-and-steel roof and tall arched glass entrance, rain",
+   "r2": "work/mtg-ep01-cold-open-v5-sync/refs/ref-station-arch.jpg"
+  },
+  {
+   "id": "station-escalator",
+   "defines": "the station's long escalator to the mezzanine (made by Codex)",
+   "r2": "work/mtg-ep01-cold-open-v5-sync/refs/ref-station-escalator.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 0.9779,
+  "astra": 0.36,
+  "voice": 0.0,
+  "total": 1.3379
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 9.1684
+ },
+ "voices": [
+  {
+   "id": "S02",
+   "text": "I become a coffee and I am there in ten minutes.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 4.5,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S02.wav",
+   "seconds": 2.96
+  },
+  {
+   "id": "S04",
+   "text": "Ten minutes. Maybe fifteen.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 12.5,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S04.wav",
+   "seconds": 2.26
+  }
+ ],
+ "prompt_used": {
+  "S1": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Wide, 24 mm, handheld. It opens on the tall arched glass entrance with rain outside, then tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain from her hair; the camera pans to follow her. Outside in the rain people hold open dark umbrellas; inside the station every umbrella is closed.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close tracking shot, 50 mm, head and shoulders: the camera tracks backwards in front of Lena as she walks fast towards it, her face sharp and centred, the bright entrance soft behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). She talks into the phone, cheerful, a little out of breath, completely sure of herself.\n\nFrom 0.5 s to 3.5 s the speaker says the words of @Audio1, the only speech in this shot: \"I become a coffee and I am there in ten minutes.\" The lips move with these words only then, and the mouth stays closed before and after them.",
+  "S3": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Side-on medium, 50 mm, from the right; the camera pans and tilts up with her. Lena walks quickly up the left side of a long moving escalator, stepping up the steps and overtaking a man standing still on the right. At about 2 s she raises her left wrist to chest height, looks down at her watch for a second, then looks ahead again.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close-up, 50 mm, at the top of the escalator; the camera is almost still, a slow push in, the arched glass roof softly blurred behind her. Lena stops for one breath, looks up past the camera at something high on the wall, and says her line to herself, wry, with a small smile at the end. Her face is three-quarters towards the camera and her mouth is clearly visible.\n\nFrom 0.5 s to 2.8 s the speaker says the words of @Audio1, the only speech in this shot: \"Ten minutes. Maybe fifteen.\" The lips move with these words only then, and the mouth stays closed before and after them."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 3,
+   "passed": false,
+   "takes": [
+    {
+     "take": 3,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0.0–5.5: Lena is too distant to resolve individual lip movements, but there is no visible talking. 5.5–7.98: Her mouth appears mostly closed or slightly parted as she runs, with no discernible speech-like movement. No audible dialogue throughout.",
+     "words_heard": "none",
+     "follows_shot": 3,
+     "looks_like_reference": 4,
+     "looks_real": 3,
+     "problems": [
+      "Several commuters carry fully open umbrellas inside the station throughout the shot, directly contradicting the outside-only instruction.",
+      "Lena's hair bounces and streams behind her as she runs, but there is no clear, deliberate shake to get the rain out of her hair.",
+      "Lena's face is soft and indistinct even towards the end, making an exact reference match difficult to verify. Her hair also appears darker than in the reference.",
+      "The repeated, very similar blue umbrellas and somewhat artificial-looking background pedestrian movement reduce the realism."
+     ]
+    }
+   ]
+  },
+  "S2": {
+   "used_take": "sync",
+   "passed": false,
+   "takes": [
+    {
+     "take": 2,
+     "passed": false,
+     "lips": 3,
+     "lips_notes": "0.0–1.0 s: mouth already open in a broad smile and opening wider as if speaking before the audio starts. 1.0–3.2 s: visible articulation, with brief closures around 1.33 and 2.67 s, broadly matching the first words. 3.2–5.2 s: continued articulation, with a closure around 4.17–4.25 s. 5.2–5.75 s: holds a fairly fixed toothy smile. 5.83–6.17 s: opens briefly then closes. 6.25–6.75 s: some visible articulation for the last words, though rather weak. By 6.92 s the lips are closed and remain closed through 7.96 s. The ending is better than the opening, but the synchronization is not precise throughout.",
+     "words_heard": "I become a coffee and I am there in ten minutes.",
+     "follows_shot": 3,
+     "looks_like_reference": 5,
+     "looks_real": 4,
+     "problems": [
+      "Pronounced open-mouth movement during the silent first second.",
+      "Some sustained smiling rather than clearly articulated syllables, particularly around 5.2–5.75 s.",
+      "Framing is waist-to-hip level rather than the requested close head-and-shoulders shot, making the lips unnecessarily small for learners.",
+      "The station signs introduce visible logo-like marks absent from the reference.",
+      "Facial detail is slightly soft, especially around the moving mouth."
+     ]
+    },
+    {
+     "take": "sync",
+     "passed": false,
+     "lips": 3,
+     "lips_notes": "0.0–1.0 s: Her mouth is already open and widening before the voice starts. 1.0–3.3 s: Visible articulation broadly matches 'I become a coffee', with brief lip closures around 1.5 and 2.0 s. 3.3–5.3 s: Continued mouth movement broadly follows 'and I am there in', though some shapes look more like a sustained smile. 5.3–6.0 s: Limited articulation, mostly a toothy smile. 6.0–6.7 s: Lips close, reopen and move for 'minutes', but settle slightly early. Approximately 6.8–7.96 s: Closed-mouth smile, correctly maintained through the final silence.",
+     "words_heard": "I become a coffee and I am there in ten minutes.",
+     "follows_shot": 3,
+     "looks_like_reference": 5,
+     "looks_real": 4,
+     "problems": [
+      "Her mouth is visibly open and moving throughout the silent first second instead of being closed.",
+      "The articulation of 'ten minutes' is less distinct than the earlier words, with the mouth settling slightly before the audio finishes.",
+      "The framing is much wider than the requested head-and-shoulders close shot, showing Lena down to her hips throughout.",
+      "The station entrance and surrounding architecture remain relatively detailed rather than softly defocused behind her.",
+      "The wider framing and slightly soft facial detail make precise lip movements harder for learners to see."
+     ]
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 1,
+   "passed": false,
+   "takes": [
+    {
+     "take": 1,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0.0–4.6 s: mouth appears closed and relaxed as Lena walks and climbs. 4.6–8.0 s: slight changes in expression as she looks down, but no discernible speech-like lip or jaw movement. No audible dialogue throughout.",
+     "words_heard": "none",
+     "follows_shot": 3,
+     "looks_like_reference": 4,
+     "looks_real": 3,
+     "problems": [
+      "Starts with a wide, full-body view of Lena crossing the concourse rather than the requested medium escalator shot.",
+      "The camera shows Lena's left side rather than the requested right-side view, although it tracks her ascent and overtaking reasonably well.",
+      "She raises her left wrist around 4.8 s and keeps it raised through the end. The watch itself is difficult to distinguish, and she never clearly completes the check and looks ahead again.",
+      "The requested 10-second watch cue falls outside the supplied eight-second clip.",
+      "Distorted station signage and slightly unnatural facial and walking motion undermine the live-action realism."
+     ]
+    }
+   ]
+  },
+  "S4": {
+   "used_take": "sync",
+   "passed": false,
+   "takes": [
+    {
+     "take": 1,
+     "passed": false,
+     "lips": 2,
+     "lips_notes": "0.0–1.0: lips closed, correctly. 1.0–1.7: barely any movement during 'Ten'. Around 1.8–2.6 the mouth opens late for 'minutes' and stays open, continuing to articulate through the pause at roughly 2.6–3.3. There is more distinct speech movement around 3.4–4.5, including a brief closure at 3.75, but it does not convincingly match 'Maybe fifteen'. The lips settle almost shut by 5.0 and press together around 5.4, missing the end of 'fifteen'. They then reopen noticeably at 5.9 after the voice has stopped.",
+     "words_heard": "Ten minutes. Maybe fifteen.",
+     "follows_shot": 2,
+     "looks_like_reference": 4,
+     "looks_real": 4,
+     "problems": [
+      "Lip movement starts late, continues through the spoken pause, falls short of the final word and resumes in silence.",
+      "The shot starts approximately thigh-up and only reaches a loose head-and-shoulders framing at the end, rather than holding a close-up.",
+      "Lena advances substantially towards the camera throughout, with visible walking motion rather than stopping for one breath at the escalator landing. The change in framing is much greater than the requested slow push-in.",
+      "The upward gaze, station architecture and wardrobe match well, but the escalator landing and its relationship to the mezzanine are unclear."
+     ]
+    },
+    {
+     "take": "sync",
+     "passed": false,
+     "lips": 4,
+     "lips_notes": "0.0–0.8: lips essentially closed. Around 0.9–1.4: opens for ‘Ten’. 1.5–2.7: clear lip closure for the M and articulation of ‘minutes’. 2.7–3.3: lips remain slightly parted into the pause, then close. 3.4–3.8: pronounced closed-lip purse for ‘Maybe’. 3.9–4.4: opens and articulates ‘Maybe’. 4.5–5.5: visible articulation through ‘fifteen’, including the final syllable. 5.6–5.96: lips close and remain closed. Generally convincing synchronization, with slight residual movement in the middle pause.",
+     "words_heard": "Ten minutes. Maybe fifteen.",
+     "follows_shot": 2,
+     "looks_like_reference": 5,
+     "looks_real": 4,
+     "problems": [
+      "Starts with a considerably wider, approximately thigh-up composition rather than the requested close-up.",
+      "Lena advances towards the camera throughout instead of stopping for a breath with an almost imperceptible camera push.",
+      "Her face is predominantly straight-on rather than three-quarters towards the camera.",
+      "The station architecture remains too prominent and detailed, particularly during the first half, rather than forming a softly blurred backdrop.",
+      "Her mouth is quite small in the frame during the first phrase, reducing its instructional value.",
+      "The final expression is more of a tight-lipped, slightly downturned look than a small wry smile.",
+      "The lips remain slightly parted into the silent pause between phrases.",
+      "The supplied clip represents approximately three seconds at normal speed rather than the specified four."
+     ]
+    }
+   ]
+  }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/e99d9a94538141c483a6362ac4d4e1a1.mp4",
+  "shots": {
+   "shot1": "https://cdn.pika.art/v2/media/media_16e5c670-ac9c-47ff-a7f2-7e18add60a90/output.mp4",
+   "shot2": "https://cdn.pika.art/v2/media/media_ba95ee71-f352-4a05-88a0-39cbdcc8b9ee/exec_d5ec146c-ea39-46f4-b2c4-d76583d2cfe4/output.mp4",
+   "shot3": "https://cdn.pika.art/v2/media/media_834b4179-2560-419f-b1b6-39abb9f32579/output.mp4",
+   "shot4": "https://cdn.pika.art/v2/media/media_e697c549-4bd9-46fd-8e90-f328bbde9972/exec_a3a07f53-9f50-47f2-88c1-aa7ec43156c9/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/8a28832c253e44fd80941b20e8e601ed.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 4.0,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "Lena walks instead of running.",
+     "Missing the hair-shaking action."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 4.0,
+    "end": 8.0,
+    "follows_guide": 3,
+    "looks_real": 3,
+    "problems": [
+     "Lip sync does not match the spoken dialogue accurately.",
+     "Expression begins with an unfocused laugh before speaking."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S3",
+    "start": 8.0,
+    "end": 12.0,
+    "follows_guide": 3,
+    "looks_real": 3,
+    "problems": [
+     "Lena does not raise her wrist to check her watch at 10 seconds.",
+     "Escalator step motion exhibits minor warping artifacts."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S4",
+    "start": 12.0,
+    "end": 15.0,
+    "follows_guide": 3,
+    "looks_real": 3,
+    "problems": [
+     "Lip movement does not match the phrase 'Ten minutes. Maybe fifteen.'",
+     "Mouth stays mostly static while voice speaks."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 3,
+  "looks_real": 3,
+  "sound": "Upbeat background music cue plays throughout. A British English voice says 'I become a coffee and I am there in 10 minutes' at 4.5s and 'Ten minutes. Maybe fifteen.' at 12.5s, matching the required lines.",
+  "text_or_logos": "Indistinct station signs appear along the wall in shot S3 between 8.0s and 11.0s, but no legible brand logos are present.",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S2: Resync mouth movement to accurately match the dialogue line.",
+   "S4: Animate Lena's lips to articulate 'Ten minutes. Maybe fifteen.' clearly.",
+   "S3: Add Lena checking her wrist watch around 10 seconds."
+  ],
+  "summary": "The environment and character wardrobe closely match the reference materials. However, lip sync fails across both speaking shots. S2 and S4 require regeneration before this lesson can be used."
+ },
+ "review_by": "gemini-3.8-flash"
+}

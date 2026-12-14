@@ -26,3 +26,8 @@
 {"at": "2026-12-14T17:17:42Z", "film": "mtg-ep01-cold-open-v5", "what": "pika-h3-flex: shot4, 4 s at 480p + 4 s guide", "usd": 0.24, "provider": "pika", "model": "pika/pika-h3-flex/reference-to-video", "job": "media_eb45122c-eaf6-43da-a44e-5bc16f98853c", "charged": "settled"}
 {"at": "2026-12-14T17:18:05Z", "film": "mtg-ep01-cold-open-v5", "what": "astra: check shot4", "usd": 0.1291, "model": "gpt-6.3-astra", "input_tokens": 13449, "output_tokens": 538}
 {"at": "2026-12-14T17:18:36Z", "film": "mtg-ep01-cold-open-v5", "what": "gemini: review the film", "usd": 0.0069, "model": "gemini-3.8-flash", "input_tokens": 6014, "output_tokens": 1297}
+{"at": "2026-12-14T17:29:07Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "sync-3: shot2_sync, 4 s", "usd": 0.5586, "provider": "pika", "model": "sync/sync-3/avatar", "job": "media_ba95ee71-f352-4a05-88a0-39cbdcc8b9ee", "charged": "settled"}
+{"at": "2026-12-14T17:29:35Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "astra: check shot2_sync", "usd": 0.141, "model": "gpt-6.3-astra", "input_tokens": 14831, "output_tokens": 558}
+{"at": "2026-12-14T17:30:18Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "sync-3: shot4_sync, 3 s", "usd": 0.4189, "provider": "pika", "model": "sync/sync-3/avatar", "job": "media_e697c549-4bd9-46fd-8e90-f328bbde9972", "charged": "settled"}
+{"at": "2026-12-14T17:30:42Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "astra: check shot4_sync", "usd": 0.1331, "model": "gpt-6.3-astra", "input_tokens": 13820, "output_tokens": 563}
+{"at": "2026-12-14T17:31:12Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "gemini: review the film", "usd": 0.0075, "model": "gemini-3.8-flash", "input_tokens": 6014, "output_tokens": 1498}
