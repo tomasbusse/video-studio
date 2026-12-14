@@ -1,17 +1,36 @@
 {
  "slug": "mtg-ep01-cold-open-v4",
  "request": "requests/motion-film/mtg-ep01-cold-open-v4.json",
- "dry_run": true,
+ "dry_run": false,
  "cap_usd": 2.0,
  "made_with": {
   "guide": "engines/motion-guide (C++, our own)",
   "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
   "astra": "gpt-6.3-astra"
  },
- "spent_usd": 0,
- "costs": [],
+ "spent_usd": 0.0082,
+ "costs": [
+  {
+   "what": "pika-h3-flex: 15 s at 480p + 15 s guide",
+   "usd": 0.0,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_7ba29780-43da-4aa9-9962-a59653cb1f38",
+   "charged": "settled"
+  },
+  {
+   "what": "gemini: review the film",
+   "usd": 0.0082,
+   "model": "gemini-3.8-flash",
+   "input_tokens": 6014,
+   "output_tokens": 1744
+  }
+ ],
  "r2": {
-  "guide": "work/mtg-ep01-cold-open-v4/guide.mp4"
+  "guide": "work/mtg-ep01-cold-open-v4/guide.mp4",
+  "dialogue": "work/mtg-ep01-cold-open-v4/dialogue.wav",
+  "film": "work/mtg-ep01-cold-open-v4/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-v4/guide-vs-film.mp4"
  },
  "problems": [],
  "guide": {
@@ -69,5 +88,99 @@
  "balances_usd": {
   "wavespeed": 0.049496,
   "pika": 10.6084
- }
+ },
+ "voices": [
+  {
+   "id": "S02",
+   "text": "I become a coffee and I am there in ten minutes.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 4.5,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S02.wav",
+   "seconds": 2.96
+  },
+  {
+   "id": "S04",
+   "text": "Ten minutes. Maybe fifteen.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 12.5,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S04.wav",
+   "seconds": 2.26
+  }
+ ],
+ "prompt_used": "A 15-second live-action scene in four shots, hard cuts at 4, 8 and 12 seconds. Cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide: follow its cuts, framing, lenses, camera moves, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet, in every shot. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight. Outside in the rain people hold open dark umbrellas; inside the station every umbrella is closed.\n\n@Audio1 is Lena's voice, already timed to the film. Her lips move exactly with it, and nobody else speaks.\n\nShot 1, 0-4 s: wide, 24 mm, handheld. It opens on the tall arched glass entrance with rain outside, then tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain from her hair; the camera pans to follow her.\n\nShot 2, 4-8 s: close tracking shot, 50 mm, head and shoulders: the camera tracks backwards in front of Lena as she walks fast towards it, her face sharp and centred, the bright entrance soft behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). From 4.5 s she says the first words of @Audio1 into the phone, cheerful, a little out of breath, completely sure of herself.\n\nShot 3, 8-12 s: side-on medium, 50 mm, from the right; the camera pans and tilts up with her. Lena walks quickly up the left side of the long moving escalator, stepping up the steps and overtaking a man standing still on the right. At about 10 s she raises her left wrist to chest height, looks down at her watch for a second, then looks ahead again; the watch check is over before the cut.\n\nShot 4, 12-15 s: close-up at the top of the escalator, almost still, a slow push in, the arched glass roof softly blurred behind her. Lena stops for one breath, looks up past the camera at something high on the wall, and from 12.5 s says the last words of @Audio1 to herself, wry, with a small smile.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.",
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/b332e87f20ca437cb3f80a46714f70ef.mp4",
+  "model_output": "https://cdn.pika.art/v2/media/media_7ba29780-43da-4aa9-9962-a59653cb1f38/output.mp4",
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/0d889001a26446c1a9316be44a74f3f4.mp4"
+ },
+ "film_seconds": 15.083,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 3.0,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "Cut occurs a second earlier than planned.",
+     "Camera remains mostly static rather than tilting down and panning.",
+     "Character does not shake rain from her hair."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 3.0,
+    "end": 7.0,
+    "follows_guide": 4,
+    "looks_real": 4,
+    "problems": [
+     "Slight mismatch in mouth movements with dialogue.",
+     "Minor motion artifacts on distant background figures."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S3",
+    "start": 7.0,
+    "end": 11.0,
+    "follows_guide": 4,
+    "looks_real": 4,
+    "problems": [
+     "Footstep cadence floats slightly on the escalator steps.",
+     "Cut occurs slightly ahead of the 12.0s mark."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S4",
+    "start": 11.0,
+    "end": 15.0,
+    "follows_guide": 3,
+    "looks_real": 3,
+    "problems": [
+     "Mouth barely moves during the line 'Ten minutes. Maybe fifteen.'",
+     "Facial expression remains somewhat stiff."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 3,
+  "looks_real": 4,
+  "sound": "Spoken dialogue matches the script: 'I become a coffee and I am there in ten minutes' at 04.5s, followed by 'Ten minutes. Maybe fifteen' at 12.5s. Light background music plays throughout.",
+  "text_or_logos": "none",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S4: Regenerate facial animation so Lena's lips properly articulate 'Ten minutes. Maybe fifteen.'",
+   "S1: Extend duration to 4.0 seconds and incorporate the camera tilt and pan.",
+   "S2: Refine lip synchronization during the phone call."
+  ],
+  "summary": "The visuals match the reference images and overall art direction well. However, cut timings are rushed by about a second per shot throughout the sequence. The lip sync in the final shot fails to match the spoken line and needs to be re-rendered."
+ },
+ "review_by": "gemini-3.8-flash"
 }

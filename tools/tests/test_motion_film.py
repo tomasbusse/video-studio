@@ -278,18 +278,160 @@ def test_lines_only_in_close_ups():
     assert "S02 at 4.5 s is in S2 (medium-wide)" in problems[0] and "after S4's cut" in problems[1]
 
 
+def test_per_shot_clips_astra_checks_each_shot_and_retakes(setup):
+    """Each shot is its own clip (lines only in their shot, closed mouths elsewhere), Astra checks every shot at half
+    speed, a failed shot gets a fresh take, and the shots are joined exactly on the guide's cuts."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data["per_shot"] = True
+    data["prompt_header"] = "@Video1 is the guide for this one shot. @Image1 is Lena. @Image2 is the station."
+    for s in data["shot_list"]:
+        s["prompt"] = f"{s['shot']}: {s['action']}"
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    for name, f, d in (("S02", 220, 2.9), ("S04", 330, 2.2)):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=f={f}:d={d}", "-ac", "2",
+                        "-ar", "48000", str(tmp / f"{name}.wav")], check=True)
+        r2.put(f"ep01/voice/{name}.wav", tmp / f"{name}.wav")
+    data["voices"] = [{"id": "S02", "text": "I become a coffee.", "r2": "ep01/voice/S02.wav", "at": 4.5},
+                      {"id": "S04", "text": "Ten minutes.", "r2": "ep01/voice/S04.wav", "at": 12.5}]
+    data["voice_to_video"] = True
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 2}
+    req.write_text(json.dumps(data))
+    colours = ["red", "green", "blue", "yellow", "white"]
+    made, checks = [], []
+
+    def maker(guide, images, prompt, duration):
+        made.append({"guide_s": mf.seconds_of(guide), "duration": duration, "prompt": prompt})
+        return colour_clip(tmp / f"take{len(made)}.mp4", 4, colours[len(made) - 1], "864x480").as_uri()
+
+    def astra(video, images, text, schema, name, model):
+        assert name == "shot_check" and len(images) == 2
+        checks.append({"text": text, "seconds": mf.seconds_of(video)})
+        bad = "S4" in text and sum("S4" in c["text"] for c in checks) == 1   # S4's first take: mouth shut
+        return {"lips": 2 if bad else 5, "lips_notes": "", "words_heard": "", "follows_shot": 4,
+                "looks_like_reference": 4, "looks_real": 4, "text_or_logos": "none", "problems": [],
+                "good_enough": not bad}, {"input_tokens": 3000, "output_tokens": 300}, 0.05
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert [m["duration"] for m in made] == [4, 4, 4, 4, 4]
+    assert all(abs(m["guide_s"] - 4) < 0.05 for m in made)
+    p1, p2, p4, p4b = made[0]["prompt"], made[1]["prompt"], made[3]["prompt"], made[4]["prompt"]
+    assert mf.SILENT_SHOT in p1 and "@Audio1" not in p1
+    assert "@Audio1" in p2 and "From 0.5 s" in p2 and "I become a coffee." in p2
+    assert mf.RETAKE_LIPS in p4b and mf.RETAKE_LIPS not in p4
+    assert len(checks) == 5 and all(abs(c["seconds"] - 8) < 0.2 for c in checks[:3])   # 4 s shots at half speed
+    assert "from 1.0 s" in checks[1]["text"] and mf.SHOT_SILENT in checks[0]["text"]
+    sc = rep["shot_checks"]
+    assert sc["S4"]["used_take"] == 2 and [t["passed"] for t in sc["S4"]["takes"]] == [False, True]
+    assert sc["S1"]["used_take"] == 1
+    assert [c["what"] for c in rep["costs"]].count("astra: check shot4_take2") == 1
+    film = r2._p(rep["r2"]["film"])
+    assert abs(mf.seconds_of(film) - 15.0) < 0.1
+
+    def colour_at(t):
+        px = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(film), "-frames:v", "1",
+                             "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return tuple(px)
+    r, g, b = colour_at(2.0); assert r > 200 and g < 60          # shot 1: red
+    r, g, b = colour_at(13.5); assert min(r, g, b) > 200          # shot 4: the second take (white)
+    r, g, b = colour_at(10.0); assert b > 200 and r < 60          # shot 3: blue
+
+
+def test_takes_from_an_earlier_run_and_sync_3_on_talking_shots(setup):
+    """The chosen takes of an earlier run are used again (nothing new made or checked); Sync 3 redoes the lips of the
+    talking shots, Astra checks only those, and the better take goes into the film."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data.update(per_shot=True, prompt_header="@Video1 guide. @Image1 Lena. @Image2 station.", voice_to_video=True,
+                takes_from="work/seed/", use_takes={"S1": 3, "S2": 2, "S3": 1, "S4": 1},
+                lipsync={"model": "sync/sync-3/avatar", "price_key": "pika-sync-3", "shots": ["S2", "S4"]})
+    for s in data["shot_list"]:
+        s["prompt"] = s["action"]
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    for name, d in (("S02", 2.9), ("S04", 2.2)):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=d={d}", "-ac", "2", "-ar", "48000",
+                        str(tmp / f"{name}.wav")], check=True)
+        r2.put(f"ep01/voice/{name}.wav", tmp / f"{name}.wav")
+    data["voices"] = [{"id": "S02", "text": "I become a coffee.", "r2": "ep01/voice/S02.wav", "at": 4.5},
+                      {"id": "S04", "text": "Ten minutes.", "r2": "ep01/voice/S04.wav", "at": 12.5}]
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 3}
+    req.write_text(json.dumps(data))
+    ok = {"lips": 3, "lips_notes": "", "words_heard": "", "follows_shot": 4, "looks_like_reference": 4, "looks_real": 4,
+          "text_or_logos": "none", "problems": [], "good_enough": False}
+    seed = {}
+    for shot, take, colour in (("shot1", "_take3", "red"), ("shot2", "_take2", "green"), ("shot3", "", "blue"),
+                               ("shot4", "", "yellow")):
+        seed[f"{shot}{take}_url"] = colour_clip(tmp / f"{shot}.mp4", 4, colour, "864x480").as_uri()
+        seed[f"{shot}{take}_check"] = ok
+    (tmp / "seed.json").write_text(json.dumps(seed)); r2.put("work/seed/state.json", tmp / "seed.json")
+    checked, synced = [], []
+
+    def astra(video, images, text, schema, name, model):
+        checked.append(text)
+        return {**ok, "lips": 5, "good_enough": True}, {"input_tokens": 1, "output_tokens": 1}, 0.15
+
+    def lips(clip, voice):
+        synced.append((round(mf.seconds_of(clip), 2), round(mf.seconds_of(voice), 2)))
+        return colour_clip(tmp / f"sync{len(synced)}.mp4", mf.seconds_of(clip), "white", "864x480").as_uri()
+
+    def never(*a):
+        raise AssertionError("no new take may be made")
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=never, lip_maker=lips, balance=lambda: {"pika": 9.0})
+    assert rep["estimate_usd"]["video"] == pytest.approx(7 * 0.1397, abs=0.01)   # Sync 3 on 4 s + 3 s, no new H3 take
+    assert synced == [(4.0, 4.0), (3.0, 3.0)] and len(checked) == 2
+    assert rep["shot_checks"]["S2"]["used_take"] == "sync" and rep["shot_checks"]["S1"]["used_take"] == 3
+    film = r2._p(rep["r2"]["film"])
+
+    def colour_at(t):
+        return tuple(subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(film), "-frames:v", "1",
+                                     "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout)
+    assert min(colour_at(6.0)) > 200 and min(colour_at(13.5)) > 200     # S2 and S4: the synced takes (white)
+    r, g, b = colour_at(10.0); assert b > 200 and r < 60                 # S3: its own take (blue)
+
+
+def test_retakes_count_the_shots_still_running(setup):
+    """v5 passed its $2 cap: retakes were allowed without counting the first takes of later shots. Now a retake
+    only starts if every shot still running (and its check) also fits."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data.update(per_shot=True, prompt_header="@Video1 guide. @Image1 Lena. @Image2 station.", cap_usd=1.66)
+    for s in data["shot_list"]:
+        s["prompt"] = s["action"]
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 3}
+    req.write_text(json.dumps(data))
+    made = []
+
+    def maker(guide, images, prompt, duration):
+        made.append(prompt)
+        return colour_clip(tmp / f"t{len(made)}.mp4", 4, "gray", "864x480").as_uri()
+
+    def astra(video, images, text, schema, name, model):   # S1 fails, the rest pass
+        bad = "S1" in text
+        return {"lips": 5, "lips_notes": "", "words_heard": "", "follows_shot": 2 if bad else 4, "looks_like_reference": 4,
+                "looks_real": 4, "text_or_logos": "none", "problems": [], "good_enough": not bad}, {}, 0.05
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert rep["estimate_usd"]["total"] == pytest.approx(4 * (0.24 + mf.ASTRA_SHOT_CHECK_USD))
+    assert len(made) == 4 and "shot1: no take 2, it would pass the cap" in rep["problems"]
+
+
 def test_sing_track_is_silent_outside_the_windows(tmp_path):
     """The singer's vocal goes to the video model only inside his close-up windows (film seconds), from `start`."""
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=20", str(tmp_path / "vocal.mp3")],
                    check=True)
     out = mf.sing_track(tmp_path / "vocal.mp3", 3.0, [(4.0, 6.0)], 10, tmp_path / "sing.wav")
     assert abs(mf.seconds_of(out) - 10) < 0.05
+    assert level(out, 4.8) > -40 and level(out, 2.0) < -80 and level(out, 8.0) < -80
 
-    def level(at):
-        r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.4", "-i", str(out), "-af", "volumedetect",
-                            "-f", "null", "-"], capture_output=True, text=True).stderr
-        return float(re.search(r"mean_volume: (-?[\d.]+) dB", r).group(1))
-    assert level(4.8) > -40 and level(2.0) < -80 and level(8.0) < -80
+
+def level(path, at):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.4", "-i", str(path), "-af", "volumedetect",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    return float(re.search(r"mean_volume: (-?[\d.]+|-inf) dB", r).group(1).replace("-inf", "-200"))
 
 
 def test_sung_windows_only_in_close_ups():
@@ -300,45 +442,58 @@ def test_sung_windows_only_in_close_ups():
     assert "lips only follow in a close-up" in probs[0] and "runs past S2's cut" in probs[1]
 
 
-def test_review_passes_and_take_score():
-    good = {"overall": 4, "follows_guide": 4, "shots": [{"redo": False, "lips_ok": True}, {"redo": False, "lips_ok": True}]}
-    lips = {"overall": 4, "follows_guide": 4, "shots": [{"redo": False, "lips_ok": False}, {"redo": False, "lips_ok": True}]}
+def test_review_passes_needs_every_shots_lips():
+    good = {"overall": 4, "shots": [{"redo": False, "lips_ok": True}, {"redo": False, "lips_ok": True}]}
+    lips = {"overall": 4, "shots": [{"redo": False, "lips_ok": False}, {"redo": False, "lips_ok": True}]}
     assert mf.review_passes(good) and not mf.review_passes(lips) and not mf.review_passes(None)
     assert not mf.review_passes({**good, "overall": 2})
-    assert mf.take_score(good) > mf.take_score(lips)
+    assert "lips_ok" in json.dumps(mf.REVIEW_SCHEMA)
 
 
-def test_second_take_when_the_lips_fail_and_the_better_take_is_kept(setup):
-    """Take 1's review finds a mouth moving where nobody sings: take 2 is made with Astra's fix in the prompt and kept."""
+def test_per_shot_music_video_sings_only_in_its_close_up(setup):
+    """A music video in per-shot mode: only the close-up with a sung window gets the singer's vocal as @Audio1 (from
+    the window on, silent before it); every other shot is told nobody speaks; the vocal never goes into the film's
+    sound, which is the song alone."""
     tmp, r2, req = setup
     data = json.loads(req.read_text())
-    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", resolution="480p")
-    data["astra"] = {"write_prompt": False, "review": True}
-    data["prompt_draft"] = "@Video1 guide, @Image1 Lena, @Image2 station."
-    data["takes"] = 2
-    data["cap_usd"] = 5
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika",
+                         generate_audio=False)
+    data["per_shot"] = True
+    data["prompt_header"] = "@Video1 is the guide for this one shot. @Image1 is Theo. @Image2 is the place."
+    for s in data["shot_list"]:
+        s["prompt"] = f"{s['shot']}: {s['action']}"
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=40", "-ac", "2",
+                    str(tmp / "vocal.mp3")], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=500:d=40", "-ac", "2",
+                    str(tmp / "song.wav")], check=True)
+    r2.put("mv/vocal.mp3", tmp / "vocal.mp3"); r2.put("mv/song.wav", tmp / "song.wav")
+    data["sing"] = {"r2": "mv/vocal.mp3", "start": 10.0,
+                    "windows": [{"shot": "S2", "from": 5.5, "to": 7.9, "text": "I've been sitting in meetings"}]}
+    data["music"] = {"r2": "mv/song.wav", "start": 10.0, "db": 0, "fade_in": 0.02, "fade_out": 0.05}
+    data["voices"] = []
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 1}
     req.write_text(json.dumps(data))
-    reviews = iter([
-        {"shots": [{"shot": "S1", "start": 0, "end": 4, "follows_guide": 4, "looks_real": 4, "lips": "she talks at 2 s",
-                    "lips_ok": False, "problems": ["mouth moves"], "redo": True}],
-         "character_consistency": 4, "follows_guide": 4, "looks_real": 4, "sound": "", "text_or_logos": "none",
-         "overall": 4, "good_enough_for_a_paying_learner": False, "fix_first": ["S1: keep her mouth closed"], "summary": "Lips."},
-        {"shots": [{"shot": "S1", "start": 0, "end": 4, "follows_guide": 4, "looks_real": 4, "lips": "no mouth moves",
-                    "lips_ok": True, "problems": [], "redo": False}],
-         "character_consistency": 4, "follows_guide": 4, "looks_real": 4, "sound": "", "text_or_logos": "none",
-         "overall": 4, "good_enough_for_a_paying_learner": True, "fix_first": [], "summary": "Good."}])
-    prompts = []
-
-    def astra(video, images, text, schema, name, model):
-        assert "lips_ok" in json.dumps(schema)
-        return next(reviews), {"input_tokens": 100, "output_tokens": 10}, 0.2
-    films = iter([colour_clip(tmp / "t1.mp4", 15, "red", "854x480"), colour_clip(tmp / "t2.mp4", 15, "blue", "854x480")])
+    made, checks = [], []
 
     def maker(guide, images, prompt, duration):
-        prompts.append(prompt)
-        return next(films).as_uri()
+        made.append(prompt)
+        return colour_clip(tmp / f"shot{len(made)}.mp4", 4, "gray", "864x480").as_uri()
+
+    def astra(video, images, text, schema, name, model):
+        checks.append(text)
+        return {"lips": 5, "lips_notes": "", "words_heard": "", "follows_shot": 4, "looks_like_reference": 4,
+                "looks_real": 4, "text_or_logos": "none", "problems": [], "good_enough": True}, \
+            {"input_tokens": 3000, "output_tokens": 300}, 0.05
+
     rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
-    assert len(rep["takes"]) == 2 and rep["chosen_take"] == 2
-    assert "Fix from the last take: S1: keep her mouth closed" in prompts[1]
-    assert rep["r2"]["film"].endswith("pika-h3-flex-480p-take2.mp4") and r2.exists(rep["r2"]["film"])
-    assert rep["astra_review"]["summary"] == "Good."
+    assert len(made) == 4
+    assert "@Audio1" in made[1] and "he sings the words of @Audio1" in made[1] and "From 1.5 s" in made[1]
+    assert all("@Audio1" not in p and mf.SILENT_SHOT in p for i, p in enumerate(made) if i != 1)
+    assert "I've been sitting in meetings" in checks[1] and mf.SHOT_SILENT in checks[0]
+    voice2 = tmp / "out" / "voice-shot2.wav"
+    assert voice2.exists() and not (tmp / "out" / "voice-shot1.wav").exists()
+    assert level(voice2, 0.5) < -80 and level(voice2, 2.5) > -40      # silent before the window, singing in it
+    assert not rep["problems"] and r2.exists(rep["r2"]["sing"])
+    film = r2._p(rep["r2"]["film"])
+    assert abs(mf.seconds_of(film) - 15.0) < 0.1
