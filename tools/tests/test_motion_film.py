@@ -193,8 +193,8 @@ def test_voices_music_and_mix(setup, monkeypatch):
     req.write_text(json.dumps(data))
     said = []
 
-    def fake_tts(text, voice, language, out, tries=3):
-        said.append((text, voice, language))
+    def fake_tts(text, voice, language, out, tries=3, calls=None):
+        said.append((text, voice, language)); calls.append(1)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=1.5", "-ac", "2",
                         "-ar", "48000", str(out)], check=True)
         return 1
@@ -233,3 +233,18 @@ def test_gemini_tts_parses_pcm_and_cuts_the_edges(tmp_path, monkeypatch):
     assert sent[0][1]["generationConfig"]["speechConfig"]["languageCode"] == "en-GB"
     assert sent[0][1]["contents"][0]["parts"][0]["text"] == "Ten minutes."
     assert 0.9 < mf.seconds_of(out) < 1.3
+
+
+def test_gemini_tts_reads_a_wav_answer(tmp_path, monkeypatch):
+    """If Gemini sends a WAV (header and all), ffmpeg decodes it: the header is never read as samples."""
+    import base64
+    src = tmp_path / "answer.wav"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=1", "-af", "volume=-12dB",
+                    "-ar", "24000", "-ac", "1", "-c:a", "pcm_f32le", str(src)], check=True)   # 32-bit float, as a test
+    answer = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/wav",
+                                                                      "data": base64.b64encode(src.read_bytes()).decode()}}]}}]}
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(mf, "http", lambda *a, **k: answer)
+    calls = []
+    assert mf.gemini_tts("Hello.", "Kore", "en-GB", tmp_path / "line.wav", calls=calls) == 1 and calls == [1]
+    assert 0.8 < mf.seconds_of(tmp_path / "line.wav") < 1.2

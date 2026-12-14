@@ -290,10 +290,24 @@ def _course_mix():
     return mix
 
 
-def gemini_tts(text, voice, language, out, tries=3):
+def tts_pcm(data, mime, workdir):
+    """Gemini's answer as (16-bit mono PCM bytes, rate). Raw L16 PCM is little-endian 16-bit; a WAV, MP3 or any other
+    container is decoded by ffmpeg, so its header or sample format is never read as speech."""
+    if data[:4] != b"RIFF" and ("l16" in mime.lower() or "pcm" in mime.lower() or not mime):
+        return data, int((re.search(r"rate=(\d+)", mime) or [None, 24000])[1])
+    src = Path(workdir) / "tts-answer.bin"; src.write_bytes(data)
+    rate = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate",
+                               "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip() or 24000)
+    pcm = Path(workdir) / "tts-answer.pcm"
+    ff("-i", src, "-f", "s16le", "-acodec", "pcm_s16le", "-ac", 1, "-ar", rate, pcm)
+    return pcm.read_bytes(), rate
+
+
+def gemini_tts(text, voice, language, out, tries=3, calls=None):
     """One line in a prebuilt Gemini voice (language en-GB = British English) as a 48 kHz stereo WAV with only the
     speech: the start spike and end burst cut off, said again if a burst sits inside the speech. The text goes in
-    bare: a style sentence makes the voice change the words. Returns the number of paid calls."""
+    bare: a style sentence makes the voice change the words. Returns the number of paid calls; `calls` (a list)
+    gets one entry per call as it is made, so a line that fails is still booked."""
     import array
     mix = _course_mix()
     speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
@@ -301,17 +315,23 @@ def gemini_tts(text, voice, language, out, tries=3):
         speech["languageCode"] = language
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
+    seen = []
     for attempt in range(1, tries + 1):
         ans = http("POST", GEMINI_API + TTS_MODEL + ":generateContent", body, {"x-goog-api-key": key("GEMINI_API_KEY")})
+        if calls is not None:
+            calls.append(1)
         part = ans["candidates"][0]["content"]["parts"][0]["inlineData"]
-        rate = int((re.search(r"rate=(\d+)", part.get("mimeType", "")) or [None, 24000])[1])
-        pcm = base64.b64decode(part["data"])
+        mime = part.get("mimeType", "")
+        pcm, rate = tts_pcm(base64.b64decode(part["data"]), mime, Path(out).parent)
         x = array.array("h"); x.frombytes(pcm[: len(pcm) // 2 * 2]); x = x.tolist()
         start, end = mix.speech_edges(x, rate)
-        if not mix.bursts(x[int(start * rate):int(end * rate)], rate):
+        hits = mix.bursts(x[int(start * rate):int(end * rate)], rate)
+        seen.append(f"{mime or 'no type'}, {rate} Hz, {len(x) / rate:.2f} s, kept {start}-{end} s, "
+                    f"peak {max(map(abs, x), default=0)}, bursts at {hits[:5]}")
+        if not hits:
             break
     else:
-        raise RuntimeError(f"{Path(out).name}: noise burst inside the speech after {tries} tries")
+        raise RuntimeError(f"{Path(out).name}: noise burst inside the speech after {tries} tries: " + " | ".join(seen))
     raw = Path(out).with_suffix(".pcm"); raw.write_bytes(pcm)
     ff("-f", "s16le", "-ar", rate, "-ac", 1, "-i", raw, "-af",
        f"atrim={start}:{end},asetpts=N/SR/TB,afade=t=in:d=0.02,areverse,afade=t=in:d=0.05,areverse",
@@ -643,9 +663,13 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         if ln.get("r2") or r2mod.exists(key_r2):
             r2mod.get(key_r2, wav)
         else:
-            calls = gemini_tts(ln["text"], ln.get("voice", "Kore"), ln.get("language", "en-GB"), wav)
-            paid(f"gemini voice: {ln['id']}", TTS_USD_PER_LINE * calls, model=TTS_MODEL, voice=ln.get("voice", "Kore"),
-                 language=ln.get("language", "en-GB"))
+            calls = []
+            try:
+                gemini_tts(ln["text"], ln.get("voice", "Kore"), ln.get("language", "en-GB"), wav, calls=calls)
+            finally:   # every call is booked, also when the line fails its check
+                if calls:
+                    paid(f"gemini voice: {ln['id']}", TTS_USD_PER_LINE * len(calls), model=TTS_MODEL,
+                         voice=ln.get("voice", "Kore"), language=ln.get("language", "en-GB"), calls=len(calls))
             r2mod.put(key_r2, wav, "audio/wav")
         lines.append({**ln, "local": str(wav), "r2": key_r2, "seconds": round(seconds_of(wav), 2)})
     report["voices"] = [{k: ln[k] for k in ("id", "text", "voice", "language", "at", "r2", "seconds") if k in ln} for ln in lines]
