@@ -794,6 +794,17 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
               "made_with": {"guide": "engines/motion-guide (C++, our own)", "video": f"{v['model']} on {v.get('host', 'wavespeed')} {res}",
                             "astra": astra_model}, "spent_usd": 0.0, "costs": [], "r2": {}, "problems": []}
     rpath = Path(os.environ.get("MOTION_REPORTS", REPORTS)) / f"{slug}.json"
+    # A run again after a stop (v6: Pika refused the lip sync) keeps the earlier run's costs, so the cap counts them
+    # all; a dry run never writes over a paid run's report.
+    try:
+        prev = json.loads(rpath.read_text()) if rpath.exists() else None
+    except ValueError:
+        prev = None
+    if prev and not prev.get("dry_run"):
+        if dry_run:
+            rpath = rpath.with_name(f"{slug}-dry-run.json")
+        else:
+            report["costs"] = [{**c, "earlier_run": True} for c in prev.get("costs", []) if c.get("usd")]
 
     def save():
         rpath.parent.mkdir(parents=True, exist_ok=True)
