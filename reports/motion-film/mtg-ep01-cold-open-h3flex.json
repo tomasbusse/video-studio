@@ -1,0 +1,91 @@
+{
+ "slug": "mtg-ep01-cold-open-h3flex",
+ "request": "requests/motion-film/mtg-ep01-cold-open-h3flex.json",
+ "dry_run": false,
+ "cap_usd": 2.0,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 0.0,
+ "costs": [
+  {
+   "what": "pika-h3-flex: 15 s at 480p + 15 s guide",
+   "usd": 0.0,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_db89bf25-01f3-4b33-88f6-0bc4812322be",
+   "charged": "settled"
+  }
+ ],
+ "r2": {
+  "guide": "work/mtg-ep01-cold-open-h3flex/guide.mp4",
+  "film": "work/mtg-ep01-cold-open-h3flex/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-h3flex/guide-vs-film.mp4"
+ },
+ "problems": [
+  "Pika refused request form 1 (POST https://api.dev.pika.art/v1/media/pika/pika-h3-flex/reference-to-video: 422 {\"message\":\"references: Field required; video_urls: Extra inputs are not permit); tried the next form"
+ ],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 4.0,
+    "name": "S01 wide: Lena runs in from the rain"
+   },
+   {
+    "shot": 2,
+    "start": 4.0,
+    "end": 8.0,
+    "name": "S02 medium-wide: tracking back in front of Lena"
+   },
+   {
+    "shot": 3,
+    "start": 8.0,
+    "end": 12.0,
+    "name": "S03 side-on medium: up the escalator"
+   },
+   {
+    "shot": 4,
+    "start": 12.0,
+    "end": 15.0,
+    "name": "S04 close-up: top of the escalator, she looks up"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lena-face",
+   "defines": "Lena (close-up): her face, straight dark-blonde shoulder-length hair, mustard wool coat over a navy turtleneck",
+   "r2": "work/mtg-ep01-cold-open-h3flex/refs/ref-lena-face.jpg"
+  },
+  {
+   "id": "lena-full",
+   "defines": "Lena (full figure): knee-length mustard wool coat, navy turtleneck, dark trousers, brown leather shoulder bag",
+   "r2": "work/mtg-ep01-cold-open-h3flex/refs/ref-lena-full.jpg"
+  },
+  {
+   "id": "station",
+   "defines": "the station: high arched roof of glass panes between dark steel ribs, tall glass entrance, rain outside, cold blue-grey daylight",
+   "r2": "work/mtg-ep01-cold-open-h3flex/refs/ref-station.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 0.9,
+  "astra": 0,
+  "total": 0.9
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 10.6084
+ },
+ "prompt_used": "A 15-second live-action scene in four shots, hard cuts at 4, 8 and 12 seconds. Cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide: follow its cuts, framing, lenses, camera moves, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 and @Image2 are Lena, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy turtleneck, dark trousers and brown leather bag on her left shoulder exactly as shown, in every shot. Her coat is the only warm colour in the station.\n\n@Image3 is the station's look: a high arched roof of glass panes between dark steel ribs (the curved vault in @Video1), a tall glass entrance that follows the arch, rain streaming down the glass, wet stone floor, cold blue-grey daylight. Outside in the rain people hold open dark umbrellas; inside the station every umbrella is closed or put away.\n\nShot 1, 0-4 s: wide, 24 mm, handheld, inside the station. It opens on the tall arched glass entrance with rain outside, then tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain from her hair; the camera pans to follow her.\n\nShot 2, 4-8 s: medium-wide, 32 mm, the camera tracks backwards in front of Lena as she walks fast towards it, centred, the bright entrance behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). She listens with her mouth closed.\n\nShot 3, 8-12 s: side-on medium, 50 mm, from the right; the camera pans and tilts up with her. Lena walks quickly up the left side of a long moving escalator, stepping up the steps and overtaking a man standing still on the right. Near the end she raises her left wrist to chest height and looks down at her watch, then looks ahead again.\n\nShot 4, 12-15 s: close-up at the top of the escalator, almost still, a slow push in, the arched glass roof softly blurred behind her. Lena stops for one breath, then looks up past the camera at something high on the wall, with a small wry smile.\n\nNobody speaks. No readable text anywhere: signs, boards and screens stay out of focus.",
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/media_db89bf25-01f3-4b33-88f6-0bc4812322be/output.mp4",
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/1e87fef1e805434ea26e3c2280515e40.mp4"
+ },
+ "film_seconds": 15.083
+}
