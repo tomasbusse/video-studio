@@ -1,4 +1,5 @@
-# Motion-guide film: our C++ grey-box guide + reference pictures -> HappyWan (WaveSpeed or Pika) -> Astra's review.
+# Motion-guide film: our C++ grey-box guide + reference pictures -> HappyWan or Pika H3 Flex -> our own sound
+# (Gemini voice lines, an ACE music cue from R2) -> Astra's review.
 # Start it by pushing a request file to requests/motion-film/ (any branch), or by hand with the file's path.
 # "dry_run": true in the request renders the guide, lists R2 keys and gives the estimate without paying anything.
 # The cap in the request is the most the run may spend; the HappyWan job id is kept in R2, so running it again
@@ -56,6 +57,7 @@ jobs:
           WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
           PIKA_API_KEY: ${{ secrets.PIKA_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

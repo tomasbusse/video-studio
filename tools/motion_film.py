@@ -10,7 +10,10 @@ The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no 
   4. a reference-to-video model makes the film: HappyWan (WaveSpeed or Pika) or Pika H3 Flex (Pika, the cheapest);
      Video 1 = the guide, Image N = the pictures. "generate_audio": false gives a silent film (H3 Flex always makes
      sound, so it is taken off after the download)
-  5. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
+  5. sound (optional): the spoken lines (Gemini TTS, a British voice, or a checked line from R2) are placed on their
+     times, the music (an ACE Music cue from R2) goes under them, ducked; the result is the film's only sound.
+     "voice_to_video": true also gives the timed lines to the video model (@Audio1), so the lips move with them
+  6. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
 Everything goes to R2 under the request's "out_r2"; the report (costs, prompt, review, view links) is written to
 reports/motion-film/<slug>.json and every paid call to reports/motion-film/ledger.jsonl.
 
@@ -21,8 +24,8 @@ wait, so running again after a failure waits for the same job and pays nothing t
 estimate and stops before anything is paid.
 
 Video hosts: WaveSpeed or Pika's developer API (the request's video.host); all of them bill the guide's seconds too.
-Keys (environment only, never printed): WAVESPEED_API_KEY or PIKA_API_KEY, OPENAI_API_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
-R2_SECRET_ACCESS_KEY. No link with a signature is printed or written to the report."""
+Keys (environment only, never printed): WAVESPEED_API_KEY or PIKA_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY (spoken lines),
+R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY. No link with a signature is printed or written to the report."""
 import base64, json, math, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
@@ -160,19 +163,26 @@ def model_tag(model):
     return parts[-2] if len(parts) >= 2 else parts[0]
 
 
-def pika_bodies(model, prompt, guide_url, image_urls, v, duration):
+def pika_bodies(model, prompt, guide_url, image_urls, v, duration, audio_urls=()):
     """The request bodies to try for a Pika model, best first; a later one is only sent if Pika refuses the one
-    before (a refused request is not charged)."""
+    before (a refused request is not charged). audio_urls: our own timed voice track(s), synthetic voices made by us."""
     res, ratio = v.get("resolution", "480p"), v.get("aspect_ratio", "16:9")
+    audio_urls = list(audio_urls)
     if "pika-h3-flex" in model:
         common = {"prompt": prompt, "duration": duration, "resolution": res, "aspect_ratio": ratio,
                   "rewrite": bool(v.get("rewrite", False))}
-        return [{**common, "video_urls": [guide_url], "image_urls": list(image_urls)},          # cited @Video1, @Image1
-                {**common, "references": [{"type": "video", "url": guide_url}] +
-                                         [{"type": "image", "url": u} for u in image_urls]}]
-    return [{"prompt": prompt, "reference_video_urls": [guide_url], "reference_image_urls": list(image_urls),
-             "resolution": res, "ratio": ratio, "duration": duration,
-             "audio": bool(v.get("generate_audio", True)), "watermark": False}]
+        if audio_urls:
+            common["voice_consent_attested"] = True   # the voice is our own Gemini TTS, not a real person's
+        refs = ([{"type": "video", "url": guide_url}] + [{"type": "image", "url": u} for u in image_urls] +
+                [{"type": "audio", "url": u} for u in audio_urls])
+        flat = {"video_urls": [guide_url], "image_urls": list(image_urls), **({"audio_urls": audio_urls} if audio_urls else {})}
+        return [{**common, "references": refs}, {**common, **flat}]   # Pika took the references form (2026-12-14)
+    body = {"prompt": prompt, "reference_video_urls": [guide_url], "reference_image_urls": list(image_urls),
+            "resolution": res, "ratio": ratio, "duration": duration,
+            "audio": bool(v.get("generate_audio", True)), "watermark": False}
+    if audio_urls:
+        body["reference_audio_urls"] = audio_urls
+    return [body]
 
 
 def pika_submit_first(model, bodies, problems):
@@ -264,6 +274,92 @@ def side_by_side(guide, film, out, shots, label="HappyWan 480p"):
        f"[0:v]scale=-2:{h},setsar=1,fps=24[a];[1:v]scale=-2:{h},setsar=1,fps=24[b];[a][b]hstack=inputs=2{lab}[v]",
        "-map", "[v]", "-map", "1:a?", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac",
        "-shortest", "-movflags", "+faststart", out)
+    return Path(out)
+
+
+# ---------------------------------------------------------------- sound: Gemini voice lines, ACE music, the mix
+
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models/"
+TTS_MODEL = "gemini-3.8-flash-tts"
+TTS_USD_PER_LINE = 0.003   # about: Gemini TTS bills audio tokens; a short line is a fraction of a cent
+
+
+def _course_mix():
+    sys.path.insert(0, str(REPO / "engines/course-test/engine"))
+    import mix   # speech_edges() and bursts(): Gemini's start spike and end burst (Tomas, 2026-11-06)
+    return mix
+
+
+def gemini_tts(text, voice, language, out, tries=3):
+    """One line in a prebuilt Gemini voice (language en-GB = British English) as a 48 kHz stereo WAV with only the
+    speech: the start spike and end burst cut off, said again if a burst sits inside the speech. The text goes in
+    bare: a style sentence makes the voice change the words. Returns the number of paid calls."""
+    import array
+    mix = _course_mix()
+    speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
+    if language:
+        speech["languageCode"] = language
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
+    for attempt in range(1, tries + 1):
+        ans = http("POST", GEMINI_API + TTS_MODEL + ":generateContent", body, {"x-goog-api-key": key("GEMINI_API_KEY")})
+        part = ans["candidates"][0]["content"]["parts"][0]["inlineData"]
+        rate = int((re.search(r"rate=(\d+)", part.get("mimeType", "")) or [None, 24000])[1])
+        pcm = base64.b64decode(part["data"])
+        x = array.array("h"); x.frombytes(pcm[: len(pcm) // 2 * 2]); x = x.tolist()
+        start, end = mix.speech_edges(x, rate)
+        if not mix.bursts(x[int(start * rate):int(end * rate)], rate):
+            break
+    else:
+        raise RuntimeError(f"{Path(out).name}: noise burst inside the speech after {tries} tries")
+    raw = Path(out).with_suffix(".pcm"); raw.write_bytes(pcm)
+    ff("-f", "s16le", "-ar", rate, "-ac", 1, "-i", raw, "-af",
+       f"atrim={start}:{end},asetpts=N/SR/TB,afade=t=in:d=0.02,areverse,afade=t=in:d=0.05,areverse",
+       "-ar", 48000, "-ac", 2, out)
+    raw.unlink()
+    return attempt
+
+
+def dialogue_track(lines, total, out):
+    """Every line on its own time ("at", seconds) in one silent 48 kHz stereo track of the film's length."""
+    args, chains = [], []
+    for i, ln in enumerate(lines):
+        ms = int(round(float(ln["at"]) * 1000))
+        args += ["-i", ln["local"]]
+        chains.append(f"[{i + 1}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                      f"volume={ln.get('db', 0)}dB,adelay={ms}|{ms}[l{i}]")
+    mixin = "".join(f"[l{i}]" for i in range(len(lines)))
+    ff("-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={total}", *args, "-filter_complex",
+       ";".join(chains) + f";[0:a]{mixin}amix=inputs={len(lines) + 1}:normalize=0:duration=first,atrim=0:{total}[a]",
+       "-map", "[a]", "-c:a", "pcm_s16le", out)
+    return Path(out)
+
+
+def mix_film(film, out, total, dialogue=None, music=None):
+    """The film's picture with our sound only: the dialogue track and the music bed under it (ducked while
+    someone speaks, faded in and out), at -14 LUFS like the lesson films."""
+    m = music or {}
+    inputs, parts, n = ["-i", film], [], 1
+    if dialogue:
+        inputs += ["-i", dialogue]; parts.append(f"[{n}:a]aresample=48000,asplit=2[voice][key]"); n += 1
+    if m.get("local"):
+        inputs += ["-i", m["local"]]
+        st = float(m.get("start", 0))
+        parts.append(f"[{n}:a]atrim={st}:{st + total},asetpts=N/SR/TB,aresample=48000,aformat=channel_layouts=stereo,"
+                     f"volume={m.get('db', -12)}dB,afade=t=in:d={m.get('fade_in', 0.5)},"
+                     f"afade=t=out:st={round(total - m.get('fade_out', 1.2), 3)}:d={m.get('fade_out', 1.2)}[m]")
+        if dialogue:
+            parts.append("[m][key]sidechaincompress=threshold=0.05:ratio=2.5:attack=20:release=500[md]")
+            parts.append("[voice][md]amix=inputs=2:normalize=0:duration=longest[mx]")
+        else:
+            parts.append("[m]anull[mx]")
+    elif dialogue:
+        parts.append("[key]anullsink;[voice]anull[mx]")
+    else:
+        raise ValueError("nothing to mix")
+    parts.append(f"[mx]apad=whole_dur={total},atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    ff(*inputs, "-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[a]", "-c:v", "copy",
+       "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out)
     return Path(out)
 
 
@@ -516,7 +612,10 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     est_video = video_estimate(duration, gsec, model_key, res)
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) else 0) + \
                 (astra_estimate(duration, astra_model) if req.get("astra", {}).get("review", True) else 0)
-    report["estimate_usd"] = {"video": est_video, "astra": round(est_astra, 4), "total": round(est_video + est_astra, 4)}
+    est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
+    est_astra += est_voice   # small; kept with the other non-video costs so the cap check stays one sum
+    report["estimate_usd"] = {"video": est_video, "astra": round(est_astra - est_voice, 4), "voice": round(est_voice, 4),
+                              "total": round(est_video + est_astra, 4)}
     host = v.get("host", "wavespeed")
     report["balances_usd"] = balance() if balance else balances()
     bal = report["balances_usd"].get(host)
@@ -535,6 +634,31 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
 
     state = State(r2mod, out_r2 + "state.json", out / "state.json")
     images = [r["local"] for r in refs]
+
+    # 3b. sound: the spoken lines (from R2, or made now in a Gemini voice) and the music, all before the video
+    lines = []
+    for ln in req.get("voices", []):
+        wav = out / f"voice-{ln['id']}.wav"
+        key_r2 = ln.get("r2") or out_r2 + f"voice/{ln['id']}.wav"
+        if ln.get("r2") or r2mod.exists(key_r2):
+            r2mod.get(key_r2, wav)
+        else:
+            calls = gemini_tts(ln["text"], ln.get("voice", "Kore"), ln.get("language", "en-GB"), wav)
+            paid(f"gemini voice: {ln['id']}", TTS_USD_PER_LINE * calls, model=TTS_MODEL, voice=ln.get("voice", "Kore"),
+                 language=ln.get("language", "en-GB"))
+            r2mod.put(key_r2, wav, "audio/wav")
+        lines.append({**ln, "local": str(wav), "r2": key_r2, "seconds": round(seconds_of(wav), 2)})
+    report["voices"] = [{k: ln[k] for k in ("id", "text", "voice", "language", "at", "r2", "seconds") if k in ln} for ln in lines]
+    dialogue = None
+    if lines:
+        dialogue = dialogue_track(lines, duration, out / "dialogue.wav")
+        r2mod.put(out_r2 + "dialogue.wav", dialogue, "audio/wav"); report["r2"]["dialogue"] = out_r2 + "dialogue.wav"
+    music = None
+    if req.get("music"):
+        music = dict(req["music"])
+        music["local"] = str(out / ("music" + Path(music["r2"]).suffix))
+        r2mod.get(music["r2"], music["local"])
+    save()
     shot_text = fmt_shots(req["shot_list"])
     ref_text = "\n".join(f"- Image {i}: {r['defines']}" for i, r in enumerate(refs, 1))
 
@@ -572,7 +696,9 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         what = f"{tag}: {duration} s at {res} + {math.ceil(gsec)} s guide"
         if host == "pika":
             if not job:
-                bodies = pika_bodies(v["model"], prompt, pika_upload(guide), [pika_upload(p) for p in images], v, duration)
+                audio = [pika_upload(dialogue)] if (dialogue and req.get("voice_to_video")) else []
+                bodies = pika_bodies(v["model"], prompt, pika_upload(guide), [pika_upload(p) for p in images], v,
+                                     duration, audio)
                 job = pika_submit_first(v["model"], bodies, report["problems"])
                 state.set("video_job", job)
                 save()
@@ -595,7 +721,9 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             video_url = ws_wait(job)
         state.set("video_url", video_url)
     download(video_url, raw)
-    if v.get("generate_audio", True):
+    if dialogue or music:   # our own sound only: the lines and the music (the model's sound is dropped)
+        mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music)
+    elif v.get("generate_audio", True):
         raw.replace(film)
     else:   # a silent film: the model's own sound (and any invented speech) is taken off
         ff("-i", raw, "-map", "0:v", "-c:v", "copy", "-movflags", "+faststart", film)

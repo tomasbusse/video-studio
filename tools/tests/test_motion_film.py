@@ -1,5 +1,5 @@
 """motion_film.py without the network: a fake R2, a fake Astra and a fake HappyWan (a local file)."""
-import json, shutil, subprocess, sys
+import json, re, shutil, subprocess, sys
 from pathlib import Path
 
 import pytest
@@ -136,7 +136,7 @@ def test_silent_h3_flex_run_takes_the_sound_off_and_pays_no_astra(setup):
 
     rep = mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra(calls), video_maker=maker, balance=lambda: {"pika": 9.0})
     assert calls == [] and seen["prompt"] == data["prompt_draft"]
-    assert rep["estimate_usd"] == {"video": pytest.approx(0.9), "astra": 0, "total": pytest.approx(0.9)}
+    assert rep["estimate_usd"] == {"video": pytest.approx(0.9), "astra": 0, "voice": 0, "total": pytest.approx(0.9)}
     key = "work/mtg-ep01-cold-open-motion/pika-h3-flex-480p.mp4"
     assert rep["r2"]["film"] == key and r2.exists(key)
     streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0",
@@ -147,9 +147,12 @@ def test_silent_h3_flex_run_takes_the_sound_off_and_pays_no_astra(setup):
 def test_pika_bodies_and_fallback(monkeypatch):
     v = {"resolution": "480p", "aspect_ratio": "16:9", "generate_audio": False}
     h3 = mf.pika_bodies("pika/pika-h3-flex/reference-to-video", "p", "G", ["A", "B"], v, 15)
-    assert h3[0]["video_urls"] == ["G"] and h3[0]["image_urls"] == ["A", "B"] and h3[0]["rewrite"] is False
-    assert h3[1]["references"] == [{"type": "video", "url": "G"}, {"type": "image", "url": "A"},
+    assert h3[0]["references"] == [{"type": "video", "url": "G"}, {"type": "image", "url": "A"},
                                    {"type": "image", "url": "B"}]
+    assert h3[0]["rewrite"] is False and "voice_consent_attested" not in h3[0]
+    assert h3[1]["video_urls"] == ["G"] and h3[1]["image_urls"] == ["A", "B"]
+    with_voice = mf.pika_bodies("pika/pika-h3-flex/reference-to-video", "p", "G", ["A"], v, 15, ["V"])
+    assert with_voice[0]["references"][-1] == {"type": "audio", "url": "V"} and with_voice[0]["voice_consent_attested"]
     hw = mf.pika_bodies("alibaba/happywan/reference-to-video", "p", "G", ["A"], v, 15)
     assert len(hw) == 1 and hw[0]["reference_video_urls"] == ["G"] and hw[0]["audio"] is False
     assert mf.model_tag("pika/pika-h3-flex/reference-to-video") == "pika-h3-flex"
@@ -157,8 +160,8 @@ def test_pika_bodies_and_fallback(monkeypatch):
     sent = []
     def submit(model, body):
         sent.append(body)
-        if "video_urls" in body:
-            raise RuntimeError("POST https://api.dev.pika.art/v1/media/x: 422 references is required")
+        if "references" in body:
+            raise RuntimeError("POST https://api.dev.pika.art/v1/media/x: 422 references: bad item")
         return "job-1"
     monkeypatch.setattr(mf, "pika_submit", submit)
     problems = []
@@ -169,3 +172,64 @@ def test_pika_bodies_and_fallback(monkeypatch):
     monkeypatch.setattr(mf, "pika_submit", broken)
     with pytest.raises(RuntimeError, match="402"):
         mf.pika_submit_first("m", h3, [])
+
+
+def test_voices_music_and_mix(setup, monkeypatch):
+    """Lines from R2 and from Gemini (faked) go on their times; the film gets our sound only, music ducked."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference")
+    data["astra"] = {"write_prompt": False, "review": False}
+    data["prompt_draft"] = "@Video1 guide, @Image1 Lena, @Image2 station, @Audio1 her lines."
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=2", "-ac", "2", "-ar", "48000",
+                    str(tmp / "s02.wav")], check=True)
+    r2.put("ep01/voice/S02.wav", tmp / "s02.wav")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=440:d=30", str(tmp / "cue.mp3")], check=True)
+    r2.put("ep01/music/cold-open.mp3", tmp / "cue.mp3")
+    data["voices"] = [{"id": "S02", "r2": "ep01/voice/S02.wav", "at": 4.5},
+                      {"id": "S04", "text": "Ten minutes. Maybe fifteen.", "voice": "Kore", "language": "en-GB", "at": 12.6}]
+    data["music"] = {"r2": "ep01/music/cold-open.mp3", "db": -12}
+    data["voice_to_video"] = True
+    req.write_text(json.dumps(data))
+    said = []
+
+    def fake_tts(text, voice, language, out, tries=3):
+        said.append((text, voice, language))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=1.5", "-ac", "2",
+                        "-ar", "48000", str(out)], check=True)
+        return 1
+    monkeypatch.setattr(mf, "gemini_tts", fake_tts)
+    film = colour_clip(tmp / "film.mp4", 15, "green", "854x480")
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra([]), video_maker=lambda *a: film.as_uri(),
+                 balance=lambda: {"pika": 9.0})
+    assert said == [("Ten minutes. Maybe fifteen.", "Kore", "en-GB")]
+    assert [c["what"] for c in rep["costs"]] == ["gemini voice: S04"]
+    assert r2.exists("work/mtg-ep01-cold-open-motion/voice/S04.wav")   # made once, used again on a re-run
+    assert r2.exists("work/mtg-ep01-cold-open-motion/dialogue.wav")
+    out = r2._p(rep["r2"]["film"])
+    streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)],
+                             capture_output=True, text=True).stdout.split()
+    assert streams == ["video", "audio"]
+    # the line is loud at 5 s (S02 at 4.5 s) and the music alone is quieter at 2 s
+    def level(at):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.5", "-i", str(out), "-af", "volumedetect",
+                            "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.search(r"mean_volume: (-?[\d.]+) dB", r).group(1))
+    assert level(5.0) > level(2.0) + 3
+
+
+def test_gemini_tts_parses_pcm_and_cuts_the_edges(tmp_path, monkeypatch):
+    import array, base64, math
+    rate = 24000
+    x = array.array("h", [0] * 2400 + [int(8000 * math.sin(2 * math.pi * 220 * i / rate)) for i in range(rate)] + [0] * 2400)
+    answer = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": f"audio/L16;codec=pcm;rate={rate}",
+                                                                      "data": base64.b64encode(x.tobytes()).decode()}}]}}]}
+    sent = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(mf, "http", lambda method, url, body=None, headers=None: sent.append((url, body)) or answer)
+    out = tmp_path / "line.wav"
+    assert mf.gemini_tts("Ten minutes.", "Kore", "en-GB", out) == 1
+    assert sent[0][0].endswith("gemini-3.8-flash-tts:generateContent")
+    assert sent[0][1]["generationConfig"]["speechConfig"]["languageCode"] == "en-GB"
+    assert sent[0][1]["contents"][0]["parts"][0]["text"] == "Ten minutes."
+    assert 0.9 < mf.seconds_of(out) < 1.3
