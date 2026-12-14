@@ -31,3 +31,4 @@
 {"at": "2026-12-14T17:30:18Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "sync-3: shot4_sync, 3 s", "usd": 0.4189, "provider": "pika", "model": "sync/sync-3/avatar", "job": "media_e697c549-4bd9-46fd-8e90-f328bbde9972", "charged": "settled"}
 {"at": "2026-12-14T17:30:42Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "astra: check shot4_sync", "usd": 0.1331, "model": "gpt-6.3-astra", "input_tokens": 13820, "output_tokens": 563}
 {"at": "2026-12-14T17:31:12Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "gemini: review the film", "usd": 0.0075, "model": "gemini-3.8-flash", "input_tokens": 6014, "output_tokens": 1498}
+{"at": "2026-12-14T17:42:29Z", "film": "mtg-ep01-cold-open-v5-sync", "what": "astra: whole-cut scene check on the Mac (not in the request; notes in ~/apps/video-studio/out/mtg-v5-sync/astra-scene-check.json)", "usd": 0.61, "model": "gpt-6.3-astra", "charged": "reported by the Mac session"}
