@@ -830,8 +830,9 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     est_review = (0.02 if review_with == "gemini" else astra_estimate(duration, astra_model))
     est_checks = 0   # Astra's check of each new shot and of each synced shot (paid whether or not the film is reviewed)
     if per_shot and req.get("astra", {}).get("check_shots"):
-        est_checks = ASTRA_SHOT_CHECK_USD * (len([x for x in req["shot_list"] if x["shot"] not in use_takes]) +
-                                             len(lips_cfg.get("shots", [])))
+        unchecked = set(lips_cfg.get("shots", [])) if not req["astra"].get("check_before_sync", True) else set()
+        est_checks = ASTRA_SHOT_CHECK_USD * (len([x for x in req["shot_list"] if x["shot"] not in use_takes
+                                                  and x["shot"] not in unchecked]) + len(lips_cfg.get("shots", [])))
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) and not per_shot else 0) + \
                 (est_review if req.get("astra", {}).get("review", True) else 0) + est_checks
     est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
@@ -982,7 +983,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             st, en = float(s_["start"]), float(s_["end"])
             g_ = shot_guide(guide, st, en, secs, out / f"guide-shot{n}.mp4")
             a_ = audio_slice(dialogue, st, secs, out / f"voice-shot{n}.wav") if (mine and req.get("voice_to_video")) else None
-            clips.append({"name": f"shot{n}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
+            tag = f"_{req['take_tag']}" if req.get("take_tag") and s_["shot"] not in use_takes else ""
+            clips.append({"name": f"shot{n}{tag}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
         for c, (s_, _, _) in zip(clips, shots_todo):
             c["use"] = use_takes.get(s_["shot"])
             if not c["use"]:
@@ -994,8 +996,15 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         report["shot_checks"] = {}
         # money already promised: every first take started above and its check (v5 passed its cap by $0.62
         # because retakes were allowed without counting the shots still running)
-        reserve = {c["name"]: video_estimate(c["seconds"], c["seconds"], model_key, res) + (ASTRA_SHOT_CHECK_USD if check else 0)
-                   for c in clips if not c["use"]}
+        no_pre_check = set(lips_cfg.get("shots", [])) if not a_cfg.get("check_before_sync", True) else set()
+        reserve = {c["name"]: video_estimate(c["seconds"], c["seconds"], model_key, res) +
+                   (ASTRA_SHOT_CHECK_USD if check and s_["shot"] not in no_pre_check else 0)
+                   for c, (s_, _, _) in zip(clips, shots_todo) if not c["use"]}
+        for c, (s_, _, _) in zip(clips, shots_todo):   # Sync 3 and its check, still to come
+            if s_["shot"] in lips_cfg.get("shots", []) and c["audio"]:
+                reserve[c["name"] + "_sync"] = (math.ceil(c["length"] - 1e-6) *
+                    float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"]) +
+                    (ASTRA_SHOT_CHECK_USD if check else 0))
 
         def check_shot(s_, c, name, clip, audio):
             if audio:
@@ -1020,6 +1029,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         def lip_sync(s_, c, base):
             """Sync 3 redoes only the mouth of the chosen take to our line (Tomas's route for talking shots)."""
             name = f"{c['name']}_sync"
+            reserve.pop(name, None)   # counted below instead
             secs = math.ceil(c["length"] - 1e-6)
             price = float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"])
             est = secs * price
@@ -1066,6 +1076,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             first = c["use"] or 1
             for k in range(first, (first if c["use"] else max(1, max_takes)) + 1):
                 name = c["name"] if k == 1 else f"{c['name']}_take{k}"
+                skip_check = (s_["shot"] in lips_cfg.get("shots", []) and not a_cfg.get("check_before_sync", True)
+                              and not c["use"])
                 prompt_k = c["prompt"]
                 if k > 1:   # a fresh take, with the fault Astra found named in the prompt
                     prompt_k += "\n\n" + (RETAKE_LIPS if c["audio"] else RETAKE_SILENT)
@@ -1081,7 +1093,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                 raw_k = out / f"{name}-raw.mp4"
                 download(url, raw_k)
                 t = {"take": k, "name": name, "url": url, "raw": raw_k, "check": state.get(f"{name}_check")}
-                if check and t["check"] is None:
+                if check and t["check"] is None and not skip_check:
                     try:
                         t["check"] = check_shot(s_, c, name, raw_k, c["audio"])
                     except Exception as e:

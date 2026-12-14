@@ -238,10 +238,11 @@ static Camera camera_at(double t, int s) {
         c.target = mix(arch, follow, smooth(t / 1.1)) + V3(0.08 * hz, 0.06 * hx, 0);
         c.roll = deg(1.2) * hy;
     } else if (s == 1) {   // S2: close tracking shot backwards in front of her (head and shoulders), slight handheld
-        c.lens_mm = 50;
+        // 85 mm: at 50 mm and 1.9 m the frame ran from her waist up, and the model framed it even wider (v5)
+        c.lens_mm = 85;
         V3 her = at(LENA_S2, t);
         c.pos = V3(her.x + 0.12 + 0.02 * hx, 1.58 + 0.015 * hy, her.z + 1.9);
-        c.target = her + V3(0.02 * hz, 1.5, 0);
+        c.target = her + V3(0.02 * hz, 1.52, 0);
         c.roll = deg(0.8) * hx;
     } else if (s == 2) {   // S3: side-on from the right, pans up with her
         c.lens_mm = 50;
