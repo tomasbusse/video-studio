@@ -1,0 +1,523 @@
+#!/usr/bin/env python3
+"""Motion-guide film: a C++ grey-box guide + reference pictures -> HappyWan (WaveSpeed) -> Astra's review.
+
+  python3 tools/motion_film.py requests/motion-film/<slug>.json --out out/<slug> [--dry-run]
+
+The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no Higgsfield, our own providers):
+  1. render the film's motion guide from engines/motion-guide/films/<film>.cpp (free, deterministic)
+  2. gather the reference pictures (from R2: a picture, or a frame of a video, optionally cropped)
+  3. Astra watches the guide, looks at the pictures and the shot list, and writes the HappyWan prompt
+  4. HappyWan reference-to-video makes the film: Video 1 = the guide, Image N = the pictures
+  5. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
+Everything goes to R2 under the request's "out_r2"; the report (costs, prompt, review, view links) is written to
+reports/motion-film/<slug>.json and every paid call to reports/motion-film/ledger.jsonl.
+
+Money: the request's cap_usd is the most a run may spend. The estimate is checked before the first paid call and
+again before HappyWan; the WaveSpeed balance is read first (free). The HappyWan job id is saved in R2 before the
+wait, so running again after a failure waits for the same job and pays nothing twice. --dry-run (or
+"dry_run": true) renders the guide, gathers the pictures, lists the R2 keys asked for in "find_r2", gives the
+estimate and stops before anything is paid.
+
+Keys (environment only, never printed): WAVESPEED_API_KEY, OPENAI_API_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+R2_SECRET_ACCESS_KEY. No link with a signature is printed or written to the report."""
+import base64, json, math, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+MODELS = json.loads((REPO / "models.json").read_text())["models"]
+WS_API = "https://api.wavespeed.ai/api/v3/"
+REPORTS = REPO / "reports/motion-film"
+
+
+# ---------------------------------------------------------------- web calls (no key or signed link is printed)
+
+def redact(text):
+    """Cut the query off every web address, so a provider's error never prints a signed link."""
+    return re.sub(r"https?://[^\s\"'<>]+", lambda m: m.group(0).split("?")[0], str(text))
+
+
+def key(name):
+    v = os.environ.get(name, "").strip()
+    if not v:
+        raise SystemExit(f"{name} is not set (Tomas runs scripts/github-secrets.sh on the Mac)")
+    return v
+
+
+def http(method, url, body=None, headers=None, timeout=300):
+    h = dict(headers or {})
+    data = None
+    if body is not None:
+        data, h["Content-Type"] = json.dumps(body).encode(), "application/json"
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            text = redact(e.read()[:600].decode(errors="replace"))[:400]
+            if e.code in (429, 500, 502, 503, 504) and attempt < 3 and method == "GET":
+                time.sleep(5 * (attempt + 1)); continue
+            raise RuntimeError(f"{method} {url.split('?')[0]}: {e.code} {text}")
+        except urllib.error.URLError as e:
+            if attempt < 3 and method == "GET":
+                time.sleep(5 * (attempt + 1)); continue
+            raise RuntimeError(f"{method} {url.split('?')[0]}: {redact(e.reason)}")
+
+
+def download(url, path):
+    with urllib.request.urlopen(urllib.request.Request(url), timeout=600) as r, open(path, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    return Path(path)
+
+
+def ws_auth():
+    return {"Authorization": "Bearer " + key("WAVESPEED_API_KEY")}
+
+
+def ws_upload(path):
+    """Put a file on WaveSpeed's media store; returns its download address (what the model fetches)."""
+    t = http("POST", WS_API + "media/uploads", {"filename": Path(path).name, "size": Path(path).stat().st_size},
+             ws_auth())["data"]
+    req = urllib.request.Request(t["upload"]["url"], data=Path(path).read_bytes(), method="PUT",
+                                 headers=t["upload"].get("headers") or {})
+    urllib.request.urlopen(req, timeout=300).read()
+    return t["download_url"]
+
+
+def ws_submit(model_path, body):
+    return http("POST", WS_API + model_path, body, ws_auth())["data"]["id"]
+
+
+def ws_wait(job_id, minutes=40):
+    for _ in range(minutes * 6):
+        d = http("GET", WS_API + f"predictions/{job_id}/result", headers=ws_auth())["data"]
+        if d["status"] == "completed":
+            return d["outputs"][0]
+        if d["status"] in ("failed", "cancelled", "timeout", "deleted"):
+            raise RuntimeError(f"WaveSpeed job {job_id} {d['status']}: {redact(d.get('error'))[:300]}")
+        time.sleep(10)
+    raise RuntimeError(f"WaveSpeed job {job_id} not finished after {minutes} min; run again to keep waiting")
+
+
+def ws_balance():
+    """Dollars left on WaveSpeed, or None if it won't say. Free to ask."""
+    try:
+        d = http("GET", WS_API + "balance", headers=ws_auth())
+        v = (d.get("data") or {}).get("balance")
+        return float(v) if isinstance(v, (int, float)) else None
+    except (Exception, SystemExit):
+        return None
+
+
+# ---------------------------------------------------------------- ffmpeg
+
+def ff(*args):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("ffmpeg: " + r.stderr.strip()[-400:])
+
+
+def seconds_of(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+FONT = next((f for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                         "/System/Library/Fonts/Supplemental/Arial Bold.ttf") if Path(f).exists()), None)
+
+
+def render_guide(film_cpp, out_mp4, width=854, height=480, fps=24):
+    """Compile the film's C++ file and pipe its frames into ffmpeg (H.264, silent)."""
+    out_mp4 = Path(out_mp4)
+    exe = out_mp4.with_suffix(".bin")
+    r = subprocess.run(["g++", "-O2", "-std=c++17", "-o", str(exe), str(film_cpp)], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("g++: " + r.stderr.strip()[-800:])
+    shots = [l.split("\t") for l in subprocess.run([str(exe), "--list"], capture_output=True, text=True,
+                                                   check=True).stdout.strip().splitlines()]
+    gen = subprocess.Popen([str(exe), "--width", str(width), "--height", str(height), "--fps", str(fps)],
+                           stdout=subprocess.PIPE)
+    enc = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                          "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "18",
+                          "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4)], stdin=gen.stdout,
+                         capture_output=True, text=True)
+    gen.wait()
+    if gen.returncode or enc.returncode:
+        raise RuntimeError(f"guide render failed: {enc.stderr.strip()[-400:]}")
+    return [{"shot": int(n), "start": float(a), "end": float(b), "name": name} for n, a, b, name in shots]
+
+
+def side_by_side(guide, film, out, shots):
+    """Guide on the left, the film on the right (its sound), labels on top, the shot name at the bottom."""
+    h = 480
+    lab = ""
+    if FONT:
+        style = f"fontfile='{FONT}':fontcolor=white:fontsize=22:box=1:boxcolor=black@0.55:boxborderw=8"
+        lab = (f",drawtext={style}:text='Motion guide (C++)':x=16:y=14"
+               f",drawtext={style}:text='HappyWan 480p':x=w/2+16:y=14")
+        for s in shots:
+            name = s["name"].split(":")[0].replace("'", "")
+            lab += (f",drawtext={style}:text='{name}':x=16:y=h-44:"
+                    f"enable='between(t\\,{s['start']:.3f}\\,{s['end'] - 0.001:.3f})'")
+    ff("-i", guide, "-i", film, "-filter_complex",
+       f"[0:v]scale=-2:{h},setsar=1,fps=24[a];[1:v]scale=-2:{h},setsar=1,fps=24[b];[a][b]hstack=inputs=2{lab}[v]",
+       "-map", "[v]", "-map", "1:a?", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac",
+       "-shortest", "-movflags", "+faststart", out)
+    return Path(out)
+
+
+# ---------------------------------------------------------------- references
+
+def gather_reference(ref, workdir, r2mod):
+    """One reference picture as a local JPEG: an R2 picture, or a frame of an R2 video (optionally cropped)."""
+    out = Path(workdir) / f"ref-{ref['id']}.jpg"
+    src = ref["source"]
+    if "r2" in src:
+        raw = Path(workdir) / ("src-" + Path(src["r2"]).name)
+        r2mod.get(src["r2"], raw)
+        ff("-i", raw, "-frames:v", "1", "-q:v", "2", out)
+    elif "r2_frame" in src:
+        raw = Path(workdir) / ("src-" + Path(src["r2_frame"]).name)
+        if not raw.exists():
+            r2mod.get(src["r2_frame"], raw)
+        vf = f"crop={src['crop']}" if src.get("crop") else "null"
+        ff("-ss", src.get("at", 0), "-i", raw, "-frames:v", "1", "-vf", vf, "-q:v", "2", out)
+    else:
+        raise ValueError(f"reference {ref['id']}: give source.r2 or source.r2_frame")
+    return out
+
+
+def find_keys(r2mod, needles, skip=("library/",)):
+    """Keys in the bucket whose name contains any of the needles (for picking references in a dry run)."""
+    keys = r2mod.list_keys("")
+    low = [n.lower() for n in needles]
+    return sorted(k for k in keys if not k.startswith(skip) and any(n in k.lower() for n in low))
+
+
+# ---------------------------------------------------------------- money
+
+def video_price_per_second(model_key, resolution):
+    return float(MODELS[model_key]["usd_per_second"][resolution])
+
+
+def video_estimate(duration, guide_seconds, model_key, resolution):
+    """WaveSpeed bills the output seconds plus the reference video's seconds (rounded up, at most 45)."""
+    billed_ref = min(45, math.ceil(guide_seconds - 1e-6)) if guide_seconds else 0
+    return round((math.ceil(duration) + billed_ref) * video_price_per_second(model_key, resolution), 4)
+
+
+def astra_estimate(video_seconds, astra_model="gpt-6.3-astra"):
+    """Astra watching a video of this length, plus room for the text and pictures."""
+    per_min = float(MODELS[astra_model]["usd_per_minute_of_video_watched"])
+    return round(video_seconds / 60 * per_min + 0.06, 4)
+
+
+def ledger(entry, path=None):
+    path = Path(path or Path(os.environ.get("MOTION_REPORTS", REPORTS)) / "ledger.jsonl")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **entry}) + "\n")
+
+
+# ---------------------------------------------------------------- Astra
+
+PROMPT_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["prompt", "guide_reading", "risks"],
+    "properties": {
+        "prompt": {"type": "string", "description": "The finished HappyWan prompt, ready to send."},
+        "guide_reading": {"type": "array", "description": "What you see in the guide, shot by shot.", "items": {
+            "type": "object", "additionalProperties": False, "required": ["shot", "start", "end", "camera", "action"],
+            "properties": {"shot": {"type": "string"}, "start": {"type": "number"}, "end": {"type": "number"},
+                           "camera": {"type": "string"}, "action": {"type": "string"}}}},
+        "risks": {"type": "array", "items": {"type": "string"},
+                  "description": "What HappyWan is likely to get wrong, and how the prompt guards against it."},
+    },
+}
+
+WRITE_PROMPT = """You are the director's assistant for Simmonds, an English school for adult learners. We make story
+scenes for lesson films with HappyWan (Alibaba) reference-to-video. You get:
+- Video 1: our motion guide, a rough grey-box 3D render made in C++. It gives the cuts, framing, lens, camera moves,
+  where each person is and walks, and the timing. Its blocky shapes and flat colours are NOT the look.
+- Image 1 to Image {n_images}: reference pictures (listed below), in this order.
+- The shot list and our draft prompt.
+
+Watch Video 1 closely, check it against the shot list, then write the final HappyWan prompt. Rules for the prompt:
+- Refer to the references exactly as Video 1, Image 1, Image 2 ... (HappyWan's own tags).
+- Say what Video 1 is for (cuts, framing, camera, positions, timing) and that HappyWan must not copy its grey shapes,
+  blocky bodies or flat colours, and should replace the stiff movement with natural movement.
+- Give each shot with its exact time range, camera and action, and the hard cuts at the shot boundaries.
+- Say who each image defines. Keep the character's face, hair and clothes exactly as the image shows.
+- Sound: only what the draft asks for. Nobody speaks unless the shot list gives a line. No music.
+- No readable text anywhere: no signs, boards, screens or logos with words.
+- At most 4,500 characters. Plain English, no markdown headings.
+
+References:
+{refs}
+
+Shot list:
+{shots}
+
+Our draft prompt:
+{draft}
+"""
+
+REVIEW_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["shots", "character_consistency", "follows_guide", "looks_real", "sound", "text_or_logos",
+                 "overall", "good_enough_for_a_paying_learner", "fix_first", "summary"],
+    "properties": {
+        "shots": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False,
+            "required": ["shot", "start", "end", "follows_guide", "looks_real", "problems", "redo"],
+            "properties": {"shot": {"type": "string"}, "start": {"type": "number"}, "end": {"type": "number"},
+                           "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5},
+                           "looks_real": {"type": "integer", "minimum": 1, "maximum": 5},
+                           "problems": {"type": "array", "items": {"type": "string"}},
+                           "redo": {"type": "boolean"}}}},
+        "character_consistency": {"type": "integer", "minimum": 1, "maximum": 5,
+                                  "description": "Is the main character the same person, in the same clothes, in every shot?"},
+        "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5},
+        "looks_real": {"type": "integer", "minimum": 1, "maximum": 5},
+        "sound": {"type": "string", "description": "What you hear, and whether anyone speaks or music plays."},
+        "text_or_logos": {"type": "string", "description": "Any readable text, sign or logo, with its time; or none."},
+        "overall": {"type": "integer", "minimum": 1, "maximum": 5},
+        "good_enough_for_a_paying_learner": {"type": "boolean"},
+        "fix_first": {"type": "array", "items": {"type": "string"},
+                      "description": "The most useful fixes, in order, each with the shot and what to change."},
+        "summary": {"type": "string", "description": "Three plain sentences for Tomas, who reads on his phone."},
+    },
+}
+
+REVIEW_PROMPT = """You are the film editor for Simmonds, an English school for adult learners. This video shows our
+motion guide (left, a grey-box C++ render) next to the film HappyWan made from it (right), with the film's sound.
+The reference pictures it was given are attached (in order: {refs}).
+
+Shot list:
+{shots}
+
+Judge the RIGHT side strictly, shot by shot: does it follow the guide (cuts at the right times, framing, camera move,
+where people are and which way they walk), does it look like real film, is the main character the same person in
+every shot and like her reference picture, is there any readable text or logo, does anyone speak, is there music.
+Times are seconds from the start. We only use what is good enough for a paying learner."""
+
+
+def _image_part(path):
+    return {"type": "input_image", "image_url": "data:image/jpeg;base64," + base64.b64encode(Path(path).read_bytes()).decode()}
+
+
+def astra_call(video, images, text, schema, name, model):
+    import astra_cards as ac
+    file_id = ac.upload(video)
+    try:
+        body = {"model": model, "tools": [{"type": "video_read", "execution": "server"}],
+                "input": [{"role": "user", "content": [
+                    {"type": "input_video_reference", "execution": "server", "file_id": file_id},
+                    *[_image_part(p) for p in images], {"type": "input_text", "text": text}]}],
+                "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}}}
+        resp = ac._call("POST", "/responses", body)
+        usage = resp.get("usage", {})
+        return json.loads(ac.output_text(resp)), usage, ac.usd(usage, model)
+    finally:
+        try:
+            ac._call("DELETE", f"/files/{file_id}")
+        except Exception:
+            pass
+
+
+def prompt_is_usable(prompt, n_images):
+    """Astra's prompt must name the guide and every picture by HappyWan's tags, and fit the limit."""
+    if not prompt or len(prompt) > 5000 or "Video 1" not in prompt:
+        return False
+    return all(f"Image {i}" in prompt for i in range(1, n_images + 1))
+
+
+# ---------------------------------------------------------------- state in R2 (so nothing is paid twice)
+
+class State:
+    def __init__(self, r2mod, key_, local):
+        self.r2, self.key, self.local = r2mod, key_, Path(local)
+        try:
+            if r2mod.exists(key_):
+                r2mod.get(key_, self.local)
+                self.data = json.loads(self.local.read_text())
+            else:
+                self.data = {}
+        except Exception:
+            self.data = {}
+
+    def get(self, name):
+        return self.data.get(name)
+
+    def set(self, name, value):
+        self.data[name] = value
+        self.local.write_text(json.dumps(self.data, indent=1))
+        self.r2.put(self.key, self.local, "application/json")
+
+
+# ---------------------------------------------------------------- the run
+
+def fmt_shots(shots):
+    return "\n".join(f"- {s['shot']} {s['start']:.1f}-{s['end']:.1f} s | {s.get('frame', '')} | camera: {s['camera']} | "
+                     f"action: {s['action']}" for s in shots)
+
+
+def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_maker=None, balance=None):
+    req = json.loads(Path(request_path).read_text())
+    slug, cap = req["slug"], float(req["cap_usd"])
+    dry_run = dry_run or bool(req.get("dry_run"))
+    out_r2 = req.get("out_r2", f"work/{slug}/").rstrip("/") + "/"
+    v = req["video"]
+    model_key, res = v.get("price_key", "happywan-wavespeed"), v.get("resolution", "480p")
+    astra_model = req.get("astra", {}).get("model", "gpt-6.3-astra")
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    if r2mod is None:
+        import r2 as r2mod
+    report = {"slug": slug, "request": str(request_path), "dry_run": dry_run, "cap_usd": cap,
+              "made_with": {"guide": "engines/motion-guide (C++, our own)", "video": f"{v['model']} on {v.get('host', 'wavespeed')} {res}",
+                            "astra": astra_model}, "spent_usd": 0.0, "costs": [], "r2": {}, "problems": []}
+    rpath = Path(os.environ.get("MOTION_REPORTS", REPORTS)) / f"{slug}.json"
+
+    def save():
+        rpath.parent.mkdir(parents=True, exist_ok=True)
+        report["spent_usd"] = round(sum(c["usd"] for c in report["costs"]), 4)
+        rpath.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+
+    def paid(what, usd, **extra):
+        report["costs"].append({"what": what, "usd": round(usd, 4), **extra})
+        ledger({"film": slug, "what": what, "usd": round(usd, 4), **extra})
+        save()
+
+    # 1. the guide (free)
+    guide = out / "guide.mp4"
+    g = req.get("guide", {})
+    shots_rendered = render_guide(REPO / req["film"], guide, g.get("width", 854), g.get("height", 480), g.get("fps", 24))
+    gsec = seconds_of(guide)
+    report["guide"] = {"seconds": round(gsec, 3), "shots": shots_rendered}
+    r2mod.put(out_r2 + "guide.mp4", guide, "video/mp4"); report["r2"]["guide"] = out_r2 + "guide.mp4"
+    duration = int(v.get("duration") or math.ceil(gsec))
+
+    # 2. references (free)
+    if req.get("find_r2"):
+        report["found_in_r2"] = find_keys(r2mod, req["find_r2"])[:400]
+    refs = []
+    for ref in req.get("references", []):
+        try:
+            p = gather_reference(ref, out, r2mod)
+            r2mod.put(out_r2 + f"refs/{p.name}", p, "image/jpeg")
+            refs.append({**ref, "local": str(p), "r2": out_r2 + f"refs/{p.name}"})
+        except Exception as e:
+            report["problems"].append(f"reference {ref.get('id')}: {redact(e)}")
+    report["references"] = [{k: r[k] for k in ("id", "defines", "r2") if k in r} for r in refs]
+
+    # 3. estimate
+    est_video = video_estimate(duration, gsec, model_key, res)
+    est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) else 0) + \
+                (astra_estimate(duration, astra_model) if req.get("astra", {}).get("review", True) else 0)
+    report["estimate_usd"] = {"video": est_video, "astra": round(est_astra, 4), "total": round(est_video + est_astra, 4)}
+    bal = (balance or ws_balance)() if not dry_run or os.environ.get("WAVESPEED_API_KEY") else None
+    report["wavespeed_balance_usd"] = bal
+    save()
+    if dry_run:
+        print(json.dumps({k: report[k] for k in ("estimate_usd", "wavespeed_balance_usd", "problems")}, indent=1))
+        return report
+    if len(refs) != len(req.get("references", [])):
+        raise SystemExit("a reference picture is missing (see problems); nothing paid")
+    if est_video + est_astra > cap:
+        raise SystemExit(f"estimate ${est_video + est_astra:.2f} is over the cap ${cap:.2f}; nothing paid")
+    if bal is not None and bal < est_video:
+        report["problems"].append(f"WaveSpeed balance ${bal:.2f} is below the film's ${est_video:.2f}: top up; nothing paid")
+        save()
+        raise SystemExit(report["problems"][-1])
+
+    state = State(r2mod, out_r2 + "state.json", out / "state.json")
+    images = [r["local"] for r in refs]
+    shot_text = fmt_shots(req["shot_list"])
+    ref_text = "\n".join(f"- Image {i}: {r['defines']}" for i, r in enumerate(refs, 1))
+
+    # 4. Astra writes the prompt (or the saved one is used again)
+    prompt = state.get("prompt")
+    if not prompt and req.get("astra", {}).get("write_prompt", True) and not state.get("video_job"):
+        try:
+            text = WRITE_PROMPT.format(n_images=len(refs), refs=ref_text, shots=shot_text, draft=req["prompt_draft"])
+            ans, usage, usd = (astra or astra_call)(guide, images, text, PROMPT_SCHEMA, "happywan_prompt", astra_model)
+            paid("astra: write the prompt", usd, model=astra_model, input_tokens=usage.get("input_tokens", 0),
+                 output_tokens=usage.get("output_tokens", 0))
+            report["astra_prompt"] = ans
+            if prompt_is_usable(ans["prompt"], len(refs)):
+                prompt = ans["prompt"]
+            else:
+                report["problems"].append("Astra's prompt missed a reference tag or the length limit; the draft was used")
+        except Exception as e:
+            report["problems"].append(f"Astra could not write the prompt ({redact(e)[:200]}); the draft was used")
+    prompt = prompt or req["prompt_draft"]
+    if not state.get("prompt"):
+        state.set("prompt", prompt)
+    report["prompt_used"] = prompt
+    save()
+    if report["spent_usd"] + est_video > cap:
+        raise SystemExit(f"spent ${report['spent_usd']:.2f} + film ${est_video:.2f} is over the cap; stopped before HappyWan")
+
+    # 5. HappyWan (the job id is saved before waiting)
+    film = out / f"happywan-{res}.mp4"
+    if video_maker:
+        video_url = video_maker(guide, images, prompt, duration)
+    else:
+        job = state.get("video_job")
+        if not job:
+            body = {"prompt": prompt, "reference_videos": [ws_upload(guide)],
+                    "reference_images": [ws_upload(p) for p in images], "resolution": res,
+                    "aspect_ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
+                    "generate_audio": bool(v.get("generate_audio", True))}
+            job = ws_submit(v["model"], body)
+            state.set("video_job", job)
+            paid(f"happywan: {duration} s at {res} + {math.ceil(gsec)} s guide", est_video, provider="wavespeed",
+                 model=v["model"], job=job)
+        print(f"waiting for HappyWan job {job}", flush=True)
+        video_url = ws_wait(job)
+        state.set("video_url", video_url)
+    download(video_url, film)
+    r2mod.put(out_r2 + film.name, film, "video/mp4"); report["r2"]["film"] = out_r2 + film.name
+    report["view"] = {"film": video_url}
+    report["film_seconds"] = round(seconds_of(film), 3)
+
+    # 6. side by side
+    sbs = side_by_side(guide, film, out / "guide-vs-film.mp4", shots_rendered)
+    r2mod.put(out_r2 + sbs.name, sbs, "video/mp4"); report["r2"]["side_by_side"] = out_r2 + sbs.name
+    if not video_maker:
+        try:
+            report["view"]["side_by_side"] = ws_upload(sbs)
+        except Exception as e:
+            report["problems"].append(f"no view link for the side-by-side: {redact(e)[:200]}")
+    save()
+
+    # 7. Astra reviews
+    if req.get("astra", {}).get("review", True):
+        try:
+            text = REVIEW_PROMPT.format(refs="; ".join(f"Image {i}: {r['defines']}" for i, r in enumerate(refs, 1)),
+                                        shots=shot_text)
+            ans, usage, usd = (astra or astra_call)(sbs, images, text, REVIEW_SCHEMA, "film_review", astra_model)
+            paid("astra: review the film", usd, model=astra_model, input_tokens=usage.get("input_tokens", 0),
+                 output_tokens=usage.get("output_tokens", 0))
+            report["astra_review"] = ans
+        except Exception as e:
+            report["problems"].append(f"Astra's review failed: {redact(e)[:200]}")
+    save()
+    print(json.dumps({"spent_usd": report["spent_usd"], "problems": report["problems"],
+                      "review": (report.get("astra_review") or {}).get("summary")}, indent=1, ensure_ascii=False))
+    return report
+
+
+def main(argv):
+    if not argv or argv[0].startswith("-"):
+        raise SystemExit(__doc__)
+    out = argv[argv.index("--out") + 1] if "--out" in argv else tempfile.mkdtemp(prefix="motion-")
+    run(argv[0], out, dry_run="--dry-run" in argv)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

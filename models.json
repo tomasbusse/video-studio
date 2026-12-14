@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "currency": "USD",
   "note": "The only place for prices. Engines, the cost cap and the dashboard read this file. Re-check a price before a big batch and after any launch offer ends.",
   "targets": {
@@ -48,6 +48,15 @@
       "checked": "2026-12-13",
       "note": "Wan and HappyHorse in one model; prices are fal's, Pika's API price not published. Not yet tested by us."
     },
+    "happywan-wavespeed": {
+      "provider": "Alibaba",
+      "host": "WaveSpeed (alibaba/happywan/reference-to-video)",
+      "usd_per_second": {"480p": 0.0475, "720p": 0.095, "1080p": 0.19},
+      "max_seconds": 45,
+      "references": "up to 50 images, 10 videos (45 s in all), 10 sounds",
+      "checked": "2026-12-14",
+      "note": "Reference videos are billed too: the guide's seconds (rounded up, at most 45) at the same rate as the output, so a 15 s film from a 15 s motion guide is 30 billed seconds. Drafts at 480p first."
+    },
     "magi-2": {
       "provider": "Sand AI",
       "host": "WaveSpeed",
@@ -94,7 +103,7 @@
   },
   "retired": {
     "seedance-2.5": "Too expensive: $0.36 a second at 720p (Tomas, 2026-12-13). HappyHorse 1.1 replaces it.",
-    "higgsfield": "Not used since October 2026 (Tomas, 2026-12-13)."
+    "higgsfield": "Not used since October 2026 (Tomas, 2026-12-13). The motion-guide workflow runs HappyWan on WaveSpeed instead (Tomas, 2026-12-14)."
   },
   "routes": [
     {"scene": "real-james", "what": "Real James: hook, intro, outro", "model": "clip-library"},
@@ -107,6 +116,7 @@
     {"scene": "same-face", "what": "Same character across several silent shots", "model": "pika-reference-to-video", "resolution": "768p"},
     {"scene": "natural-sound", "what": "Scenes with natural sound: café, street, office", "model": "happyhorse-1.1", "resolution": "720p"},
     {"scene": "hero", "what": "Opening, thumbnail moment, close-ups that must look real", "model": "happyhorse-1.1", "resolution": "1080p"},
+    {"scene": "story-sequence", "what": "A story scene of several shots with set camera moves and blocking: C++ motion guide + reference pictures", "model": "happywan-wavespeed", "resolution": "480p draft, then 720p", "status": "sample 2026-12-14"},
     {"scene": "long-single-take", "what": "One scene in a single take without cuts, 16 to 45 s", "model": "happywan", "resolution": "1080p", "status": "to test in the pilot"},
     {"scene": "draft", "what": "Drafts and tests", "model": "pika-h3-flex", "resolution": "480p"},
     {"scene": "3d-set", "what": "3D sets: studio wall, classroom", "model": "blender-modal"},

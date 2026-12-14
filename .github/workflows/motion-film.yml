@@ -1,0 +1,81 @@
+# Motion-guide film: our C++ grey-box guide + reference pictures -> HappyWan on WaveSpeed -> Astra's review.
+# Start it by pushing a request file to requests/motion-film/ (any branch), or by hand with the file's path.
+# "dry_run": true in the request renders the guide, lists R2 keys and gives the estimate without paying anything.
+# The cap in the request is the most the run may spend; the HappyWan job id is kept in R2, so running it again
+# waits for the same job and pays nothing twice. Files go to R2 (the request's out_r2); the report
+# (reports/motion-film/<slug>.json: costs, prompt, Astra's review, view links) is committed back to the branch.
+name: Motion film
+
+on:
+  push:
+    paths: ["requests/motion-film/*.json"]
+  workflow_dispatch:
+    inputs:
+      request:
+        description: "Request file, e.g. requests/motion-film/mtg-ep01-cold-open.json"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: motion-film-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find the request files
+        id: req
+        env:
+          INPUT: ${{ github.event.inputs.request }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$INPUT" ]; then files="$INPUT"
+          else
+            base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base="HEAD~1"
+            files="$(git diff --name-only --diff-filter=AM "$base" HEAD -- ':(glob)requests/motion-film/*.json' | tr '\n' ' ')"
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Requests: ${files:-none}"
+
+      - name: Install ffmpeg
+        if: steps.req.outputs.files != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+
+      - name: Guide, film, review
+        if: steps.req.outputs.files != ''
+        env:              # the keys only in this step
+          FILES: ${{ steps.req.outputs.files }}
+          WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -o pipefail
+          for k in WAVESPEED_API_KEY OPENAI_API_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            [ -n "${!k}" ] || { echo "::error::$k is not set. Tomas runs scripts/github-secrets.sh on the Mac."; exit 1; }
+          done
+          for f in $FILES; do
+            slug="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['slug'])" "$f")"
+            echo "## $f" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/motion_film.py "$f" --out "out/$slug" 2>&1 | tee -a "$RUNNER_TEMP/out.txt"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -n 30 "$RUNNER_TEMP/out.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Commit the report to this branch
+        if: always() && steps.req.outputs.files != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/motion-film 2>/dev/null || true
+          git diff --cached --quiet && { echo "no report"; exit 0; }
+          git commit -m "Motion film report: ${{ steps.req.outputs.files }}"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

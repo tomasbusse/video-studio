@@ -95,7 +95,8 @@ def list_keys(prefix):
     k = keys(); host = f"{k['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"
     out, token = [], None
     while True:
-        extra = {"list-type": "2", "prefix": prefix.strip("/") + "/"}
+        extra = {"list-type": "2"}
+        if prefix.strip("/"): extra["prefix"] = prefix.strip("/") + "/"   # "" lists the whole bucket
         if token: extra["continuation-token"] = token
         url = presign_query("GET", host, f"/{BUCKET}", k["R2_ACCESS_KEY_ID"], k["R2_SECRET_ACCESS_KEY"], extra)
         root = ET.fromstring(_curl([url]))
