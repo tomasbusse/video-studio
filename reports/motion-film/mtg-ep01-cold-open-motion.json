@@ -1,17 +1,42 @@
 {
  "slug": "mtg-ep01-cold-open-motion",
  "request": "requests/motion-film/mtg-ep01-cold-open.json",
- "dry_run": true,
+ "dry_run": false,
  "cap_usd": 5.0,
  "made_with": {
   "guide": "engines/motion-guide (C++, our own)",
-  "video": "alibaba/happywan/reference-to-video on wavespeed 480p",
+  "video": "alibaba/happywan/reference-to-video on pika 480p",
   "astra": "gpt-6.3-astra"
  },
- "spent_usd": 0,
- "costs": [],
+ "spent_usd": 1.8916,
+ "costs": [
+  {
+   "what": "astra: write the prompt",
+   "usd": 0.1606,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 11555,
+   "output_tokens": 1703
+  },
+  {
+   "what": "happywan: 15 s at 480p + 15 s guide",
+   "usd": 1.5,
+   "provider": "pika",
+   "model": "alibaba/happywan/reference-to-video",
+   "job": "media_1211cdcf-00f3-48c9-90f6-6a6a142e8696",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.231,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 20749,
+   "output_tokens": 1624
+  }
+ ],
  "r2": {
-  "guide": "work/mtg-ep01-cold-open-motion/guide.mp4"
+  "guide": "work/mtg-ep01-cold-open-motion/guide.mp4",
+  "film": "work/mtg-ep01-cold-open-motion/happywan-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-motion/guide-vs-film.mp4"
  },
  "problems": [],
  "guide": {
@@ -118,11 +143,156 @@
   "films/mind-the-gap/ep01/preview/mind-the-gap-ep01-still-preview-720p.mp4",
   "work/mtg-ep01-cold-open-motion/guide.mp4"
  ],
- "references": [],
+ "references": [
+  {
+   "id": "lena-face",
+   "defines": "Lena (close-up): her face, straight dark-blonde shoulder-length hair, mustard wool coat over a navy turtleneck",
+   "r2": "work/mtg-ep01-cold-open-motion/refs/ref-lena-face.jpg"
+  },
+  {
+   "id": "lena-full",
+   "defines": "Lena (full figure): knee-length mustard wool coat, navy turtleneck, dark trousers, brown leather shoulder bag",
+   "r2": "work/mtg-ep01-cold-open-motion/refs/ref-lena-full.jpg"
+  },
+  {
+   "id": "station",
+   "defines": "the station: arched steel-and-glass roof, glass entrance doors, rain outside, cold blue-grey daylight, commuters with dark umbrellas",
+   "r2": "work/mtg-ep01-cold-open-motion/refs/ref-station.jpg"
+  }
+ ],
  "estimate_usd": {
-  "video": 1.425,
+  "video": 1.5,
   "astra": 0.32,
-  "total": 1.745
+  "total": 1.82
  },
- "wavespeed_balance_usd": 0.049496
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 12.1084
+ },
+ "astra_prompt": {
+  "prompt": "A 15-second live-action scene in four shots, with hard cuts at 4.0, 8.0 and 12.0 seconds. Cinematic realism, a 35 mm film look, natural skin texture, gentle film grain and shallow depth of field, especially in the close-up. A rainy morning in a large modern London railway station.\n\nUse Video 1 as the motion guide for the cuts, framing, lenses, camera moves, positions of people and architecture, walking directions and timing. The yellow figure is Lena. Follow her path and the movement of the surrounding commuters. Do not copy the grey shapes, blocky bodies or flat colours of Video 1. Replace its stiff movement with natural human movement, realistic expressions and the detailed gestures described below.\n\nImage 1 defines Lena's face, straight dark-blonde shoulder-length hair, small hoop earrings, mustard wool coat and navy turtleneck. Image 2 defines her full figure, knee-length mustard wool coat, navy turtleneck, dark trousers and brown leather shoulder bag on her left shoulder. Lena is 34. Keep her face, hair, clothes and bag exactly as shown in Image 1 and Image 2 throughout all four shots. Her hair is slightly damp from the rain.\n\nImage 3 defines the station: the high arched steel-and-glass roof, glass entrance doors, pouring rain outside, cold blue-grey daylight and commuters in dark coats carrying dark umbrellas. Rain streams down the glass. Wet stone floors reflect the light and passing feet. Lena's mustard coat is the one vivid warm colour in the crowd.\n\nShot 1, 0.0–4.0 s: Wide, 24 mm, gently handheld, inside the station looking back towards the tall glass entrance. Start with Lena small in the distance near the centre of the doors. She runs in from the pouring rain among commuters with umbrellas, then hurries diagonally towards the camera and to camera left. She shakes the rain out of her hair without breaking stride. Her open coat swings with her movement. Pan left to follow her as she comes closer, keeping her just left of centre. Commuters cross the foreground naturally.\n\nHard cut at 4.0 s. Shot 2, 4.0–8.0 s: Frontal medium-wide, 32 mm. Track backwards at Lena's brisk walking speed, keeping her centred and at a steady size. The bright glass entrance recedes behind her as commuters pass on both sides. She already has a phone pressed to her right ear with her right hand, on the viewer's left. Her brown bag bounces against her left hip. She listens intently while walking fast, lips closed. She does not speak.\n\nHard cut at 8.0 s. Shot 3, 8.0–12.0 s: Medium, 50 mm, side-on from the right. Lena is in profile facing screen left at the foot of a long ascending escalator. The phone is put away. The escalator rises diagonally from lower right to upper left. Pan left and tilt up with her, keeping her upper body near the centre as the foreground handrail crosses below her. She actively climbs the moving steps on the left, squeezing past commuters standing on the right. Towards the end she raises her left wrist and glances down at her watch while continuing to climb.\n\nHard cut at 12.0 s. Shot 4, 12.0–15.0 s: Frontal close-up, 50 mm, at the top of the escalator. Almost still camera with a slow, subtle push in. Soft daylight through rain-streaked glass falls on Lena's face. The station behind her is softly blurred. She stops for one breath. Then her eyes lift and her chin rises slightly as she looks past the camera at something high on the wall. A small wry smile forms. Hold that upward gaze to the end.\n\nSound only: rain on the glass roof, footsteps on wet stone, indistinct crowd murmur, escalator hum and a muffled station announcement with no intelligible words. No dialogue, no audible phone voice, no music.\n\nNo readable text anywhere. Keep signs, departure boards and screens out of focus. No lettering, readable logos, captions or subtitles.",
+  "guide_reading": [
+   {
+    "shot": "S1",
+    "start": 0,
+    "end": 4,
+    "camera": "Wide interior view facing the glass entrance. The camera pans left, revealing more of the side wall as Lena approaches. The shot list specifies a handheld 24 mm lens.",
+    "action": "Lena starts as a small yellow figure near the middle of the distant entrance. She advances diagonally towards the foreground and screen left, growing larger while remaining just left of centre. Commuters cross in front and behind her. The hair shake is not clearly articulated in the guide."
+   },
+   {
+    "shot": "S2",
+    "start": 4,
+    "end": 8,
+    "camera": "Hard cut to a frontal medium-wide tracking shot. The camera retreats with Lena, holding her centrally at nearly constant scale against the glass entrance. The shot list specifies 32 mm.",
+    "action": "Lena walks towards the camera with one hand held beside her head and the brown bag on screen right. Other travellers move in both directions around her. The raised hand appears on screen right in the guide, opposite the requested right-ear phone position."
+   },
+   {
+    "shot": "S3",
+    "start": 8,
+    "end": 12,
+    "camera": "Hard cut to a side view of the escalator rising towards screen left. The camera follows Lena upwards and left, with the near balustrade obscuring much of her lower body. The shot list specifies 50 mm.",
+    "action": "Lena reaches the escalator at its lower end, ascends in left-facing profile and overtakes a standing commuter around 10 seconds. Another rider is farther ahead. The wristwatch check is not clearly resolved by the block figure."
+   },
+   {
+    "shot": "S4",
+    "start": 12,
+    "end": 15,
+    "camera": "Hard cut to a centred frontal close-up with a gradual push in. Roof beams, columns and the glazed station wall remain behind her. The shot list specifies 50 mm.",
+    "action": "Lena pauses. The guide's head turns slightly towards screen left and appears to dip around 13–13.5 seconds, rather than clearly looking upwards. The requested upward gaze and wry smile are specified explicitly in the prompt."
+   }
+  ],
+  "risks": [
+   "The guide and shot list disagree on which hand holds the phone. The prompt specifies Lena's anatomical right hand and right ear, on the viewer's left, while keeping the bag on her left shoulder.",
+   "The grey-box figures do not clearly perform the hair shake, watch check or final expression. Each gesture is assigned to its intended shot, with the watch check near the end of the ascent.",
+   "The guide's final head movement could produce a downward gaze. The prompt retains the close-up and slow push in but explicitly directs her eyes and chin upwards after one breath.",
+   "The escalator balustrade could hide the watch or make Lena appear to ride passively. The prompt calls for active climbing, overtaking and a raised left wrist.",
+   "The station references contain small signs, and the guide contains blank board shapes. The prompt keeps boards and screens defocused and prohibits readable lettering throughout."
+  ]
+ },
+ "prompt_used": "A 15-second live-action scene in four shots, with hard cuts at 4.0, 8.0 and 12.0 seconds. Cinematic realism, a 35 mm film look, natural skin texture, gentle film grain and shallow depth of field, especially in the close-up. A rainy morning in a large modern London railway station.\n\nUse Video 1 as the motion guide for the cuts, framing, lenses, camera moves, positions of people and architecture, walking directions and timing. The yellow figure is Lena. Follow her path and the movement of the surrounding commuters. Do not copy the grey shapes, blocky bodies or flat colours of Video 1. Replace its stiff movement with natural human movement, realistic expressions and the detailed gestures described below.\n\nImage 1 defines Lena's face, straight dark-blonde shoulder-length hair, small hoop earrings, mustard wool coat and navy turtleneck. Image 2 defines her full figure, knee-length mustard wool coat, navy turtleneck, dark trousers and brown leather shoulder bag on her left shoulder. Lena is 34. Keep her face, hair, clothes and bag exactly as shown in Image 1 and Image 2 throughout all four shots. Her hair is slightly damp from the rain.\n\nImage 3 defines the station: the high arched steel-and-glass roof, glass entrance doors, pouring rain outside, cold blue-grey daylight and commuters in dark coats carrying dark umbrellas. Rain streams down the glass. Wet stone floors reflect the light and passing feet. Lena's mustard coat is the one vivid warm colour in the crowd.\n\nShot 1, 0.0–4.0 s: Wide, 24 mm, gently handheld, inside the station looking back towards the tall glass entrance. Start with Lena small in the distance near the centre of the doors. She runs in from the pouring rain among commuters with umbrellas, then hurries diagonally towards the camera and to camera left. She shakes the rain out of her hair without breaking stride. Her open coat swings with her movement. Pan left to follow her as she comes closer, keeping her just left of centre. Commuters cross the foreground naturally.\n\nHard cut at 4.0 s. Shot 2, 4.0–8.0 s: Frontal medium-wide, 32 mm. Track backwards at Lena's brisk walking speed, keeping her centred and at a steady size. The bright glass entrance recedes behind her as commuters pass on both sides. She already has a phone pressed to her right ear with her right hand, on the viewer's left. Her brown bag bounces against her left hip. She listens intently while walking fast, lips closed. She does not speak.\n\nHard cut at 8.0 s. Shot 3, 8.0–12.0 s: Medium, 50 mm, side-on from the right. Lena is in profile facing screen left at the foot of a long ascending escalator. The phone is put away. The escalator rises diagonally from lower right to upper left. Pan left and tilt up with her, keeping her upper body near the centre as the foreground handrail crosses below her. She actively climbs the moving steps on the left, squeezing past commuters standing on the right. Towards the end she raises her left wrist and glances down at her watch while continuing to climb.\n\nHard cut at 12.0 s. Shot 4, 12.0–15.0 s: Frontal close-up, 50 mm, at the top of the escalator. Almost still camera with a slow, subtle push in. Soft daylight through rain-streaked glass falls on Lena's face. The station behind her is softly blurred. She stops for one breath. Then her eyes lift and her chin rises slightly as she looks past the camera at something high on the wall. A small wry smile forms. Hold that upward gaze to the end.\n\nSound only: rain on the glass roof, footsteps on wet stone, indistinct crowd murmur, escalator hum and a muffled station announcement with no intelligible words. No dialogue, no audible phone voice, no music.\n\nNo readable text anywhere. Keep signs, departure boards and screens out of focus. No lettering, readable logos, captions or subtitles.",
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/media_1211cdcf-00f3-48c9-90f6-6a6a142e8696/exec_c915e560-fccf-406f-ad86-455ecbce52d5/output.mp4",
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/935cff65f1c2412687d86916e2c35810.mp4"
+ },
+ "film_seconds": 15.042,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0,
+    "end": 3.958,
+    "follows_guide": 1,
+    "looks_real": 1,
+    "problems": [
+     "The wide entrance, wet floor, crossing commuters and leftward pan match the guide well.",
+     "Lena's hand goes to her head, but there is little convincing shaking of wet hair. The gesture starts to look like answering a phone.",
+     "The rain is less apparent than the wet floor and umbrellas suggest.",
+     "Several commuters carry open umbrellas well inside the station, which looks staged.",
+     "The entrance is more rectangular than the distinctive arched station in the reference."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 3.958,
+    "end": 7.875,
+    "follows_guide": 1,
+    "looks_real": 1,
+    "problems": [
+     "The backwards tracking, central framing, brisk walk and swinging bag are convincing.",
+     "The phone is at Lena's left ear, not her right as specified in the written brief. This does match the visible side of the raised hand in the motion guide.",
+     "The crowd is unusually well spaced, and numerous open umbrellas remain visible indoors.",
+     "There is distracting speech on the soundtrack, although Lena herself appears to listen silently."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S3",
+    "start": 7.875,
+    "end": 11.917,
+    "follows_guide": 1,
+    "looks_real": 1,
+    "problems": [
+     "The camera follows her diagonally upwards in profile, broadly matching the guide.",
+     "A foreground commuter briefly obscures Lena at the start.",
+     "She overtakes one man, but there is no convincing squeeze past a line of stationary passengers on the right.",
+     "The escalator rail obscures much of her climbing action. Her progress sometimes looks more like being carried than climbing quickly.",
+     "At about 10.9–11.9 seconds she extends her arm awkwardly over the rail. The wrist movement is unconvincing and the watch itself is not clearly visible.",
+     "The shot cuts about three frames early relative to the 8-second guide transition."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S4",
+    "start": 11.917,
+    "end": 15.042,
+    "follows_guide": 1,
+    "looks_real": 1,
+    "problems": [
+     "The close-up, gentle push in, upward glance and restrained smile work well.",
+     "Her face, hair, earrings and clothing are particularly close to the reference.",
+     "The escalator landing is not established, so the stop at the top is inferred rather than clearly seen.",
+     "The audible breath comes noticeably after she has already raised her gaze.",
+     "Background announcement-like speech competes with the quiet reaction."
+    ],
+    "redo": false
+   }
+  ],
+  "character_consistency": 1,
+  "follows_guide": 1,
+  "looks_real": 1,
+  "sound": "Station ambience, a rain-like wash, distinct footsteps, movement sounds and a prominent breath around 13.2 seconds. There is clearly audible male-sounding speech from the opening to roughly 6 seconds, followed by female-sounding announcement-like speech around 7.7–11.2 seconds and again around 13.5–15 seconds. Much of it sounds garbled or invented rather than intelligible English. Lena does not visibly speak. No clear music is audible.",
+  "text_or_logos": "The comparison overlay 'HappyWan 480p' is readable at the upper left of the right-hand picture throughout 0–15.04 seconds. Small blue door notices in S1–S2, an amber departure board around 1.8–3.95 seconds, and signs and posters in S3 contain indistinct lettering rather than reliably readable words. No other identifiable brand logo or readable in-world text.",
+  "overall": 1,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S1–S4: Replace the garbled voices with clean station ambience, rain, footsteps and a natural breath. Do not expose English learners to invented speech.",
+   "S3: Redo the escalator action with clearly visible climbing, passengers standing on the right, a natural overtake and an unmistakable glance at a visible left-wrist watch.",
+   "S2: Put the phone against Lena's right ear as specified in the written brief. Preserve her silent expression, pace and central framing.",
+   "S1: Make the wet-hair shake distinct from the phone gesture. Show stronger exterior rain and have commuters lower their umbrellas after entering.",
+   "S4: Align the breath with the pause before she looks up. Preserve the existing face and subtle smile.",
+   "All shots: Export the clean film without the comparison label and align the cuts precisely to 4.0, 8.0 and 12.0 seconds."
+  ],
+  "summary": "Lena looks consistent, and the station and final close-up are convincing. The escalator action needs another take, and the strange background speech is unsuitable for English learners. Keep the strongest pictures, fix the sound and action, then review again before release."
+ }
 }

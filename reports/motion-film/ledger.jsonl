@@ -1,0 +1,3 @@
+{"at": "2026-12-14T15:13:34Z", "film": "mtg-ep01-cold-open-motion", "what": "astra: write the prompt", "usd": 0.1606, "model": "gpt-6.3-astra", "input_tokens": 11555, "output_tokens": 1703}
+{"at": "2026-12-14T15:17:52Z", "film": "mtg-ep01-cold-open-motion", "what": "happywan: 15 s at 480p + 15 s guide", "usd": 1.5, "provider": "pika", "model": "alibaba/happywan/reference-to-video", "job": "media_1211cdcf-00f3-48c9-90f6-6a6a142e8696", "charged": "settled"}
+{"at": "2026-12-14T15:19:00Z", "film": "mtg-ep01-cold-open-motion", "what": "astra: review the film", "usd": 0.231, "model": "gpt-6.3-astra", "input_tokens": 20749, "output_tokens": 1624}
