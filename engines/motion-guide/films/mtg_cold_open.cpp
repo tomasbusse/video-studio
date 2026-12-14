@@ -1,13 +1,14 @@
 // Mind the Gap, episode 1, cold open (Scene 1), as a 15 s motion guide for HappyWan.
 // Shot list: requests/motion-film/mtg-ep01-cold-open.json (from script.md Scene 1, without the two spoken lines).
 //
-//   S1 0-4 s    wide, handheld, inside the station looking back at the glass entrance; Lena runs in from the rain
+//   S1 0-4 s    wide, handheld, inside the station; tilts down from the arched glass entrance as Lena runs in
 //   S2 4-8 s    medium-wide, the camera tracks backwards in front of Lena; she walks fast, phone at her ear
 //   S3 8-12 s   side-on medium, the camera pans with her up the escalator; she passes people, checks her watch
 //   S4 12-15 s  close-up at the top, camera almost still; she stops for a breath and looks up past the camera
 //
-// The world: the entrance glass is the plane z = 0 (outside is z < 0), the concourse runs along +z, the escalator
-// rises along +z on the left (x about -3.25) to a mezzanine at 6 m. People walk on paths; nothing is random at run
+// The world: the entrance glass is the plane z = 0 (outside is z < 0), the concourse runs along +z under an arched
+// steel-and-glass roof (episode 1's station: the guide decides the architecture, so the arches must be in it), the
+// escalator rises along +z on the left (x about -3.25) to a mezzanine at 6 m. People walk on paths; nothing is random at run
 // time, so the guide is the same on every machine.
 #include "../guide.h"
 using namespace mg;
@@ -24,6 +25,10 @@ static const double ESC_X = -3.25, ESC_Z0 = 26.5, ESC_Z1 = 36.5, ESC_TOP = 6.0, 
 static double esc_y(double z) { return clamp01((z - ESC_Z0) / (ESC_Z1 - ESC_Z0)) * ESC_TOP; }
 static const double ESC_SPEED_Z = 0.43;   // the steps move about 0.5 m/s along the slope
 
+// The roof: one segmental arch across the hall, 24 m span, springing at 10 m on the side walls, crown at 16 m.
+static const double HALL_HALF = 12.0, SPRING = 10.0, ARCH_R = 15.0, ARCH_YC = 1.0, HALL_END = 46.0;
+static double arch_y(double x) { return ARCH_YC + std::sqrt(std::max(0.0, ARCH_R * ARCH_R - x * x)); }
+
 static void station(World& w, double t) {
     // floor: big wet tiles (two tones, so the camera's movement reads), darker pavement outside
     for (int i = -8; i < 8; i++) for (int j = -6; j < 31; j++) {
@@ -35,30 +40,46 @@ static void station(World& w, double t) {
     // outside: bright rainy daylight behind the glass, a dark kerb line
     w.quad({-40, -1, -14}, {40, -1, -14}, {40, 22, -14}, {-40, 22, -14}, rgb(0xe9eef2), true);
     w.block({-12, 0, -6.2}, {12, 0.15, -6.0}, rgb(0x3b4047));
-    // the glass entrance: mullions every 1.5 m, two transoms, doors between x = -3 and 0
-    for (int i = -8; i <= 8; i++) w.block({i * 1.5 - 0.06, 0, -0.06}, {i * 1.5 + 0.06, 12, 0.06}, rgb(0x2f353c));
+    // the glass entrance fills the arch: mullions every 1.5 m up to the arch, three transoms, doors between x = -3 and 0
+    for (int i = -8; i <= 8; i++) {
+        double x = i * 1.5;
+        w.block({x - 0.06, 0, -0.06}, {x + 0.06, arch_y(x), 0.06}, rgb(0x2f353c));
+    }
     w.block({-12, 2.55, -0.07}, {12, 2.7, 0.07}, rgb(0x2f353c));
     w.block({-12, 7.0, -0.07}, {12, 7.15, 0.07}, rgb(0x2f353c));
+    w.block({-12, SPRING - 0.08, -0.07}, {12, SPRING + 0.08, 0.07}, rgb(0x2f353c));
     // side walls with dark panels (boards and screens, always out of focus, no text)
     for (int s = -1; s <= 1; s += 2) {
         double x = 12 * s;
-        w.quad({x, 0, 0}, {x, 0, 46}, {x, 12, 46}, {x, 12, 0}, rgb(0x7f878e));
+        w.quad({x, 0, 0}, {x, 0, HALL_END}, {x, SPRING, HALL_END}, {x, SPRING, 0}, rgb(0x7f878e));
         for (int k = 0; k < 5; k++) {
             double z0 = 3 + k * 7.5;
             w.quad({x - 0.05 * s, 3.2, z0}, {x - 0.05 * s, 3.2, z0 + 4}, {x - 0.05 * s, 5.0, z0 + 4}, {x - 0.05 * s, 5.0, z0},
                    rgb(0x262b31));
         }
     }
-    // columns and roof: steel beams across and along, glass above (bright, unlit)
-    for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 5; k++) {
-        double x = 7 * s, z = 4 + k * 8;
-        w.block({x - 0.3, 0, z - 0.3}, {x + 0.3, 11.4, z + 0.3}, rgb(0x8b939a));
+    // columns with a girder along their tops
+    for (int s = -1; s <= 1; s += 2) {
+        for (int k = 0; k < 5; k++) {
+            double x = 7 * s, z = 4 + k * 8;
+            w.block({x - 0.3, 0, z - 0.3}, {x + 0.3, 9.2, z + 0.3}, rgb(0x8b939a));
+        }
+        w.block({7 * s - 0.25, 9.2, 0}, {7 * s + 0.25, 9.7, HALL_END}, rgb(0x3a4047));
     }
-    for (int k = 0; k <= 11; k++) w.block({-12, 11.4, k * 4.0 - 0.2}, {12, 11.8, k * 4.0 + 0.2}, rgb(0x3a4047));
-    for (int s = -1; s <= 1; s++) w.block({s * 6.0 - 0.15, 11.5, 0}, {s * 6.0 + 0.15, 11.8, 46}, rgb(0x3a4047));
-    w.quad({-12, 12.3, 0}, {12, 12.3, 0}, {12, 12.3, 46}, {-12, 12.3, 46}, rgb(0xd5dde4), true);
-    // back wall and the high board Lena looks up at in S4 (behind the camera there)
-    w.quad({-12, 0, 46}, {12, 0, 46}, {12, 12, 46}, {-12, 12, 46}, rgb(0x7a8289));
+    // the arched roof: dark steel ribs every 4 m, thin purlins along the hall, bright glass between (unlit)
+    const int seg = 16;
+    for (int i = 0; i < seg; i++) {
+        double x0 = -HALL_HALF + 2 * HALL_HALF * i / seg, x1 = -HALL_HALF + 2 * HALL_HALF * (i + 1) / seg;
+        double y0 = arch_y(x0), y1 = arch_y(x1);
+        w.quad({x0, y0, 0}, {x1, y1, 0}, {x1, y1, HALL_END}, {x0, y0, HALL_END}, rgb(0xd5dde4), true);
+        for (int k = 0; k <= 11; k++) w.beam({x0, y0 - 0.25, k * 4.0}, {x1, y1 - 0.25, k * 4.0}, 0.32, rgb(0x353b42));
+        if (i % 2 == 0 && i > 0) w.beam({x0, y0 - 0.2, 0}, {x0, y0 - 0.2, HALL_END}, 0.1, rgb(0x353b42));
+    }
+    // back wall up into the arch, and the high board Lena looks up at in S4 (behind the camera there)
+    for (int i = 0; i < seg; i++) {
+        double x0 = -HALL_HALF + 2 * HALL_HALF * i / seg, x1 = -HALL_HALF + 2 * HALL_HALF * (i + 1) / seg;
+        w.quad({x0, 0, HALL_END}, {x1, 0, HALL_END}, {x1, arch_y(x1), HALL_END}, {x0, arch_y(x0), HALL_END}, rgb(0x7a8289));
+    }
     w.quad({-8, 8.5, 45.9}, {2, 8.5, 45.9}, {2, 10.8, 45.9}, {-8, 10.8, 45.9}, rgb(0x20252b));
     // mezzanine at 6 m from z = 37, with a glass balustrade (a top rail) and a gap for the escalator
     w.block({-12, 5.75, 37.0}, {12, 6.0, 46}, rgb(0x6f777e));
@@ -111,9 +132,9 @@ static Pose lena_pose(double t) {
         p.phone_right = true;
     } else if (t < 12.0) {
         p.pos = at(LENA_S3, t); p.pos.y = esc_y(p.pos.z); p.yaw = 0;
-        p.stride = walked(LENA_S3, t) / 1.3; p.swing = 0.42;
-        p.watch_left = t > 10.8;
-        if (p.watch_left) p.head_pitch = -0.35;   // glances down at the watch
+        p.stride = walked(LENA_S3, t) / 1.3; p.swing = 0.42; p.knee_lift = 0.22;   // climbing the moving steps
+        p.watch_left = t > 10.6 && t < 11.75;   // raises her left wrist, looks down at the watch, then ahead again
+        if (p.watch_left) { p.head_pitch = -0.5; p.head_yaw = -0.25; }
     } else {
         p.pos = LENA_S4; p.yaw = 0; p.swing = 0;
         double look = smooth((t - 12.8) / 0.8);
@@ -175,7 +196,7 @@ static std::vector<Walker> make_crowd() {
         w.v = V3(std::sin(ang), 0, std::cos(ang)) * sp;
         w.p0 = V3(-10.5 + rnd() * 21, 0, 1.0 + rnd() * 34) - w.v * 7.5;   // centred on the middle of the film
         w.height = 1.6 + rnd() * 0.3; w.stride_len = 1.35 + rnd() * 0.2;
-        w.look = commuter_look(seed, rnd() < 0.3 ? 1 : 0);
+        w.look = commuter_look(seed, 0);   // inside nobody carries an open umbrella (the first film had them)
         if (ok(w)) out.push_back(w);
     }
     // outside in the rain, open umbrellas, walking along the glass
@@ -196,7 +217,7 @@ static std::vector<Walker> make_crowd() {
         Walker w;
         w.p0 = V3(ESC_X + 0.32, 0, z12 - ESC_SPEED_Z * 12.0);
         w.v = V3(0, 0, ESC_SPEED_Z); w.on_escalator = true; w.height = 1.65 + rnd() * 0.25; w.stride_len = 1;
-        w.look = commuter_look(seed, z12 > 32 ? 1 : 0);
+        w.look = commuter_look(seed, 0);
         out.push_back(w);
     }
     return out;
@@ -208,11 +229,12 @@ static const std::vector<Walker>& crowd() { static std::vector<Walker> c = make_
 static Camera camera_at(double t, int s) {
     Camera c;
     double hx = wobble(t, 1.0), hy = wobble(t, 2.0), hz = wobble(t, 3.0);
-    if (s == 0) {          // S1: handheld wide, pans from the doors to follow her in
+    if (s == 0) {          // S1: handheld wide, tilts down from the arched glass to the doors, pans to follow her in
         c.lens_mm = 24;
         c.pos = V3(2.6 + 0.04 * hx, 1.65 + 0.03 * hy, 12.6 + 0.03 * hz);
-        V3 doors(-1.4, 1.9, 0.5), her = at(LENA_S1, t) + V3(0, 1.3, 0);
-        c.target = mix(doors, her, 0.92 * smooth((t - 0.4) / 2.8)) + V3(0.08 * hz, 0.06 * hx, 0);
+        V3 arch(-1.4, 7.8, 0.5), doors(-1.4, 1.9, 0.5), her = at(LENA_S1, t) + V3(0, 1.3, 0);
+        V3 follow = mix(doors, her, 0.92 * smooth((t - 0.9) / 2.6));
+        c.target = mix(arch, follow, smooth(t / 1.1)) + V3(0.08 * hz, 0.06 * hx, 0);
         c.roll = deg(1.2) * hy;
     } else if (s == 1) {   // S2: tracking backwards in front of her, slight handheld
         c.lens_mm = 32;

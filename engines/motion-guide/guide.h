@@ -122,6 +122,7 @@ struct Pose {
     double head_yaw = 0;   // + turns the head towards +x
     bool phone_right = false;   // right hand at the ear
     bool watch_left = false;    // left wrist raised in front of the chest
+    double knee_lift = 0;       // lifts the stepping foot (stairs, an escalator someone walks up)
     double height = 1.72;
 };
 
@@ -148,7 +149,8 @@ inline void person(World& w, const Pose& p, const Look& k) {
     for (int side = -1; side <= 1; side += 2) {
         double a = sw * std::sin(ph) * side;
         V3 hip = Lb(0.1 * side, 0.86, 0);
-        V3 foot = hip + rotate(V3(0, -0.84 * s, 0), right, a) + up * 0.0;
+        V3 foot = hip + rotate(V3(0, -0.84 * s, 0), right, a)
+                  + (up + fwd * 0.3) * (p.knee_lift * s * std::max(0.0, std::sin(ph) * side));
         w.beam(hip, foot, 0.13 * s, k.legs);
     }
     // body: a coat to the knee or a jacket to the hip
@@ -159,7 +161,7 @@ inline void person(World& w, const Pose& p, const Look& k) {
         V3 sh = Lb(0.27 * side, 1.42, 0);
         V3 hand;
         if (side == 1 && p.phone_right) hand = Lb(0.13, 1.58, 0.06);
-        else if (side == -1 && p.watch_left) hand = Lb(-0.02, 1.2, 0.32);
+        else if (side == -1 && p.watch_left) hand = Lb(-0.06, 1.32, 0.34);
         else hand = sh + rotate(V3(0, -0.62 * s, 0), right, -sw * 0.8 * std::sin(ph) * side);
         w.beam(sh, hand, 0.1 * s, k.coat);
         w.sphere(hand, 0.045 * s, k.skin, {0, 0, 0}, {0, 0, 0}, 0, 5);

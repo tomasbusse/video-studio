@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Motion-guide film: a C++ grey-box guide + reference pictures -> HappyWan (WaveSpeed) -> Astra's review.
+"""Motion-guide film: a C++ grey-box guide + reference pictures -> a reference-to-video model -> Astra's review.
 
   python3 tools/motion_film.py requests/motion-film/<slug>.json --out out/<slug> [--dry-run]
 
@@ -7,7 +7,9 @@ The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no 
   1. render the film's motion guide from engines/motion-guide/films/<film>.cpp (free, deterministic)
   2. gather the reference pictures (from R2: a picture, or a frame of a video, optionally cropped)
   3. Astra watches the guide, looks at the pictures and the shot list, and writes the HappyWan prompt
-  4. HappyWan reference-to-video makes the film (WaveSpeed or Pika): Video 1 = the guide, Image N = the pictures
+  4. a reference-to-video model makes the film: HappyWan (WaveSpeed or Pika) or Pika H3 Flex (Pika, the cheapest);
+     Video 1 = the guide, Image N = the pictures. "generate_audio": false gives a silent film (H3 Flex always makes
+     sound, so it is taken off after the download)
   5. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
 Everything goes to R2 under the request's "out_r2"; the report (costs, prompt, review, view links) is written to
 reports/motion-film/<slug>.json and every paid call to reports/motion-film/ledger.jsonl.
@@ -18,7 +20,7 @@ wait, so running again after a failure waits for the same job and pays nothing t
 "dry_run": true) renders the guide, gathers the pictures, lists the R2 keys asked for in "find_r2", gives the
 estimate and stops before anything is paid.
 
-Video hosts: WaveSpeed or Pika's developer API (the request's video.host); both bill the guide's seconds too.
+Video hosts: WaveSpeed or Pika's developer API (the request's video.host); all of them bill the guide's seconds too.
 Keys (environment only, never printed): WAVESPEED_API_KEY or PIKA_API_KEY, OPENAI_API_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
 R2_SECRET_ACCESS_KEY. No link with a signature is printed or written to the report."""
 import base64, json, math, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -152,6 +154,39 @@ def pika_wait(job_id, minutes=40):
     raise RuntimeError(f"Pika job {job_id} not finished after {minutes} min; run again to keep waiting")
 
 
+def model_tag(model):
+    """A short name for the model: alibaba/happywan/reference-to-video -> happywan."""
+    parts = model.strip("/").split("/")
+    return parts[-2] if len(parts) >= 2 else parts[0]
+
+
+def pika_bodies(model, prompt, guide_url, image_urls, v, duration):
+    """The request bodies to try for a Pika model, best first; a later one is only sent if Pika refuses the one
+    before (a refused request is not charged)."""
+    res, ratio = v.get("resolution", "480p"), v.get("aspect_ratio", "16:9")
+    if "pika-h3-flex" in model:
+        common = {"prompt": prompt, "duration": duration, "resolution": res, "aspect_ratio": ratio,
+                  "rewrite": bool(v.get("rewrite", False))}
+        return [{**common, "video_urls": [guide_url], "image_urls": list(image_urls)},          # cited @Video1, @Image1
+                {**common, "references": [{"type": "video", "url": guide_url}] +
+                                         [{"type": "image", "url": u} for u in image_urls]}]
+    return [{"prompt": prompt, "reference_video_urls": [guide_url], "reference_image_urls": list(image_urls),
+             "resolution": res, "ratio": ratio, "duration": duration,
+             "audio": bool(v.get("generate_audio", True)), "watermark": False}]
+
+
+def pika_submit_first(model, bodies, problems):
+    """Send the bodies in turn until Pika takes one; returns the job id."""
+    for i, body in enumerate(bodies):
+        try:
+            return pika_submit(model, body)
+        except RuntimeError as e:
+            refused = any(f": {c} " in str(e) for c in (400, 422))
+            if not refused or i == len(bodies) - 1:
+                raise
+            problems.append(f"Pika refused request form {i + 1} ({str(e)[:160]}); tried the next form")
+
+
 def pika_balance():
     try:
         d = http("GET", PIKA_API + "billing/balance", headers=pika_auth())
@@ -213,14 +248,14 @@ def render_guide(film_cpp, out_mp4, width=854, height=480, fps=24):
     return [{"shot": int(n), "start": float(a), "end": float(b), "name": name} for n, a, b, name in shots]
 
 
-def side_by_side(guide, film, out, shots):
+def side_by_side(guide, film, out, shots, label="HappyWan 480p"):
     """Guide on the left, the film on the right (its sound), labels on top, the shot name at the bottom."""
     h = 480
     lab = ""
     if FONT:
         style = f"fontfile='{FONT}':fontcolor=white:fontsize=22:box=1:boxcolor=black@0.55:boxborderw=8"
         lab = (f",drawtext={style}:text='Motion guide (C++)':x=16:y=14"
-               f",drawtext={style}:text='HappyWan 480p':x=w/2+16:y=14")
+               f",drawtext={style}:text='{label}':x=w/2+16:y=14")
         for s in shots:
             name = s["name"].split(":")[0].replace("'", "")
             lab += (f",drawtext={style}:text='{name}':x=16:y=h-44:"
@@ -524,24 +559,24 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     report["prompt_used"] = prompt
     save()
     if report["spent_usd"] + est_video > cap:
-        raise SystemExit(f"spent ${report['spent_usd']:.2f} + film ${est_video:.2f} is over the cap; stopped before HappyWan")
+        raise SystemExit(f"spent ${report['spent_usd']:.2f} + film ${est_video:.2f} is over the cap; stopped before the video model")
 
-    # 5. HappyWan (the job id is saved before waiting)
-    film = out / f"happywan-{res}.mp4"
+    # 5. the video model (the job id is saved before waiting)
+    tag = model_tag(v["model"])
+    film = out / f"{tag}-{res}.mp4"
+    raw = out / f"{tag}-{res}-raw.mp4"
     if video_maker:
         video_url = video_maker(guide, images, prompt, duration)
     else:
         job = state.get("video_job")
-        what = f"happywan: {duration} s at {res} + {math.ceil(gsec)} s guide"
+        what = f"{tag}: {duration} s at {res} + {math.ceil(gsec)} s guide"
         if host == "pika":
             if not job:
-                body = {"prompt": prompt, "reference_video_urls": [pika_upload(guide)],
-                        "reference_image_urls": [pika_upload(p) for p in images], "resolution": res,
-                        "ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
-                        "audio": bool(v.get("generate_audio", True)), "watermark": False}
-                job = pika_submit(v["model"], body)
+                bodies = pika_bodies(v["model"], prompt, pika_upload(guide), [pika_upload(p) for p in images], v, duration)
+                job = pika_submit_first(v["model"], bodies, report["problems"])
                 state.set("video_job", job)
-            print(f"waiting for HappyWan job {job} on Pika", flush=True)
+                save()
+            print(f"waiting for {tag} job {job} on Pika", flush=True)
             video_url, charged = pika_wait(job)
             if not state.get("video_paid"):   # Pika charges only a finished film
                 paid(what, charged if charged is not None else est_video, provider="pika", model=v["model"], job=job,
@@ -556,16 +591,20 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                 job = ws_submit(v["model"], body)
                 state.set("video_job", job)
                 paid(what, est_video, provider="wavespeed", model=v["model"], job=job)
-            print(f"waiting for HappyWan job {job} on WaveSpeed", flush=True)
+            print(f"waiting for {tag} job {job} on WaveSpeed", flush=True)
             video_url = ws_wait(job)
         state.set("video_url", video_url)
-    download(video_url, film)
+    download(video_url, raw)
+    if v.get("generate_audio", True):
+        raw.replace(film)
+    else:   # a silent film: the model's own sound (and any invented speech) is taken off
+        ff("-i", raw, "-map", "0:v", "-c:v", "copy", "-movflags", "+faststart", film)
     r2mod.put(out_r2 + film.name, film, "video/mp4"); report["r2"]["film"] = out_r2 + film.name
     report["view"] = {"film": video_url}
     report["film_seconds"] = round(seconds_of(film), 3)
 
     # 6. side by side
-    sbs = side_by_side(guide, film, out / "guide-vs-film.mp4", shots_rendered)
+    sbs = side_by_side(guide, film, out / "guide-vs-film.mp4", shots_rendered, label=f"{tag} {res}")
     r2mod.put(out_r2 + sbs.name, sbs, "video/mp4"); report["r2"]["side_by_side"] = out_r2 + sbs.name
     if not video_maker:
         try:

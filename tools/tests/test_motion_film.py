@@ -117,3 +117,55 @@ def test_prompt_guard_and_estimate():
     assert mf.video_estimate(40, 40.2, "happywan-wavespeed", "480p") == pytest.approx((40 + 41) * 0.0475)
     assert mf.video_estimate(45, 60, "happywan-wavespeed", "480p") == pytest.approx((45 + 45) * 0.0475)
     assert mf.video_estimate(15, 15.0, "happywan-pika", "480p") == pytest.approx(1.5)
+
+
+def test_silent_h3_flex_run_takes_the_sound_off_and_pays_no_astra(setup):
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference",
+                         generate_audio=False)
+    data["astra"] = {"write_prompt": False, "review": False}
+    data["prompt_draft"] = "@Video1 is the guide. @Image1 is Lena. @Image2 is the station."
+    req.write_text(json.dumps(data))
+    calls, seen = [], {}
+    film = colour_clip(tmp / "film.mp4", 15, "green", "854x480")   # with sound, as H3 Flex always makes
+
+    def maker(guide, images, prompt, duration):
+        seen.update(prompt=prompt)
+        return film.as_uri()
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra(calls), video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert calls == [] and seen["prompt"] == data["prompt_draft"]
+    assert rep["estimate_usd"] == {"video": pytest.approx(0.9), "astra": 0, "total": pytest.approx(0.9)}
+    key = "work/mtg-ep01-cold-open-motion/pika-h3-flex-480p.mp4"
+    assert rep["r2"]["film"] == key and r2.exists(key)
+    streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0",
+                              str(r2._p(key))], capture_output=True, text=True).stdout.split()
+    assert streams == ["video"]
+
+
+def test_pika_bodies_and_fallback(monkeypatch):
+    v = {"resolution": "480p", "aspect_ratio": "16:9", "generate_audio": False}
+    h3 = mf.pika_bodies("pika/pika-h3-flex/reference-to-video", "p", "G", ["A", "B"], v, 15)
+    assert h3[0]["video_urls"] == ["G"] and h3[0]["image_urls"] == ["A", "B"] and h3[0]["rewrite"] is False
+    assert h3[1]["references"] == [{"type": "video", "url": "G"}, {"type": "image", "url": "A"},
+                                   {"type": "image", "url": "B"}]
+    hw = mf.pika_bodies("alibaba/happywan/reference-to-video", "p", "G", ["A"], v, 15)
+    assert len(hw) == 1 and hw[0]["reference_video_urls"] == ["G"] and hw[0]["audio"] is False
+    assert mf.model_tag("pika/pika-h3-flex/reference-to-video") == "pika-h3-flex"
+
+    sent = []
+    def submit(model, body):
+        sent.append(body)
+        if "video_urls" in body:
+            raise RuntimeError("POST https://api.dev.pika.art/v1/media/x: 422 references is required")
+        return "job-1"
+    monkeypatch.setattr(mf, "pika_submit", submit)
+    problems = []
+    assert mf.pika_submit_first("m", h3, problems) == "job-1" and len(sent) == 2 and len(problems) == 1
+
+    def broken(model, body):
+        raise RuntimeError("POST https://api.dev.pika.art/v1/media/x: 402 not enough credit")
+    monkeypatch.setattr(mf, "pika_submit", broken)
+    with pytest.raises(RuntimeError, match="402"):
+        mf.pika_submit_first("m", h3, [])

@@ -30,6 +30,15 @@
       "usd_per_second": {"480p": 0.03, "768p": 0.06},
       "checked": "2026-11-06"
     },
+    "pika-h3-flex-reference": {
+      "provider": "Pika",
+      "host": "Pika developer API (pika/pika-h3-flex/reference-to-video)",
+      "usd_per_second": {"480p": 0.03, "768p": 0.06, "1080p": 0.075},
+      "max_seconds": 15,
+      "references": "up to 9 images, 3 videos (15 s in all), 3 sounds; cited @Image1, @Video1",
+      "checked": "2026-12-14",
+      "note": "Reference videos are billed per second at the same rate: a 15 s film with a 15 s guide is 30 billed seconds ($0.90 at 480p). Always makes sound (no switch): take it off for a silent film. 'rewrite' is on by default; we send our own prompt with rewrite off."
+    },
     "happyhorse-1.1": {
       "provider": "Alibaba",
       "host": "WaveSpeed",
@@ -46,7 +55,7 @@
       "max_seconds": 45,
       "released": "2026-12-07",
       "checked": "2026-12-13",
-      "note": "Wan and HappyHorse in one model; prices are fal's, Pika's API price not published. Not yet tested by us."
+      "note": "Wan and HappyHorse in one model; prices are fal's. Tested 2026-12-14 on Pika (happywan-pika): follows a motion guide closely."
     },
     "happywan-wavespeed": {
       "provider": "Alibaba",
@@ -125,7 +134,7 @@
     {"scene": "same-face", "what": "Same character across several silent shots", "model": "pika-reference-to-video", "resolution": "768p"},
     {"scene": "natural-sound", "what": "Scenes with natural sound: café, street, office", "model": "happyhorse-1.1", "resolution": "720p"},
     {"scene": "hero", "what": "Opening, thumbnail moment, close-ups that must look real", "model": "happyhorse-1.1", "resolution": "1080p"},
-    {"scene": "story-sequence", "what": "A story scene of several shots with set camera moves and blocking: C++ motion guide + reference pictures", "model": "happywan-wavespeed", "resolution": "480p draft, then 720p", "status": "sample 2026-12-14"},
+    {"scene": "story-sequence", "what": "A story scene of several shots with set camera moves and blocking: C++ motion guide + reference pictures", "model": "happywan-pika", "alternative": "pika-h3-flex-reference", "resolution": "480p draft, then 720p", "status": "HappyWan sample 2026-12-14 ($1.50 for 15 s); H3 Flex test ($0.90) 2026-12-14"},
     {"scene": "long-single-take", "what": "One scene in a single take without cuts, 16 to 45 s", "model": "happywan", "resolution": "1080p", "status": "to test in the pilot"},
     {"scene": "draft", "what": "Drafts and tests", "model": "pika-h3-flex", "resolution": "480p"},
     {"scene": "3d-set", "what": "3D sets: studio wall, classroom", "model": "blender-modal"},
