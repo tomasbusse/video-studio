@@ -8,7 +8,7 @@
   "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
   "astra": "gpt-6.3-astra"
  },
- "spent_usd": 0.6203,
+ "spent_usd": 1.6607,
  "costs": [
   {
    "what": "pika-h3-flex: shot1_v6, 4 s at 480p + 4 s guide",
@@ -16,14 +16,16 @@
    "provider": "pika",
    "model": "pika/pika-h3-flex/reference-to-video",
    "job": "media_0ad66e8b-71d2-4959-a131-8da47ee1287e",
-   "charged": "settled"
+   "charged": "settled",
+   "earlier_run": true
   },
   {
    "what": "astra: check shot1_v6",
    "usd": 0.1403,
    "model": "gpt-6.3-astra",
    "input_tokens": 15517,
-   "output_tokens": 403
+   "output_tokens": 403,
+   "earlier_run": true
   },
   {
    "what": "pika-h3-flex: shot2_v6, 4 s at 480p + 4 s guide",
@@ -31,14 +33,65 @@
    "provider": "pika",
    "model": "pika/pika-h3-flex/reference-to-video",
    "job": "media_764952e0-adb4-4af2-9bbf-02625ad3a739",
+   "charged": "settled",
+   "earlier_run": true
+  },
+  {
+   "what": "pika-h3-flex: shot3_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_1fc7d2de-9f8e-4193-b7e6-7b36bba1c76e",
    "charged": "settled"
+  },
+  {
+   "what": "astra: check shot3_v6",
+   "usd": 0.1553,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 16227,
+   "output_tokens": 638
+  },
+  {
+   "what": "pika-h3-flex: shot3_v6_take2, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_b03e67c4-3551-4f60-8e6e-e7e874ddb510",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot3_v6_take2",
+   "usd": 0.158,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 16318,
+   "output_tokens": 686
+  },
+  {
+   "what": "pika-h3-flex: shot4_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_52bdae81-ca16-4aea-ae3d-289381cfe1e7",
+   "charged": "settled"
+  },
+  {
+   "what": "gemini: review the film",
+   "usd": 0.0071,
+   "model": "gemini-3.8-flash",
+   "input_tokens": 6041,
+   "output_tokens": 1362
   }
  ],
  "r2": {
   "guide": "work/mtg-ep01-cold-open-v6/guide.mp4",
-  "dialogue": "work/mtg-ep01-cold-open-v6/dialogue.wav"
+  "dialogue": "work/mtg-ep01-cold-open-v6/dialogue.wav",
+  "film": "work/mtg-ep01-cold-open-v6/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-v6/guide-vs-film.mp4"
  },
- "problems": [],
+ "problems": [
+  "shot2_v6: no lip sync (Pika balance too low); run again after a top-up",
+  "shot4_v6: no lip sync (Pika balance too low); run again after a top-up"
+ ],
  "guide": {
   "seconds": 15.0,
   "shots": [
@@ -93,7 +146,7 @@
  },
  "balances_usd": {
   "wavespeed": 0.049496,
-  "pika": 6.3909
+  "pika": 4.3509
  },
  "voices": [
   {
@@ -142,6 +195,146 @@
      ]
     }
    ]
+  },
+  "S2": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 2,
+   "passed": false,
+   "takes": [
+    {
+     "take": 1,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0–1.9 s: mouth mostly hidden by the rear camera angle. 1.9–5.9 s: lips appear closed, with no discernible talking movements as she turns and checks her wrist. 6.0–7.98 s: Lena is absent after a cut; no visible speech from the other passengers. Silent throughout.",
+     "words_heard": "none",
+     "follows_shot": 1,
+     "looks_like_reference": 4,
+     "looks_real": 2,
+     "problems": [
+      "Hard cut at 6.0 s to a different wide shot of four commuters on the escalator. Lena disappears completely for the final two seconds.",
+      "The camera starts behind Lena rather than side-on from her left and pulls progressively farther away instead of maintaining a medium shot.",
+      "She begins raising her arms around 2.4 s rather than 4.0 s. Both hands come together awkwardly, and the watch itself is not clearly visible.",
+      "She appears to stop climbing and simply ride the escalator during the wrist check, rather than continuing to walk quickly upwards.",
+      "Her hands look blurred and unnaturally merged during the watch gesture.",
+      "The small wall sign and illuminated display contradict the requirement for plain, blank panels.",
+      "The mustard coat, brown bob and shoulder bag resemble the reference, but the distant framing prevents a confident facial match."
+     ]
+    },
+    {
+     "take": 2,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0.0–0.5 s: Lena is not visible. 0.5–3.9 s: her lips appear closed as she approaches and climbs the escalator. 3.9–6.2 s: her mouth remains relaxed and closed while she checks her watch. 6.2–7.98 s: the increasingly rear-facing angle obscures her mouth. No talking-like movement is visible, and the audio is silent throughout.",
+     "words_heard": "none",
+     "follows_shot": 2,
+     "looks_like_reference": 4,
+     "looks_real": 4,
+     "problems": [
+      "The opening 0.5 seconds show a separate wide escalator view without Lena, followed by a hard cut. The brief requires one continuous shot.",
+      "The framing is predominantly full-body or medium-long rather than medium, and the camera moves from a front three-quarter angle through profile to a rear three-quarter view rather than maintaining the requested side-on composition.",
+      "Lena initially walks across the concourse and boards the escalator instead of already climbing it.",
+      "She raises her left wrist at approximately 4.0 seconds, as requested, but keeps it raised for nearly the entire remainder of the clip. There is no clear return to looking ahead after the intended two-second watch check.",
+      "The widening rear view makes the final facial action difficult to verify.",
+      "A small red wall sign enters the frame near the end despite the no-signs requirement."
+     ]
+    }
+   ]
+  },
+  "S4": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
   }
- }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/44a6b273acdb4ea19652729660b34296.mp4",
+  "shots": {
+   "shot1_v6": "https://cdn.pika.art/v2/media/media_0ad66e8b-71d2-4959-a131-8da47ee1287e/output.mp4",
+   "shot2_v6": "https://cdn.pika.art/v2/media/media_764952e0-adb4-4af2-9bbf-02625ad3a739/output.mp4",
+   "shot3_v6": "https://cdn.pika.art/v2/media/media_b03e67c4-3551-4f60-8e6e-e7e874ddb510/output.mp4",
+   "shot4_v6": "https://cdn.pika.art/v2/media/media_52bdae81-ca16-4aea-ae3d-289381cfe1e7/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/4185335dea95493b928d4a02900d6438.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 4.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Foot slippage on the reflective station floor",
+     "Minor warping on background pedestrians"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 4.0,
+    "end": 8.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Slight softness in facial textures",
+     "Lip sync drifts slightly near the end of the sentence"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S3",
+    "start": 8.0,
+    "end": 12.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Escalator handrail and step geometry exhibit subtle AI morphing",
+     "Arm movement checking watch is slightly stiff"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S4",
+    "start": 12.0,
+    "end": 15.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Loose lip-sync alignment with spoken voiceover",
+     "Minor texture flickering in hair edges"
+    ],
+    "redo": false
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 4,
+  "looks_real": 3,
+  "sound": "Spoken dialogue accurately delivers 'I become a coffee and I am there in ten minutes' at 4.15 s and 'Ten minutes. Maybe fifteen' at 12.3 s over an instrumental music bed.",
+  "text_or_logos": "none",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": true,
+  "fix_first": [
+   "S4: Tighten lip sync to match the spoken dialogue.",
+   "S2: Refine mouth movement timing during phone dialogue.",
+   "S3: Clean up structural warping on the escalator steps."
+  ],
+  "summary": "The video follows the motion guide and shot timings closely across all four setups. Character appearance matches Lena's reference sheets well with consistent styling. Visuals contain minor generative artifacts and slightly loose lip sync but remain functional for learning."
+ },
+ "review_by": "gemini-3.8-flash"
 }
