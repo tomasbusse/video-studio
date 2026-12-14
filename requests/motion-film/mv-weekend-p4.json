@@ -1,0 +1,100 @@
+{
+  "slug": "mv-weekend-p4",
+  "what": "Music video \"I've Been Waiting for the Weekend\" (one minute, Britpop, male lead about 30), part 4 of 4: end of the chorus and the break: rooftop party at sunset with his friends. One H3 Flex clip per shot at 480p (cuts exactly on the beat; only the sung close-up hears the vocal, every other shot is told nobody sings), Astra reviews every shot, lips included.",
+  "film": "engines/motion-guide/films/mv_weekend_4.cpp",
+  "cap_usd": 1.4,
+  "out_r2": "work/mv-weekend/p4/",
+  "per_shot": true,
+  "video": {
+    "host": "pika",
+    "model": "pika/pika-h3-flex/reference-to-video",
+    "price_key": "pika-h3-flex-reference",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "rewrite": false,
+    "shortest_clip": 4
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": false,
+    "check_shots": false,
+    "review": true,
+    "review_with": "astra"
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "rooftop-sunset",
+      "defines": "a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/rooftop-sunset.png"
+      }
+    }
+  ],
+  "music": {
+    "r2": "work/mv-weekend/song/take-2.wav",
+    "db": 0,
+    "start": 44.162,
+    "fade_in": 0.02,
+    "fade_out": 0.05,
+    "made_with": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)"
+  },
+  "sing": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 44.162,
+    "windows": [
+      {
+        "shot": "S2",
+        "from": 1.883,
+        "to": 6.238,
+        "text": "the weekend's here, I'm on my way"
+      }
+    ]
+  },
+  "prompt_header": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the rooftop: a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0.0,
+      "end": 1.883,
+      "frame": "wide",
+      "camera": "24 mm, from the front left of the terrace",
+      "action": "The door of the stair house opens and Theo steps out onto the rooftop; his friends by the door and on the terrace see him and cheer, arms up; he waves back.",
+      "prompt": "One 4-second shot, no cuts (only its first 1.9 s are used, so the action happens in that time). Wide, 24 mm, from the front left of the terrace. The door of the stair house opens and Theo steps out onto the rooftop; his friends by the door and on the terrace see him and cheer, arms up; he waves back. The low orange sun outlines the figures; warm string lights glow above; the city fades into violet haze."
+    },
+    {
+      "shot": "S2",
+      "start": 1.883,
+      "end": 6.904,
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him",
+      "action": "Theo walks across the terrace into the party towards the camera, turning his head to his friends on either side, singing the line to them with a huge smile, string lights glowing behind him.",
+      "prompt": "One 6-second shot, no cuts (only its first 5.0 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him. Theo walks across the terrace into the party towards the camera, turning his head to his friends on either side, singing the line to them with a huge smile, string lights glowing behind him. Warm frontal fill, copper sunlight on his hair, defocused string lights; a friend's soft profile at the edge of the frame; a clear three-quarter view of his mouth."
+    },
+    {
+      "shot": "S3",
+      "start": 6.904,
+      "end": 10.04,
+      "frame": "medium",
+      "camera": "28 mm, the camera orbits slowly inside the circle of friends",
+      "action": "Theo and seven friends dance together in a loose circle under the string lights, bouncing on the beat, arms going up. Everybody's mouth stays closed: they laugh but nobody sings.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Medium, 28 mm, the camera orbits slowly inside the circle of friends. Theo and seven friends dance together in a loose circle under the string lights, bouncing on the beat, arms going up. Everybody's mouth stays closed: they laugh but nobody sings. Amber bulbs and the last orange sunlight give glowing hair edges and deep warm shadows; hands and shoulders sweep past the frame edges."
+    },
+    {
+      "shot": "S4",
+      "start": 10.04,
+      "end": 15.0,
+      "frame": "crane",
+      "camera": "20 mm, the camera cranes up and back",
+      "action": "The camera rises up and back over the dancing party: the whole rooftop, the skyline and the orange sun on the horizon. Nobody sings.",
+      "prompt": "One 5-second shot, no cuts. Crane, 20 mm, the camera cranes up and back. The camera rises up and back over the dancing party: the whole rooftop, the skyline and the orange sun on the horizon. Nobody sings. Deep wine-coloured shadows against luminous amber edges; the friends keep dancing, arms up, smaller and smaller against the sky."
+    }
+  ]
+}

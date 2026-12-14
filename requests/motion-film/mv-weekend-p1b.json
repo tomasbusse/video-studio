@@ -1,0 +1,100 @@
+{
+  "slug": "mv-weekend-p1b",
+  "what": "Music video \"I've Been Waiting for the Weekend\" (one minute, Britpop, male lead about 30), part 1 of 4: intro: the office at night, late again; he sings the first line walking out. One H3 Flex clip per shot at 480p (cuts exactly on the beat; only the sung close-up hears the vocal, every other shot is told nobody sings), Astra reviews every shot, lips included. Redo of part 1 (768p, one clip: the mouth opened a second before the singing and the cuts came up to 0.9 s late).",
+  "film": "engines/motion-guide/films/mv_weekend_1.cpp",
+  "cap_usd": 1.4,
+  "out_r2": "work/mv-weekend/p1b/",
+  "per_shot": true,
+  "video": {
+    "host": "pika",
+    "model": "pika/pika-h3-flex/reference-to-video",
+    "price_key": "pika-h3-flex-reference",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "rewrite": false,
+    "shortest_clip": 4
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": false,
+    "check_shots": false,
+    "review": true,
+    "review_with": "astra"
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "office-night",
+      "defines": "a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/office-night.png"
+      }
+    }
+  ],
+  "music": {
+    "r2": "work/mv-weekend/song/take-2.wav",
+    "db": 0,
+    "start": 0.293,
+    "fade_in": 0.02,
+    "fade_out": 0.05,
+    "made_with": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)"
+  },
+  "sing": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 0.293,
+    "windows": [
+      {
+        "shot": "S4",
+        "from": 10.347,
+        "to": 15.0,
+        "text": "I've been working late since Monday morning"
+      }
+    ]
+  },
+  "prompt_header": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the office: a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below. The only warm light is the small lamp and the laptop on Theo's desk by the window.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0.0,
+      "end": 3.703,
+      "frame": "wide",
+      "camera": "28 mm, a slow dolly down the central aisle towards Theo's back and the City lights",
+      "action": "The dark office at night. Theo sits alone at the last desk by the window, typing on his laptop in the pool of his desk lamp; the City glitters far below through the glass.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.7 s are used, so the action happens in that time). Wide, 28 mm, a slow dolly down the central aisle towards Theo's back and the City lights. The dark office at night. Theo sits alone at the last desk by the window, typing on his laptop in the pool of his desk lamp; the City glitters far below through the glass. Blue-grey window light fills the shadows; one amber desk lamp and the pale laptop light pick him out; the distant windows bloom softly."
+    },
+    {
+      "shot": "S2",
+      "start": 3.703,
+      "end": 6.214,
+      "frame": "side medium",
+      "camera": "50 mm, from his front left, a slow arc round him",
+      "action": "Theo stops typing, leans back in his chair and stretches both arms high above his head, then lets them drop: a long day.",
+      "prompt": "One 4-second shot, no cuts (only its first 2.5 s are used, so the action happens in that time). Side medium, 50 mm, from his front left, a slow arc round him. Theo stops typing, leans back in his chair and stretches both arms high above his head, then lets them drop: a long day. Cool blue reflections move across the glass behind him; warm desk light catches his rolled sleeves and cheek."
+    },
+    {
+      "shot": "S3",
+      "start": 6.214,
+      "end": 9.979,
+      "frame": "close-up",
+      "camera": "50 mm, three-quarter front, handheld, rising with him as he stands",
+      "action": "Theo glances at his watch (late again), pushes his chair back, stands up, shuts the laptop with one hand and turns towards the aisle. His mouth stays closed.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.8 s are used, so the action happens in that time). Close-up, 50 mm, three-quarter front, handheld, rising with him as he stands. Theo glances at his watch (late again), pushes his chair back, stands up, shuts the laptop with one hand and turns towards the aisle. His mouth stays closed. The screen glow disappears as the lid closes; amber rim light against softly blurred blue City lights."
+    },
+    {
+      "shot": "S4",
+      "start": 9.979,
+      "end": 15.0,
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him down the aisle",
+      "action": "Theo walks fast down the aisle towards the camera between the dark desks, glancing at the empty desks on either side, singing the first line of the song with real feeling, a small smile at the end.",
+      "prompt": "One 6-second shot, no cuts (only its first 5.0 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him down the aisle. Theo walks fast down the aisle towards the camera between the dark desks, glancing at the empty desks on either side, singing the first line of the song with real feeling, a small smile at the end. His white shirt passes between cool pools of window light and warm lamp highlights; his eyes look past the camera towards the exit, his mouth always clear."
+    }
+  ]
+}

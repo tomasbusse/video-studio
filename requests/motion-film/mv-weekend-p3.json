@@ -1,0 +1,100 @@
+{
+  "slug": "mv-weekend-p3",
+  "what": "Music video \"I've Been Waiting for the Weekend\" (one minute, Britpop, male lead about 30), part 3 of 4: chorus: Saturday morning on the Thames path by bike; he sings riding; fist in the air. One H3 Flex clip per shot at 480p (cuts exactly on the beat; only the sung close-up hears the vocal, every other shot is told nobody sings), Astra reviews every shot, lips included.",
+  "film": "engines/motion-guide/films/mv_weekend_3.cpp",
+  "cap_usd": 1.4,
+  "out_r2": "work/mv-weekend/p3/",
+  "per_shot": true,
+  "video": {
+    "host": "pika",
+    "model": "pika/pika-h3-flex/reference-to-video",
+    "price_key": "pika-h3-flex-reference",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "rewrite": false,
+    "shortest_clip": 4
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": false,
+    "check_shots": false,
+    "review": true,
+    "review_with": "astra"
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "river-morning",
+      "defines": "a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/river-morning.png"
+      }
+    }
+  ],
+  "music": {
+    "r2": "work/mv-weekend/song/take-2.wav",
+    "db": 0,
+    "start": 29.727,
+    "fade_in": 0.02,
+    "fade_out": 0.05,
+    "made_with": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)"
+  },
+  "sing": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 29.727,
+    "windows": [
+      {
+        "shot": "S2",
+        "from": 6.113,
+        "to": 9.414,
+        "text": "I've been counting every minute, every day"
+      }
+    ]
+  },
+  "prompt_header": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the Thames path on a sunny Saturday morning: a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0.0,
+      "end": 3.766,
+      "frame": "wide side-on tracking",
+      "camera": "28 mm, from the grass, tracking at his speed",
+      "action": "Theo cycles along the river path on a city bike, sleeves rolled up, the river and the far bank behind him, plane-tree trunks passing in front of the lens.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.8 s are used, so the action happens in that time). Wide side-on tracking, 28 mm, from the grass, tracking at his speed. Theo cycles along the river path on a city bike, sleeves rolled up, the river and the far bank behind him, plane-tree trunks passing in front of the lens. A clear morning after the night: pale blue sky, muted green leaves, warm cream sunlight and sparkling water."
+    },
+    {
+      "shot": "S2",
+      "start": 3.766,
+      "end": 9.414,
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him, sun behind the lens",
+      "action": "Theo rides towards the camera, relaxed, the sun on his face, the river bright behind him, singing the chorus line with a big smile.",
+      "prompt": "One 6-second shot, no cuts (only its first 5.6 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him, sun behind the lens. Theo rides towards the camera, relaxed, the sun on his face, the river bright behind him, singing the chorus line with a big smile. The sun behind the camera gives his skin warm soft light; blue water and pale leaves blur into luminous patches; the handlebars just in frame; his face and mouth clear."
+    },
+    {
+      "shot": "S3",
+      "start": 9.414,
+      "end": 11.925,
+      "frame": "high wide",
+      "camera": "24 mm, high behind him, rising",
+      "action": "From high behind Theo: the path, the trees, the shining river and the stone bridge ahead as he rides away towards it.",
+      "prompt": "One 4-second shot, no cuts (only its first 2.5 s are used, so the action happens in that time). High wide, 24 mm, high behind him, rising. From high behind Theo: the path, the trees, the shining river and the stone bridge ahead as he rides away towards it. Warm sunlight through the leaves casts long soft-edged shadows; he stays the small moving centre of the picture."
+    },
+    {
+      "shot": "S4",
+      "start": 11.925,
+      "end": 15.0,
+      "frame": "low front",
+      "camera": "28 mm, low on the path ahead, the camera pans after him as he passes",
+      "action": "Theo rides straight at the low camera, punches his right fist into the air for a moment with a big grin, and passes the lens. His mouth stays closed.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Low front, 28 mm, low on the path ahead, the camera pans after him as he passes. Theo rides straight at the low camera, punches his right fist into the air for a moment with a big grin, and passes the lens. His mouth stays closed. Golden sunlight catches his white sleeves and the spinning wheel rims; his other hand stays on the handlebar."
+    }
+  ]
+}

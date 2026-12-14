@@ -1,0 +1,100 @@
+{
+  "slug": "mv-weekend-p2",
+  "what": "Music video \"I've Been Waiting for the Weekend\" (one minute, Britpop, male lead about 30), part 2 of 4: verse: out into the rain; he sings running along the pavement; a red bus; arms wide at the zebra crossing. One H3 Flex clip per shot at 480p (cuts exactly on the beat; only the sung close-up hears the vocal, every other shot is told nobody sings), Astra reviews every shot, lips included.",
+  "film": "engines/motion-guide/films/mv_weekend_2.cpp",
+  "cap_usd": 1.4,
+  "out_r2": "work/mv-weekend/p2/",
+  "per_shot": true,
+  "video": {
+    "host": "pika",
+    "model": "pika/pika-h3-flex/reference-to-video",
+    "price_key": "pika-h3-flex-reference",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "rewrite": false,
+    "shortest_clip": 4
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": false,
+    "check_shots": false,
+    "review": true,
+    "review_with": "astra"
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "street-night",
+      "defines": "a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/street-night.png"
+      }
+    }
+  ],
+  "music": {
+    "r2": "work/mv-weekend/song/take-2.wav",
+    "db": 0,
+    "start": 15.293,
+    "fade_in": 0.02,
+    "fade_out": 0.05,
+    "made_with": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)"
+  },
+  "sing": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 15.293,
+    "windows": [
+      {
+        "shot": "S2",
+        "from": 5.427,
+        "to": 9.414,
+        "text": "I've been sitting in meetings for hours"
+      }
+    ]
+  },
+  "prompt_header": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the street: a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0.0,
+      "end": 3.766,
+      "frame": "wide",
+      "camera": "28 mm, handheld, from the far pavement; it finds the lit glass office door and pans with him",
+      "action": "Rain. The lit glass door of an office building swings open and Theo bursts out into the rain and runs off along the pavement, past the camera, grinning, no coat.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.8 s are used, so the action happens in that time). Wide, 28 mm, handheld, from the far pavement; it finds the lit glass office door and pans with him. Rain. The lit glass door of an office building swings open and Theo bursts out into the rain and runs off along the pavement, past the camera, grinning, no coat. Warm lobby light silhouettes his shirt; cold blue street shadows and amber reflections stretch across the wet paving; slight operator sway."
+    },
+    {
+      "shot": "S2",
+      "start": 3.766,
+      "end": 9.414,
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him",
+      "action": "Theo runs along the wet pavement towards the camera, rain on his face and shirt, lit shopfronts sliding past behind him, singing the line, free at last.",
+      "prompt": "One 6-second shot, no cuts (only its first 5.6 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him. Theo runs along the wet pavement towards the camera, rain on his face and shirt, lit shopfronts sliding past behind him, singing the line, free at last. Warm shop light passes across his wet face, cool backlight shows the raindrops; he looks along the pavement just past the camera, his mouth clear of rain streaks."
+    },
+    {
+      "shot": "S3",
+      "start": 9.414,
+      "end": 11.925,
+      "frame": "low wide",
+      "camera": "20 mm, low on the pavement, almost still",
+      "action": "Theo runs along the pavement towards the low camera while a red double-decker bus overtakes him on the road beside him, its lights streaking the wet road. His mouth stays closed.",
+      "prompt": "One 4-second shot, no cuts (only its first 2.5 s are used, so the action happens in that time). Low wide, 20 mm, low on the pavement, almost still. Theo runs along the pavement towards the low camera while a red double-decker bus overtakes him on the road beside him, its lights streaking the wet road. His mouth stays closed. Deep blue-black buildings, warm bus windows and long red reflections glow through backlit rain; the bus stays on the road, clearly apart from him."
+    },
+    {
+      "shot": "S4",
+      "start": 11.925,
+      "end": 15.0,
+      "frame": "medium",
+      "camera": "35 mm, the camera circles slowly round him from the road side",
+      "action": "At the zebra crossing under a street lamp Theo stops, looks up into the rain, spreads his arms wide and turns round once, grinning. His mouth stays closed.",
+      "prompt": "One 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Medium, 35 mm, the camera circles slowly round him from the road side. At the zebra crossing under a street lamp Theo stops, looks up into the rain, spreads his arms wide and turns round once, grinning. His mouth stays closed. The amber street lamp makes a bright halo in the falling rain against the midnight-blue street; the wet white crossing stripes sweep past behind him."
+    }
+  ]
+}
