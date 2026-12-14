@@ -6,3 +6,4 @@
 {"at": "2026-12-14T16:33:57Z", "film": "mtg-ep01-cold-open-v3", "what": "gemini voice: S04", "usd": 0.003, "model": "gemini-3.8-flash-tts", "voice": "Kore", "language": "en-GB", "calls": 1}
 {"at": "2026-12-14T16:34:36Z", "film": "mtg-ep01-cold-open-v3", "what": "pika-h3-flex: 15 s at 480p + 15 s guide", "usd": 0.0, "provider": "pika", "model": "pika/pika-h3-flex/reference-to-video", "job": "media_7c187011-3f36-4861-a32d-9dad17e1f13e", "charged": "settled"}
 {"at": "2026-12-14T16:29:05Z", "film": "mtg-ep01-cold-open-v3", "what": "gemini voice: S02 (3 takes that failed the burst check, first run; booked afterwards)", "usd": 0.009, "model": "gemini-3.8-flash-tts", "calls": 3}
+{"at": "2026-12-14T16:40:18Z", "film": "mtg-ep01-cold-open-v3", "what": "gemini: review the film", "usd": 0.0072, "model": "gemini-3.8-flash", "input_tokens": 6006, "output_tokens": 1383}
