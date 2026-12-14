@@ -1,0 +1,73 @@
+{
+ "slug": "mtg-ep01-cold-open-v6",
+ "request": "requests/motion-film/mtg-ep01-cold-open-v6.json",
+ "dry_run": true,
+ "cap_usd": 2.5,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 0,
+ "costs": [],
+ "r2": {
+  "guide": "work/mtg-ep01-cold-open-v6/guide.mp4"
+ },
+ "problems": [],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 4.0,
+    "name": "S01 wide: Lena runs in from the rain"
+   },
+   {
+    "shot": 2,
+    "start": 4.0,
+    "end": 8.0,
+    "name": "S02 close tracking shot: Lena on the phone"
+   },
+   {
+    "shot": 3,
+    "start": 8.0,
+    "end": 12.0,
+    "name": "S03 side-on medium: up the escalator"
+   },
+   {
+    "shot": 4,
+    "start": 12.0,
+    "end": 15.0,
+    "name": "S04 close-up: top of the escalator, she looks up"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lena-sheet",
+   "defines": "Lena Weber's series sheet: her face, hair, mustard coat, navy roll-neck, brown bag",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-lena-sheet.jpg"
+  },
+  {
+   "id": "station-arch",
+   "defines": "the station (made by Codex): arched glass-and-steel roof and tall arched glass entrance, rain",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-station-arch.jpg"
+  },
+  {
+   "id": "station-escalator",
+   "defines": "the station's long escalator to the mezzanine (made by Codex)",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-station-escalator.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.4579,
+  "astra": 0.36,
+  "voice": 0.0,
+  "total": 1.8179
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 6.3909
+ }
+}
