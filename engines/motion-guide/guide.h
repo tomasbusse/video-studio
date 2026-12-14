@@ -124,6 +124,16 @@ struct Pose {
     bool watch_left = false;    // left wrist raised in front of the chest
     double knee_lift = 0;       // lifts the stepping foot (stairs, an escalator someone walks up)
     double height = 1.72;
+    // Added 2026-12-14 for the music video (all off by default, so older films draw exactly as before):
+    double lean = 0;            // upper body tipped forward from the hips (radians; cycling, running hard)
+    double drop = 0;            // hips this much lower than standing (metres before scaling; sitting is about 0.38)
+    int legs = 0;               // 0 walking/standing, 1 sitting (thighs forward, shins down), 2 pedalling
+    V3 crank;                   // pedalling: the bike's crank centre in the world
+    double crank_phase = 0;     // pedalling: crank angle in cycles
+    double arms_up = 0;         // 0..1: both hands up above the head (dancing, cheering)
+    double arms_wide = 0;       // 0..1: both arms out to the sides (spinning in the rain)
+    double reach = 0;           // 0..1: both hands forward at waist height (handlebars, a keyboard)
+    double right_up = 0;        // 0..1: only the right hand up (a wave, a fist in the air)
 };
 
 struct Look {
@@ -141,21 +151,38 @@ inline void person(World& w, const Pose& p, const Look& k) {
     V3 right = norm(cross(fwd, up));   // the person's own right: facing +z (towards a camera looking -z) it is -x,
                                        // the viewer's left. (Before 2026-12-14 this was mirrored: Lena held the phone to her left ear.)
     double s = p.height / 1.72;
-    auto L = [&](double x, double y, double z) { return p.pos + right * (x * s) + up * (y * s) + fwd * (z * s); };
     double ph = 2 * PI * p.stride, sw = p.swing;
     double bob = 0.025 * std::fabs(std::sin(ph)) * (sw > 0.05 ? 1 : 0);
-    auto Lb = [&](double x, double y, double z) { return L(x, y + bob, z); };
-    // legs from the hips, swinging opposite each other
+    // The upper body hangs from the hips: lowered by `drop`, tipped forward by `lean` (both 0 = upright, as before).
+    V3 hips = p.pos + up * ((0.86 - p.drop + bob) * s);
+    auto Lb = [&](double x, double y, double z) {
+        V3 v = (right * x + up * (y - 0.86) + fwd * z) * s;
+        return hips + (p.lean != 0 ? rotate(v, right, -p.lean) : v);
+    };
+    V3 bup = p.lean != 0 ? rotate(up, right, -p.lean) : up, bfwd = p.lean != 0 ? rotate(fwd, right, -p.lean) : fwd;
+    // legs from the hips
     for (int side = -1; side <= 1; side += 2) {
-        double a = sw * std::sin(ph) * side;
         V3 hip = Lb(0.1 * side, 0.86, 0);
-        V3 foot = hip + rotate(V3(0, -0.84 * s, 0), right, a)
-                  + (up + fwd * 0.3) * (p.knee_lift * s * std::max(0.0, std::sin(ph) * side));
-        w.beam(hip, foot, 0.13 * s, k.legs);
+        if (p.legs == 1) {          // sitting: thigh forward, shin down to the floor
+            V3 knee = hip + fwd * (0.46 * s) + up * (0.02 * s);
+            V3 foot(knee.x + fwd.x * 0.06, p.pos.y, knee.z + fwd.z * 0.06);
+            w.beam(hip, knee, 0.14 * s, k.legs); w.beam(knee, foot, 0.12 * s, k.legs);
+        } else if (p.legs == 2) {   // pedalling: hip, knee, pedal on the crank circle
+            double a = 2 * PI * p.crank_phase + (side > 0 ? PI : 0);
+            V3 pedal = p.crank + right * (0.11 * side) + fwd * (0.17 * std::cos(a)) + up * (0.17 * std::sin(a));
+            V3 m = (hip + pedal) * 0.5;
+            V3 knee = m + fwd * (0.2 * s) + up * (0.06 * s);
+            w.beam(hip, knee, 0.14 * s, k.legs); w.beam(knee, pedal, 0.12 * s, k.legs);
+        } else {                    // walking or standing: the legs swing opposite each other
+            double a = sw * std::sin(ph) * side;
+            V3 foot = hip + rotate(V3(0, -0.84 * s, 0), right, a)
+                      + (up + fwd * 0.3) * (p.knee_lift * s * std::max(0.0, std::sin(ph) * side));
+            w.beam(hip, foot, 0.13 * s, k.legs);
+        }
     }
     // body: a coat to the knee or a jacket to the hip
     double lo = k.long_coat ? 0.52 : 0.82;
-    w.box(Lb(0, (lo + 1.46) / 2, 0), right, up, fwd, 0.22 * s, (1.46 - lo) / 2 * s, 0.13 * s, k.coat);
+    w.box(Lb(0, (lo + 1.46) / 2, 0), right, bup, bfwd, 0.22 * s, (1.46 - lo) / 2 * s, 0.13 * s, k.coat);
     // arms
     for (int side = -1; side <= 1; side += 2) {
         V3 sh = Lb(0.27 * side, 1.42, 0);
@@ -163,6 +190,10 @@ inline void person(World& w, const Pose& p, const Look& k) {
         if (side == 1 && p.phone_right) hand = Lb(0.13, 1.58, 0.06);
         else if (side == -1 && p.watch_left) hand = Lb(-0.06, 1.32, 0.34);
         else hand = sh + rotate(V3(0, -0.62 * s, 0), right, -sw * 0.8 * std::sin(ph) * side);
+        if (p.reach > 0) hand = mix(hand, Lb(0.2 * side, 1.12, 0.5), clamp01(p.reach));
+        if (p.arms_wide > 0) hand = mix(hand, sh + right * (0.6 * s * side) + up * (0.12 * s), clamp01(p.arms_wide));
+        double upk = clamp01(p.arms_up + (side == 1 ? p.right_up : 0));
+        if (upk > 0) hand = mix(hand, sh + right * (0.14 * s * side) + up * (0.6 * s) + fwd * (0.05 * s), upk);
         w.beam(sh, hand, 0.1 * s, k.coat);
         w.sphere(hand, 0.045 * s, k.skin, {0, 0, 0}, {0, 0, 0}, 0, 5);
     }
@@ -173,6 +204,9 @@ inline void person(World& w, const Pose& p, const Look& k) {
     V3 tilt_axis = norm(cross(lk_flat, up));
     V3 look = rotate(lk_flat, tilt_axis, -p.head_pitch);
     V3 head_up = rotate(up, tilt_axis, -p.head_pitch);
+    if (p.lean != 0) {   // a leaning rider still looks ahead: the head tips only half as far as the body
+        look = rotate(look, right, -p.lean * 0.5); head_up = rotate(head_up, right, -p.lean * 0.5);
+    }
     V3 side = norm(cross(head_up, look));
     double r = 0.115 * s;
     const int seg = 10;

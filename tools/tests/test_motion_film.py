@@ -276,3 +276,69 @@ def test_lines_only_in_close_ups():
     problems = mf.line_problems(lines, shots)
     assert len(problems) == 2
     assert "S02 at 4.5 s is in S2 (medium-wide)" in problems[0] and "after S4's cut" in problems[1]
+
+
+def test_sing_track_is_silent_outside_the_windows(tmp_path):
+    """The singer's vocal goes to the video model only inside his close-up windows (film seconds), from `start`."""
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=20", str(tmp_path / "vocal.mp3")],
+                   check=True)
+    out = mf.sing_track(tmp_path / "vocal.mp3", 3.0, [(4.0, 6.0)], 10, tmp_path / "sing.wav")
+    assert abs(mf.seconds_of(out) - 10) < 0.05
+
+    def level(at):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.4", "-i", str(out), "-af", "volumedetect",
+                            "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.search(r"mean_volume: (-?[\d.]+) dB", r).group(1))
+    assert level(4.8) > -40 and level(2.0) < -80 and level(8.0) < -80
+
+
+def test_sung_windows_only_in_close_ups():
+    shots = [{"shot": "S1", "start": 0, "end": 4, "frame": "wide"},
+             {"shot": "S2", "start": 4, "end": 9, "frame": "close tracking shot"}]
+    assert mf.sing_problems([{"from": 5.0, "to": 8.9}], shots) == []
+    probs = mf.sing_problems([{"from": 1.0, "to": 3.0}, {"from": 6.0, "to": 9.5}], shots)
+    assert "lips only follow in a close-up" in probs[0] and "runs past S2's cut" in probs[1]
+
+
+def test_review_passes_and_take_score():
+    good = {"overall": 4, "follows_guide": 4, "shots": [{"redo": False, "lips_ok": True}, {"redo": False, "lips_ok": True}]}
+    lips = {"overall": 4, "follows_guide": 4, "shots": [{"redo": False, "lips_ok": False}, {"redo": False, "lips_ok": True}]}
+    assert mf.review_passes(good) and not mf.review_passes(lips) and not mf.review_passes(None)
+    assert not mf.review_passes({**good, "overall": 2})
+    assert mf.take_score(good) > mf.take_score(lips)
+
+
+def test_second_take_when_the_lips_fail_and_the_better_take_is_kept(setup):
+    """Take 1's review finds a mouth moving where nobody sings: take 2 is made with Astra's fix in the prompt and kept."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", resolution="480p")
+    data["astra"] = {"write_prompt": False, "review": True}
+    data["prompt_draft"] = "@Video1 guide, @Image1 Lena, @Image2 station."
+    data["takes"] = 2
+    data["cap_usd"] = 5
+    req.write_text(json.dumps(data))
+    reviews = iter([
+        {"shots": [{"shot": "S1", "start": 0, "end": 4, "follows_guide": 4, "looks_real": 4, "lips": "she talks at 2 s",
+                    "lips_ok": False, "problems": ["mouth moves"], "redo": True}],
+         "character_consistency": 4, "follows_guide": 4, "looks_real": 4, "sound": "", "text_or_logos": "none",
+         "overall": 4, "good_enough_for_a_paying_learner": False, "fix_first": ["S1: keep her mouth closed"], "summary": "Lips."},
+        {"shots": [{"shot": "S1", "start": 0, "end": 4, "follows_guide": 4, "looks_real": 4, "lips": "no mouth moves",
+                    "lips_ok": True, "problems": [], "redo": False}],
+         "character_consistency": 4, "follows_guide": 4, "looks_real": 4, "sound": "", "text_or_logos": "none",
+         "overall": 4, "good_enough_for_a_paying_learner": True, "fix_first": [], "summary": "Good."}])
+    prompts = []
+
+    def astra(video, images, text, schema, name, model):
+        assert "lips_ok" in json.dumps(schema)
+        return next(reviews), {"input_tokens": 100, "output_tokens": 10}, 0.2
+    films = iter([colour_clip(tmp / "t1.mp4", 15, "red", "854x480"), colour_clip(tmp / "t2.mp4", 15, "blue", "854x480")])
+
+    def maker(guide, images, prompt, duration):
+        prompts.append(prompt)
+        return next(films).as_uri()
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert len(rep["takes"]) == 2 and rep["chosen_take"] == 2
+    assert "Fix from the last take: S1: keep her mouth closed" in prompts[1]
+    assert rep["r2"]["film"].endswith("pika-h3-flex-480p-take2.mp4") and r2.exists(rep["r2"]["film"])
+    assert rep["astra_review"]["summary"] == "Good."
