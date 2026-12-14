@@ -1,0 +1,254 @@
+{
+ "slug": "mv-weekend-p3",
+ "request": "requests/motion-film/mv-weekend-p3.json",
+ "dry_run": false,
+ "cap_usd": 1.4,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.3167,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_36b295e9-2457-4a3a-a2b0-142938b2246d",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot2, 6 s at 480p + 6 s guide",
+   "usd": 0.36,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_8f1a0171-e0b1-477b-ba46-815713968de8",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot3, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_34da4427-3ff1-4e2b-a0bf-09119f861d7a",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot4, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_8690f084-c677-40e4-8460-0e31b84941b4",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2367,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 20416,
+   "output_tokens": 1834
+  }
+ ],
+ "r2": {
+  "guide": "work/mv-weekend/p3/guide.mp4",
+  "sing": "work/mv-weekend/p3/sing.wav",
+  "film": "work/mv-weekend/p3/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mv-weekend/p3/guide-vs-film.mp4"
+ },
+ "problems": [],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 3.766,
+    "name": "S01 wide side-on tracking: he cycles along the river"
+   },
+   {
+    "shot": 2,
+    "start": 3.766,
+    "end": 9.414,
+    "name": "S02 close tracking shot in front: he rides and sings"
+   },
+   {
+    "shot": 3,
+    "start": 9.414,
+    "end": 11.925,
+    "name": "S03 high wide rising: the path, the trees, the bridge ahead"
+   },
+   {
+    "shot": 4,
+    "start": 11.925,
+    "end": 15.0,
+    "name": "S04 low front: he rides at the lens, fist in the air, passes"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lead-sheet",
+   "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+   "r2": "work/mv-weekend/p3/refs/ref-lead-sheet.jpg"
+  },
+  {
+   "id": "river-morning",
+   "defines": "a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight (made by Codex)",
+   "r2": "work/mv-weekend/p3/refs/ref-river-morning.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.08,
+  "astra": 0.16,
+  "voice": 0.0,
+  "total": 1.24
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 4.1109
+ },
+ "voices": [],
+ "prompt_used": {
+  "S1": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the Thames path on a sunny Saturday morning: a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 3.8 s are used, so the action happens in that time). Wide side-on tracking, 28 mm, from the grass, tracking at his speed. Theo cycles along the river path on a city bike, sleeves rolled up, the river and the far bank behind him, plane-tree trunks passing in front of the lens. A clear morning after the night: pale blue sky, muted green leaves, warm cream sunlight and sparkling water.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the Thames path on a sunny Saturday morning: a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 6-second shot, no cuts (only its first 5.6 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him, sun behind the lens. Theo rides towards the camera, relaxed, the sun on his face, the river bright behind him, singing the chorus line with a big smile. The sun behind the camera gives his skin warm soft light; blue water and pale leaves blur into luminous patches; the handlebars just in frame; his face and mouth clear.\n\nFrom 2.3 s to 5.6 s he sings the words of @Audio1, the only voice in this shot: \"I've been counting every minute, every day\" His lips move with these sung words only then; before and after them his mouth stays closed. He looks past the lens, never into it.",
+  "S3": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the Thames path on a sunny Saturday morning: a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 2.5 s are used, so the action happens in that time). High wide, 24 mm, high behind him, rising. From high behind Theo: the path, the trees, the shining river and the stone bridge ahead as he rides away towards it. Warm sunlight through the leaves casts long soft-edged shadows; he stays the small moving centre of the picture.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the Thames path on a sunny Saturday morning: a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Low front, 28 mm, low on the path ahead, the camera pans after him as he passes. Theo rides straight at the low camera, punches his right fist into the air for a moment with a big grin, and passes the lens. His mouth stays closed. Golden sunlight catches his white sleeves and the spinning wheel rims; his other hand stays on the handlebar.\n\nNobody speaks in this shot: every mouth stays closed the whole time."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S2": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S4": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/b2ff2aceace8476cb85947ddb4b5a6d3.mp4",
+  "shots": {
+   "shot1": "https://cdn.pika.art/v2/media/media_36b295e9-2457-4a3a-a2b0-142938b2246d/output.mp4",
+   "shot2": "https://cdn.pika.art/v2/media/media_8f1a0171-e0b1-477b-ba46-815713968de8/output.mp4",
+   "shot3": "https://cdn.pika.art/v2/media/media_34da4427-3ff1-4e2b-a0bf-09119f861d7a/output.mp4",
+   "shot4": "https://cdn.pika.art/v2/media/media_8690f084-c677-40e4-8460-0e31b84941b4/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/5992376bcf33498baa0e29f310edc5c2.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0,
+    "end": 3.75,
+    "lips": "Theo is visible in profile. No discernible mouth movement from 0.00 to 3.75 s, apart from periods when passing trees obscure his face.",
+    "lips_ok": true,
+    "follows_guide": 5,
+    "looks_real": 4,
+    "problems": [
+     "Some softness around the feet and pedals, but the cycling and tracking are convincing overall."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 3.75,
+    "end": 9.42,
+    "lips": "Theo visibly mouths words from approximately 3.75 to 6.11 s, well before his permitted singing line. His mouth continues moving from 6.11 to 9.41 s, but the shapes do not convincingly match every sung syllable, particularly around 8.49–8.74 s, when his lips nearly close.",
+    "lips_ok": false,
+    "follows_guide": 2,
+    "looks_real": 2,
+    "problems": [
+     "Theo starts visibly singing roughly 2.36 seconds too early.",
+     "The mouth movements during the intended line are not reliably synchronized with the recording.",
+     "Around 7.1–7.6 s the background visibly transforms: the river and railings switch from screen right to screen left, and the trees switch sides without a corresponding camera move.",
+     "The sun is largely behind Theo rather than illuminating his face from behind the camera.",
+     "The framing includes much of his torso rather than maintaining a tighter head-and-shoulders view."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S3",
+    "start": 9.42,
+    "end": 11.92,
+    "lips": "Theo is seen from behind throughout. No visible mouth movement from him or the distant pedestrians.",
+    "lips_ok": true,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "The camera rises, but much less dramatically than the guide. It remains relatively low and oblique instead of reaching the high, downward-looking view.",
+     "Theo remains well inside the frame rather than dropping towards the bottom as the camera climbs.",
+     "The nearby pedestrians shown in the guide are missing; the generated pedestrians are much farther away."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S4",
+    "start": 11.92,
+    "end": 15,
+    "lips": "No clear articulation is visible while Theo is distant. His grin becomes an open-mouthed expression at approximately 14.75–15.00 s, with visible jaw and lip movement. No discernible mouth movement from the background pedestrians.",
+    "lips_ok": false,
+    "follows_guide": 2,
+    "looks_real": 3,
+    "problems": [
+     "Theo opens his mouth at the end despite the explicit closed-mouth instruction.",
+     "The approach and fist punch are late compared with the guide. His right fist remains raised until approximately 14.6 s.",
+     "The guide has him pass the lens around 14.0 s, but the generated shot ends with him still alongside the camera.",
+     "The camera tilts up towards his face rather than completing the pan after his passing bicycle.",
+     "His face and raised arm become noticeably soft and less convincing as he approaches."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 3,
+  "looks_real": 3,
+  "sound": "Continuous upbeat pop-rock music with a male lead singing over drums, guitars and other band accompaniment. The audible lyrics include 'I've been waiting, waiting for the weekend' and 'I've been counting every minute, every day'. The singing continues over the final shots. No separate spoken dialogue or invented background English is audible.",
+  "text_or_logos": "The right-hand panel carries the readable overlay 'pika-h3-flex 480p' at the upper left throughout 0.00–15.00 s. It appears to be a comparison-video label rather than part of the generated scenery. No other clearly readable text, signs or logos are visible on the film side.",
+  "overall": 2,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S2: Regenerate the performance with a relaxed, still mouth until 6.11 s, then synchronize 'I've been counting every minute, every day' precisely to the vocal through 9.41 s.",
+   "S2: Keep the river on screen right and the trees on screen left throughout. Remove the background transformation, light Theo's face from the front and tighten the framing.",
+   "S4: Keep Theo's mouth closed throughout, bring the fist punch forward, have him pass the lens around 14.0 s and complete the following pan.",
+   "S3: Increase the camera's height and downward angle to match the guide, and restore the nearby pedestrians.",
+   "All shots: Export the clean film without the model-name overlay or comparison layout."
+  ],
+  "summary": "Theo looks close to the reference, and the opening cycling shot works well. The close-up starts singing too early, the river changes sides, and Theo opens his mouth again at the end. Redo shots 2 and 4 before showing this to paying learners."
+ },
+ "review_by": "gpt-6.3-astra",
+ "review_passed": false
+}

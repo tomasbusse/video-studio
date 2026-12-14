@@ -1,0 +1,257 @@
+{
+ "slug": "mv-weekend-p4",
+ "request": "requests/motion-film/mv-weekend-p4.json",
+ "dry_run": false,
+ "cap_usd": 1.4,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.3554,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_4048f6bb-dab7-46a3-bd53-5259685df5f5",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot2, 6 s at 480p + 6 s guide",
+   "usd": 0.36,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_db70b92c-8d78-4454-987e-9785c9e612ce",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot3, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_db172fa9-49c2-4300-829c-aa19b39fe771",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot4, 5 s at 480p + 5 s guide",
+   "usd": 0.3,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_b1b7ddd9-e446-4891-988e-6b469359a4e2",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2154,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 17732,
+   "output_tokens": 1839
+  }
+ ],
+ "r2": {
+  "guide": "work/mv-weekend/p4/guide.mp4",
+  "sing": "work/mv-weekend/p4/sing.wav",
+  "film": "work/mv-weekend/p4/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mv-weekend/p4/guide-vs-film.mp4"
+ },
+ "problems": [],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 1.883,
+    "name": "S01 wide: he steps out onto the rooftop, his friends cheer"
+   },
+   {
+    "shot": 2,
+    "start": 1.883,
+    "end": 6.904,
+    "name": "S02 close tracking shot: he walks into the party, singing"
+   },
+   {
+    "shot": 3,
+    "start": 6.904,
+    "end": 10.04,
+    "name": "S03 medium, orbiting inside the circle: they all dance"
+   },
+   {
+    "shot": 4,
+    "start": 10.04,
+    "end": 15.0,
+    "name": "S04 crane up and back: the rooftop, the skyline, the sunset"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lead-sheet",
+   "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+   "r2": "work/mv-weekend/p4/refs/ref-lead-sheet.jpg"
+  },
+  {
+   "id": "rooftop-sunset",
+   "defines": "a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon (made by Codex)",
+   "r2": "work/mv-weekend/p4/refs/ref-rooftop-sunset.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.14,
+  "astra": 0.16,
+  "voice": 0.0,
+  "total": 1.3
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 3.0309
+ },
+ "voices": [],
+ "prompt_used": {
+  "S1": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the rooftop: a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 1.9 s are used, so the action happens in that time). Wide, 24 mm, from the front left of the terrace. The door of the stair house opens and Theo steps out onto the rooftop; his friends by the door and on the terrace see him and cheer, arms up; he waves back. The low orange sun outlines the figures; warm string lights glow above; the city fades into violet haze.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the rooftop: a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 6-second shot, no cuts (only its first 5.0 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him. Theo walks across the terrace into the party towards the camera, turning his head to his friends on either side, singing the line to them with a huge smile, string lights glowing behind him. Warm frontal fill, copper sunlight on his hair, defocused string lights; a friend's soft profile at the edge of the frame; a clear three-quarter view of his mouth.\n\nFrom 0.0 s to 4.4 s he sings the words of @Audio1, the only voice in this shot: \"the weekend's here, I'm on my way\" His lips move with these sung words only then; before and after them his mouth stays closed. He looks past the lens, never into it.",
+  "S3": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the rooftop: a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Medium, 28 mm, the camera orbits slowly inside the circle of friends. Theo and seven friends dance together in a loose circle under the string lights, bouncing on the beat, arms going up. Everybody's mouth stays closed: they laugh but nobody sings. Amber bulbs and the last orange sunlight give glowing hair edges and deep warm shadows; hands and shoulders sweep past the frame edges.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the rooftop: a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 5-second shot, no cuts. Crane, 20 mm, the camera cranes up and back. The camera rises up and back over the dancing party: the whole rooftop, the skyline and the orange sun on the horizon. Nobody sings. Deep wine-coloured shadows against luminous amber edges; the friends keep dancing, arms up, smaller and smaller against the sky.\n\nNobody speaks in this shot: every mouth stays closed the whole time."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S2": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S4": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/ca3e9d7f997e4de8986203551541da0d.mp4",
+  "shots": {
+   "shot1": "https://cdn.pika.art/v2/media/media_4048f6bb-dab7-46a3-bd53-5259685df5f5/output.mp4",
+   "shot2": "https://cdn.pika.art/v2/media/media_db70b92c-8d78-4454-987e-9785c9e612ce/output.mp4",
+   "shot3": "https://cdn.pika.art/v2/media/media_db172fa9-49c2-4300-829c-aa19b39fe771/output.mp4",
+   "shot4": "https://cdn.pika.art/v2/media/media_b1b7ddd9-e446-4891-988e-6b469359a4e2/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/b9ee35aa61e64b0cb2cb82fcc1df2ca4.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0,
+    "end": 1.875,
+    "lips": "Theo is absent. The four friends have animated, open laughing mouths from 0.00 to 1.88, particularly the two women. Their mouths are not still.",
+    "lips_ok": false,
+    "follows_guide": 1,
+    "looks_real": 4,
+    "problems": [
+     "The entire entrance is missing. There is no stair house, opening door, Theo stepping outside or answering wave.",
+     "Four friends dance together on the right instead of greeting Theo from their positions around the door and terrace.",
+     "The friends move their mouths during the off-screen vocal when they should remain silent.",
+     "The sunset and terrace look convincing, but the shot essentially animates the location reference instead of staging the requested action."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S2",
+    "start": 1.875,
+    "end": 6.917,
+    "lips": "Theo moves his mouth from 1.88 to 6.92. He visibly articulates throughout the intended line, but the shapes are not consistently aligned with the words. He continues the open vowel beyond 6.24, closes his lips briefly around 6.63 and opens them again around 6.75–6.92. The distant friend's lips are too small to verify reliably.",
+    "lips_ok": false,
+    "follows_guide": 4,
+    "looks_real": 4,
+    "problems": [
+     "The singing visibly overruns the allowed 6.24 endpoint by approximately 0.7 seconds, including a new mouth movement after the instrumental begins.",
+     "The articulation appears slightly late against the vocal, particularly towards the end of 'on my way'.",
+     "The backward tracking, approaching walk, smile and head turns are good, but there is little visible interaction with friends on both sides.",
+     "The background man in a white shirt and dark trousers resembles a second Theo. The string lights only become prominent near the end."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S3",
+    "start": 6.917,
+    "end": 10.042,
+    "lips": "Theo's face is malformed or obscured at 6.92–7.08. From approximately 7.13 to 10.04 his mouth changes between a grin and an open laugh, especially around 7.67–8.42, with a brief foreground obstruction around 9.10–9.30. Several friends repeatedly open their mouths in laughter or cheering throughout 6.92–10.04.",
+    "lips_ok": false,
+    "follows_guide": 3,
+    "looks_real": 2,
+    "problems": [
+     "At the cut Theo appears as a small, incomplete white-shirted body between two dancers. His head and upper body visibly materialise and stretch into place over the next few frames.",
+     "Theo and the friends visibly laugh with moving, open mouths during the instrumental.",
+     "The orbit and raised arms broadly follow the guide, but the group starts as a line behind Theo rather than seven friends arranged around him.",
+     "A foreground dancer crosses directly over Theo's face around 9.1 seconds.",
+     "The stair-house door changes from dark in S2 to white here."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S4",
+    "start": 10.042,
+    "end": 15,
+    "lips": "Theo's profile shows an animated smile and opening mouth from about 10.04 to 11.70. The four friends visibly laugh and open their mouths from 10.04 to approximately 12.40. After that the faces become too small to judge, and the dancers disappear below the frame around 13.7–14.0.",
+    "lips_ok": false,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "The shot resets the party to Theo and four friends in a row. Three friends are missing from the intended eight-person circle.",
+     "Theo and the friends continue moving their mouths while the soundtrack is instrumental.",
+     "The camera rises and retreats attractively, but starts much closer than the guide and never clearly establishes the complete rooftop and circle together.",
+     "The stair house and party positions jump relative to the preceding shot. The final river, skyline and sunset reveal is otherwise effective."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 3,
+  "follows_guide": 3,
+  "looks_real": 3,
+  "sound": "An upbeat, continuous band recording with a male singer, drums, bass and prominent electric guitar. The opening contains the preceding sung phrase, sounding like 'too long, now', followed by 'the weekend's here, I'm on my way'. The vocal gives way to an instrumental guitar passage at about 6.24 seconds. No separate spoken dialogue, invented background English or audible party conversation is apparent.",
+  "text_or_logos": "A persistent white 'pika-h3-flex 480p' label on a dark background appears at the upper left of the right-hand film from 0.00 to 15.00. No other readable signs, captions or logos are apparent in the film itself.",
+  "overall": 2,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S2: Resynchronise Theo's lips precisely to 'the weekend's here, I'm on my way' from 1.88 to 6.24. Stop all articulation at 6.24 and hold a relaxed, still smile until the cut.",
+   "S1: Rebuild the opening around the stair-house door. Show Theo emerging and waving, with friends raising their arms in response and keeping their mouths still.",
+   "S3: Regenerate the opening frames so Theo is a complete, correctly proportioned person from the first frame. Keep all eight dancers' mouths closed and still throughout the orbit.",
+   "S4: Retain the same eight-person circle and terrace layout from S3. Stop all mouth movement and begin the crane farther back so the whole party is established before the skyline reveal.",
+   "S1–S4: Maintain one consistent Theo, door colour, party composition and rooftop geography. Remove the persistent model label from the delivery master."
+  ],
+  "summary": "Theo looks convincing in the close-up, and the London sunset is beautiful. But his singing continues after the vocal ends, his friends move their mouths during the instrumental, and his entrance is missing. All four shots need another pass before this is suitable for paying learners."
+ },
+ "review_by": "gpt-6.3-astra",
+ "review_passed": false
+}
