@@ -1,0 +1,109 @@
+{
+  "slug": "mtg-ep01-cold-open-v4",
+  "what": "v3 with Tomas's lip-sync rule (14 Dec: \"lip sync this way only works close up\"): the phone line is now in a close tracking shot (S2, 50 mm, head and shoulders) and the watch check ends a second before the cut, so it stays in the escalator shot. Same Codex pictures, ACE cue and British Gemini lines as v3 (taken from R2, nothing new to pay for them). Dry run first; the paid run waits for Tomas's yes.",
+  "film": "engines/motion-guide/films/mtg_cold_open.cpp",
+  "cap_usd": 2,
+  "dry_run": true,
+  "out_r2": "work/mtg-ep01-cold-open-v4/",
+  "video": {
+    "host": "pika",
+    "model": "pika/pika-h3-flex/reference-to-video",
+    "price_key": "pika-h3-flex-reference",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "duration": 15,
+    "generate_audio": false,
+    "rewrite": false
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": false,
+    "review": true,
+    "review_with": "gemini"
+  },
+  "references": [
+    {
+      "id": "lena-sheet",
+      "defines": "Lena Weber's series sheet: her face, hair, mustard coat, navy roll-neck, brown bag",
+      "source": {
+        "r2": "work/mtg-ep01-cold-open-v3/refs/lena-sheet.png"
+      }
+    },
+    {
+      "id": "station-arch",
+      "defines": "the station (made by Codex): arched glass-and-steel roof and tall arched glass entrance, rain",
+      "source": {
+        "r2": "work/mtg-ep01-cold-open-v3/refs/station-arch.png"
+      }
+    },
+    {
+      "id": "station-escalator",
+      "defines": "the station's long escalator to the mezzanine (made by Codex)",
+      "source": {
+        "r2": "work/mtg-ep01-cold-open-v3/refs/station-escalator.png"
+      }
+    }
+  ],
+  "voices": [
+    {
+      "id": "S02",
+      "text": "I become a coffee and I am there in ten minutes.",
+      "voice": "Kore",
+      "language": "en-GB",
+      "at": 4.5,
+      "r2": "work/mtg-ep01-cold-open-v3/voice/S02.wav"
+    },
+    {
+      "id": "S04",
+      "text": "Ten minutes. Maybe fifteen.",
+      "voice": "Kore",
+      "language": "en-GB",
+      "at": 12.5,
+      "r2": "work/mtg-ep01-cold-open-v3/voice/S04.wav"
+    }
+  ],
+  "voice_to_video": true,
+  "music": {
+    "r2": "work/mtg-ep01-cold-open-v3/music/cold-open.mp3",
+    "db": -12,
+    "start": 0,
+    "fade_in": 0.3,
+    "fade_out": 1.2,
+    "made_with": "ACE Music (episode 1's cold-open cue e7dd60, 13 Dec 2026)"
+  },
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0,
+      "end": 4,
+      "frame": "wide",
+      "camera": "24 mm, handheld, opens on the arched glass entrance and tilts down to the doors, then pans left to follow Lena",
+      "action": "Rain pours outside. Lena in her mustard coat runs in through the doors and hurries diagonally towards camera left, shaking the rain out of her hair without slowing down. Open umbrellas only outside."
+    },
+    {
+      "shot": "S2",
+      "start": 4,
+      "end": 8,
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, tracks backwards in front of Lena at her walking speed",
+      "action": "Lena walks fast towards the camera, phone at her right ear, and says into it: \"I become a coffee and I am there in ten minutes.\""
+    },
+    {
+      "shot": "S3",
+      "start": 8,
+      "end": 12,
+      "frame": "medium",
+      "camera": "50 mm, side-on from the right, pans and tilts up with her",
+      "action": "Lena walks up the left side of a long moving escalator, overtaking a man standing on the right; at about 10 s she raises her left wrist, checks her watch for a second, then looks ahead."
+    },
+    {
+      "shot": "S4",
+      "start": 12,
+      "end": 15,
+      "frame": "close-up",
+      "camera": "50 mm, almost still, a slow push in",
+      "action": "At the top of the escalator Lena stops for one breath, looks up past the camera at something high on the wall, and says to herself: \"Ten minutes. Maybe fifteen.\""
+    }
+  ],
+  "prompt_draft": "A 15-second live-action scene in four shots, hard cuts at 4, 8 and 12 seconds. Cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide: follow its cuts, framing, lenses, camera moves, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet, in every shot. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight. Outside in the rain people hold open dark umbrellas; inside the station every umbrella is closed.\n\n@Audio1 is Lena's voice, already timed to the film. Her lips move exactly with it, and nobody else speaks.\n\nShot 1, 0-4 s: wide, 24 mm, handheld. It opens on the tall arched glass entrance with rain outside, then tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain from her hair; the camera pans to follow her.\n\nShot 2, 4-8 s: close tracking shot, 50 mm, head and shoulders: the camera tracks backwards in front of Lena as she walks fast towards it, her face sharp and centred, the bright entrance soft behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). From 4.5 s she says the first words of @Audio1 into the phone, cheerful, a little out of breath, completely sure of herself.\n\nShot 3, 8-12 s: side-on medium, 50 mm, from the right; the camera pans and tilts up with her. Lena walks quickly up the left side of the long moving escalator, stepping up the steps and overtaking a man standing still on the right. At about 10 s she raises her left wrist to chest height, looks down at her watch for a second, then looks ahead again; the watch check is over before the cut.\n\nShot 4, 12-15 s: close-up at the top of the escalator, almost still, a slow push in, the arched glass roof softly blurred behind her. Lena stops for one breath, looks up past the camera at something high on the wall, and from 12.5 s says the last words of @Audio1 to herself, wry, with a small smile.\n\nNo readable text anywhere: signs, boards and screens stay out of focus."
+}

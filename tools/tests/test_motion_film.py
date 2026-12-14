@@ -266,3 +266,13 @@ def test_gemini_review_reads_json(tmp_path, monkeypatch):
     parts = sent[0][1]["contents"][0]["parts"]
     assert parts[0]["inlineData"]["mimeType"] == "video/mp4" and parts[1]["inlineData"]["mimeType"] == "image/jpeg"
     assert sent[0][0].endswith("gemini-3.8-flash:generateContent")
+
+
+def test_lines_only_in_close_ups():
+    shots = [{"shot": "S2", "start": 4, "end": 8, "frame": "medium-wide"},
+             {"shot": "S4", "start": 12, "end": 15, "frame": "close-up"}]
+    lines = [{"id": "S02", "at": 4.5, "seconds": 3.0}, {"id": "S04", "at": 12.5, "seconds": 2.3},
+             {"id": "S02b", "at": 5.0, "seconds": 1.0, "off_screen": True}, {"id": "late", "at": 13.5, "seconds": 2.0}]
+    problems = mf.line_problems(lines, shots)
+    assert len(problems) == 2
+    assert "S02 at 4.5 s is in S2 (medium-wide)" in problems[0] and "after S4's cut" in problems[1]

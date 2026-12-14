@@ -2,7 +2,8 @@
 // Shot list: requests/motion-film/mtg-ep01-cold-open.json (from script.md Scene 1, without the two spoken lines).
 //
 //   S1 0-4 s    wide, handheld, inside the station; tilts down from the arched glass entrance as Lena runs in
-//   S2 4-8 s    medium-wide, the camera tracks backwards in front of Lena; she walks fast, phone at her ear
+//   S2 4-8 s    close tracking shot (head and shoulders), backwards in front of Lena; phone at her ear, she talks
+//               (lines go in close-ups only: the lips follow our voice only there, Tomas 2026-12-14)
 //   S3 8-12 s   side-on medium, the camera pans with her up the escalator; she passes people, checks her watch
 //   S4 12-15 s  close-up at the top, camera almost still; she stops for a breath and looks up past the camera
 //
@@ -15,7 +16,7 @@ using namespace mg;
 
 static const std::vector<Shot> SHOTS = {
     {"S01 wide: Lena runs in from the rain", 0.0, 4.0},
-    {"S02 medium-wide: tracking back in front of Lena", 4.0, 8.0},
+    {"S02 close tracking shot: Lena on the phone", 4.0, 8.0},
     {"S03 side-on medium: up the escalator", 8.0, 12.0},
     {"S04 close-up: top of the escalator, she looks up", 12.0, 15.0},
 };
@@ -133,7 +134,7 @@ static Pose lena_pose(double t) {
     } else if (t < 12.0) {
         p.pos = at(LENA_S3, t); p.pos.y = esc_y(p.pos.z); p.yaw = 0;
         p.stride = walked(LENA_S3, t) / 1.3; p.swing = 0.42; p.knee_lift = 0.22;   // climbing the moving steps
-        p.watch_left = t > 10.6 && t < 11.75;   // raises her left wrist, looks down at the watch, then ahead again
+        p.watch_left = t > 9.9 && t < 10.9;   // the watch check, well before the cut (it slipped into S4 at 10.6-11.75 s)
         if (p.watch_left) { p.head_pitch = -0.5; p.head_yaw = -0.25; }
     } else {
         p.pos = LENA_S4; p.yaw = 0; p.swing = 0;
@@ -236,11 +237,11 @@ static Camera camera_at(double t, int s) {
         V3 follow = mix(doors, her, 0.92 * smooth((t - 0.9) / 2.6));
         c.target = mix(arch, follow, smooth(t / 1.1)) + V3(0.08 * hz, 0.06 * hx, 0);
         c.roll = deg(1.2) * hy;
-    } else if (s == 1) {   // S2: tracking backwards in front of her, slight handheld
-        c.lens_mm = 32;
+    } else if (s == 1) {   // S2: close tracking shot backwards in front of her (head and shoulders), slight handheld
+        c.lens_mm = 50;
         V3 her = at(LENA_S2, t);
-        c.pos = V3(her.x + 0.25 + 0.03 * hx, 1.55 + 0.02 * hy, her.z + 3.0);
-        c.target = her + V3(0.03 * hz, 1.28, 0);
+        c.pos = V3(her.x + 0.12 + 0.02 * hx, 1.58 + 0.015 * hy, her.z + 1.9);
+        c.target = her + V3(0.02 * hz, 1.5, 0);
         c.roll = deg(0.8) * hx;
     } else if (s == 2) {   // S3: side-on from the right, pans up with her
         c.lens_mm = 50;

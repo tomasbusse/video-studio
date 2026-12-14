@@ -340,6 +340,25 @@ def gemini_tts(text, voice, language, out, tries=3, calls=None):
     return attempt
 
 
+def line_problems(lines, shot_list):
+    """Lines the lips cannot follow: a video model moves the lips with our voice only in a close-up (Tomas,
+    2026-12-14: "lip sync this way only works close up"), and a line must end before its shot's cut.
+    A line marked "off_screen" (speaker not seen, turned away, behind the phone) is only checked for the cut."""
+    out = []
+    for ln in lines:
+        at = float(ln["at"]); end = at + float(ln.get("seconds", 0))
+        shot = next((s for s in shot_list if float(s["start"]) <= at < float(s["end"])), None)
+        if not shot:
+            out.append(f"line {ln['id']} at {at} s is in no shot of the shot list")
+            continue
+        if not ln.get("off_screen") and "close" not in str(shot.get("frame", "")).lower():
+            out.append(f"line {ln['id']} at {at} s is in {shot['shot']} ({shot.get('frame')}): lips only follow our voice "
+                       "in a close-up; make the shot a close-up or mark the line off_screen")
+        if end > float(shot["end"]) + 0.05:
+            out.append(f"line {ln['id']} ends at {end:.2f} s, after {shot['shot']}'s cut at {shot['end']} s")
+    return out
+
+
 def dialogue_track(lines, total, out):
     """Every line on its own time ("at", seconds) in one silent 48 kHz stereo track of the film's length."""
     args, chains = [], []
@@ -703,6 +722,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             r2mod.put(key_r2, wav, "audio/wav")
         lines.append({**ln, "local": str(wav), "r2": key_r2, "seconds": round(seconds_of(wav), 2)})
     report["voices"] = [{k: ln[k] for k in ("id", "text", "voice", "language", "at", "r2", "seconds") if k in ln} for ln in lines]
+    report["problems"] += line_problems(lines, req.get("shot_list", []))
     dialogue = None
     if lines:
         dialogue = dialogue_track(lines, duration, out / "dialogue.wav")

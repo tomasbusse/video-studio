@@ -49,14 +49,23 @@ Example: a 3-minute lesson film with 20 s of James, 60 s of presenter, 70 s of g
 ### Story sequences: the motion guide (route `story-sequence`)
 
 For a run of story shots with the same people (a cold open, a scene in a series), block it first as a grey box in
-C++ (`engines/motion-guide`) and give that to HappyWan reference-to-video with frames of the characters. First
-sample, Mind the Gap cold open, 2026-12-14: 4 shots in one 15 s take for $1.89 in all, Lena kept her look and the
-camera moves followed the guide.
+C++ (`engines/motion-guide`) and give that to a reference-to-video model with pictures of the characters and the
+place. Tomas's way (2026-12-14): C++ for the scenes, Codex (on the Mac, his ChatGPT login) for the pictures, ACE
+Music for the music, a British Gemini voice for every line. Mind the Gap cold open, 2026-12-14: HappyWan $1.89;
+Pika H3 Flex with our voice and the ACE cue about 2 cents (Pika billed H3 at $0.00).
 
+- **Spoken lines only in close-ups.** Giving our voice to the video model (`@Audio1`) moves the lips only in a
+  close-up (Tomas, 2026-12-14: "lip sync this way only works close up"). Put every line in a close-up or a close
+  tracking shot. In a wider shot the speaker is off screen, turned away or behind the phone, and the line is
+  marked `"off_screen": true`; or cut to a close-up for the line. `tools/motion_film.py` flags a line that falls in
+  a shot whose frame is not a close-up. If a close-up's lips still miss, Sync 3 on that shot alone.
+- Keep a gesture inside its own shot in the guide, with room before the cut: the watch check planned for the end
+  of the escalator shot slipped into the close-up.
 - The guide decides the place: HappyWan copies the guide's walls and roof over the reference image. Block the
   real architecture (arches, stairs) in the guide.
 - Hosts bill the guide's seconds too: a 15 s film with a 15 s guide is 30 billed seconds.
-- HappyWan invents background speech. Turn the sound off or strip the voices and lay our own bed and voice.
+- Video models invent background speech. Use our own sound only: the lines and the music (the film tool does this
+  when a request has `voices` or `music`).
 - Check left and right in the guide (which hand holds the phone) and that props make sense in the place
   (no open umbrellas indoors).
 - Draft at 480p; re-take one weak shot alone rather than the whole sequence.
