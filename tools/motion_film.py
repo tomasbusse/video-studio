@@ -1136,10 +1136,10 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                     except Exception as e:
                         report["problems"].append(f"Astra could not check {name}: {redact(e)[:200]}")
                 reserve.pop(name, None)
-                t["passed"] = shot_passes(t["check"], bool(mine)) if check else True
+                t["passed"] = (None if skip_check else shot_passes(t["check"], bool(mine))) if check else True
                 takes.append(t)
                 save()
-                if t["passed"] or not check:
+                if t["passed"] or t["passed"] is None or not check:   # None: not checked, Sync 3 comes next
                     break
             best = max(takes, key=take_score)
             c["url"], c["raw"] = best["url"], best["raw"]
