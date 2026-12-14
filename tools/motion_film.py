@@ -506,7 +506,7 @@ REVIEW_SCHEMA = {
 }
 
 REVIEW_PROMPT = """You are the film editor for Simmonds, an English school for adult learners. This video shows our
-motion guide (left, a grey-box C++ render) next to the film HappyWan made from it (right), with the film's sound.
+motion guide (left, a grey-box C++ render) next to the film the video model made from it (right), with the film's sound.
 The reference pictures it was given are attached (in order: {refs}).
 
 Shot list:
@@ -517,7 +517,35 @@ where people are and which way they walk), does it look like real film, is the m
 every shot and like her reference picture, is there any readable text or logo, does anyone speak, is there music.
 Times are seconds from the start. Scores: 1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent; a score must agree with your notes
 (the first sample's review gave 1 everywhere while its notes praised the same shots). We only use what is good enough
-for a paying learner. Invented background speech counts as a problem: learners must not hear made-up English."""
+for a paying learner. Invented background speech counts as a problem: learners must not hear made-up English.{lines}"""
+
+LINES_CHECK = """
+
+The film's only sound is ours: these spoken lines (British English voice) and a music cue under them.
+{lines}
+In "sound", write exactly the words you hear and when, and say whether they are exactly these lines. In the shots'
+problems, say whether the speaker's lips move with the words (a mouth that stays shut, or moves at another time, is a
+problem). The lines are meant as written, mistakes included: a lesson is built on them."""
+
+GEMINI_REVIEW_MODEL = "gemini-3.8-flash"
+GEMINI_REVIEW_USD = {"input": 0.5e-6, "output": 3.0e-6}   # about, per token (video and audio input, text output)
+
+
+def gemini_review(video, images, text, schema, name, model=GEMINI_REVIEW_MODEL):
+    """The same review as Astra's, by Gemini Flash: a cent or two instead of about $0.20. Returns (answer, usage, usd)."""
+    def part(path, mime):
+        return {"inlineData": {"mimeType": mime, "data": base64.b64encode(Path(path).read_bytes()).decode()}}
+    parts = [part(video, "video/mp4")] + [part(i, "image/jpeg") for i in images]
+    parts.append({"text": text + "\n\nAnswer only with JSON that matches this JSON schema:\n" + json.dumps(schema)})
+    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json"}}
+    ans = http("POST", GEMINI_API + model + ":generateContent", body, {"x-goog-api-key": key("GEMINI_API_KEY")})
+    raw = "".join(p.get("text", "") for p in ans["candidates"][0]["content"]["parts"])
+    raw = re.sub(r"^```(?:json)?|```$", "", raw.strip()).strip()
+    meta = ans.get("usageMetadata", {})
+    usage = {"input_tokens": meta.get("promptTokenCount", 0), "output_tokens": meta.get("candidatesTokenCount", 0) +
+             meta.get("thoughtsTokenCount", 0)}
+    usd = usage["input_tokens"] * GEMINI_REVIEW_USD["input"] + usage["output_tokens"] * GEMINI_REVIEW_USD["output"]
+    return json.loads(raw), usage, round(usd, 4)
 
 
 def _image_part(path):
@@ -630,8 +658,10 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
 
     # 3. estimate
     est_video = video_estimate(duration, gsec, model_key, res)
+    review_with = req.get("astra", {}).get("review_with", "astra")
+    est_review = (0.02 if review_with == "gemini" else astra_estimate(duration, astra_model))
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) else 0) + \
-                (astra_estimate(duration, astra_model) if req.get("astra", {}).get("review", True) else 0)
+                (est_review if req.get("astra", {}).get("review", True) else 0)
     est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
     est_astra += est_voice   # small; kept with the other non-video costs so the cap check stays one sum
     report["estimate_usd"] = {"video": est_video, "astra": round(est_astra - est_voice, 4), "voice": round(est_voice, 4),
@@ -753,6 +783,11 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         ff("-i", raw, "-map", "0:v", "-c:v", "copy", "-movflags", "+faststart", film)
     r2mod.put(out_r2 + film.name, film, "video/mp4"); report["r2"]["film"] = out_r2 + film.name
     report["view"] = {"film": video_url}
+    if (dialogue or music) and not video_maker:   # the film with our sound, to watch on a phone
+        try:
+            report["view"] = {"film": pika_upload(film) if host == "pika" else ws_upload(film), "model_output": video_url}
+        except Exception as e:
+            report["problems"].append(f"no view link for the mixed film: {redact(e)[:200]}")
     report["film_seconds"] = round(seconds_of(film), 3)
 
     # 6. side by side
@@ -768,12 +803,19 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     # 7. Astra reviews
     if req.get("astra", {}).get("review", True):
         try:
+            said = "\n".join(f'- from {ln["at"]} s: "{ln.get("text", ln["id"])}"' for ln in lines)
             text = REVIEW_PROMPT.format(refs="; ".join(f"Image {i}: {r['defines']}" for i, r in enumerate(refs, 1)),
-                                        shots=shot_text)
-            ans, usage, usd = (astra or astra_call)(sbs, images, text, REVIEW_SCHEMA, "film_review", astra_model)
-            paid("astra: review the film", usd, model=astra_model, input_tokens=usage.get("input_tokens", 0),
+                                        shots=shot_text, lines=LINES_CHECK.format(lines=said) if lines else "")
+            if review_with == "gemini" and not astra:
+                ans, usage, usd = gemini_review(sbs, images, text, REVIEW_SCHEMA, "film_review")
+                who, model_used = "gemini", GEMINI_REVIEW_MODEL
+            else:
+                ans, usage, usd = (astra or astra_call)(sbs, images, text, REVIEW_SCHEMA, "film_review", astra_model)
+                who, model_used = "astra", astra_model
+            paid(f"{who}: review the film", usd, model=model_used, input_tokens=usage.get("input_tokens", 0),
                  output_tokens=usage.get("output_tokens", 0))
             report["astra_review"] = ans
+            report["review_by"] = model_used
         except Exception as e:
             report["problems"].append(f"Astra's review failed: {redact(e)[:200]}")
     save()

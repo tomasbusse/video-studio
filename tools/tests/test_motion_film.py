@@ -248,3 +248,21 @@ def test_gemini_tts_reads_a_wav_answer(tmp_path, monkeypatch):
     calls = []
     assert mf.gemini_tts("Hello.", "Kore", "en-GB", tmp_path / "line.wav", calls=calls) == 1 and calls == [1]
     assert 0.8 < mf.seconds_of(tmp_path / "line.wav") < 1.2
+
+
+def test_gemini_review_reads_json(tmp_path, monkeypatch):
+    video = colour_clip(tmp_path / "v.mp4", 1)
+    img = tmp_path / "i.jpg"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=32x32", "-frames:v", "1",
+                    str(img)], check=True)
+    sent = []
+    answer = {"candidates": [{"content": {"parts": [{"text": '```json\n{"overall": 4, "summary": "Good."}\n```'}]}}],
+              "usageMetadata": {"promptTokenCount": 10000, "candidatesTokenCount": 500}}
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(mf, "http", lambda method, url, body=None, headers=None: sent.append((url, body)) or answer)
+    ans, usage, usd = mf.gemini_review(video, [img], "Judge it.", {"type": "object"}, "film_review")
+    assert ans == {"overall": 4, "summary": "Good."} and usage["input_tokens"] == 10000
+    assert usd == pytest.approx(10000 * 0.5e-6 + 500 * 3e-6)
+    parts = sent[0][1]["contents"][0]["parts"]
+    assert parts[0]["inlineData"]["mimeType"] == "video/mp4" and parts[1]["inlineData"]["mimeType"] == "image/jpeg"
+    assert sent[0][0].endswith("gemini-3.8-flash:generateContent")
