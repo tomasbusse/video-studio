@@ -57,6 +57,15 @@
       "checked": "2026-12-14",
       "note": "Reference videos are billed too: the guide's seconds (rounded up, at most 45) at the same rate as the output, so a 15 s film from a 15 s motion guide is 30 billed seconds. Drafts at 480p first."
     },
+    "happywan-pika": {
+      "provider": "Alibaba",
+      "host": "Pika developer API (alibaba/happywan/reference-to-video)",
+      "usd_per_second": {"480p": 0.05, "720p": 0.10, "1080p": 0.20},
+      "max_seconds": 45,
+      "references": "up to 50 images, 10 videos (45 s in all), 10 sounds; 12 files in all",
+      "checked": "2026-12-14",
+      "note": "Reference video seconds billed at the same rate as the output; only finished films are charged (billing.charge_micro_usd)."
+    },
     "magi-2": {
       "provider": "Sand AI",
       "host": "WaveSpeed",

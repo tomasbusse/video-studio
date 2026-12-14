@@ -42,6 +42,7 @@ def colour_clip(path, seconds=3, colour="orange", size="320x180"):
 def setup(tmp_path, monkeypatch):
     monkeypatch.setenv("MOTION_REPORTS", str(tmp_path / "reports"))
     monkeypatch.delenv("WAVESPEED_API_KEY", raising=False)
+    monkeypatch.delenv("PIKA_API_KEY", raising=False)
     r2 = FakeR2(tmp_path / "r2")
     colour_clip(tmp_path / "ep01.mp4", 4, "gray")
     r2.put("films/mind-the-gap-ep01/final.mp4", tmp_path / "ep01.mp4")
@@ -88,7 +89,7 @@ def test_full_run_uses_astras_prompt_and_reviews(setup):
         seen.update(prompt=prompt, duration=duration)
         return film.as_uri()
 
-    rep = mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra(calls), video_maker=maker, balance=lambda: 9.0)
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra(calls), video_maker=maker, balance=lambda: {"pika": 9.0, "wavespeed": 9.0})
     assert calls == ["happywan_prompt", "film_review"]
     assert seen == {"prompt": "Video 1 gives the cuts. Image 1 is Lena. Image 2 is the station.", "duration": 15}
     assert rep["spent_usd"] == pytest.approx(0.032)
@@ -104,7 +105,7 @@ def test_balance_too_low_stops_before_paying(setup):
     calls = []
     with pytest.raises(SystemExit, match="top up"):
         mf.run(req, tmp / "out", r2mod=r2, astra=fake_astra(calls), video_maker=lambda *a: pytest.fail("paid"),
-               balance=lambda: 0.05)
+               balance=lambda: {"pika": 0.05, "wavespeed": 0.05})
     assert calls == []
 
 
@@ -115,3 +116,4 @@ def test_prompt_guard_and_estimate():
     assert mf.video_estimate(15, 15.0, "happywan-wavespeed", "480p") == pytest.approx(1.425)
     assert mf.video_estimate(40, 40.2, "happywan-wavespeed", "480p") == pytest.approx((40 + 41) * 0.0475)
     assert mf.video_estimate(45, 60, "happywan-wavespeed", "480p") == pytest.approx((45 + 45) * 0.0475)
+    assert mf.video_estimate(15, 15.0, "happywan-pika", "480p") == pytest.approx(1.5)

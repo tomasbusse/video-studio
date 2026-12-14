@@ -7,7 +7,7 @@ The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no 
   1. render the film's motion guide from engines/motion-guide/films/<film>.cpp (free, deterministic)
   2. gather the reference pictures (from R2: a picture, or a frame of a video, optionally cropped)
   3. Astra watches the guide, looks at the pictures and the shot list, and writes the HappyWan prompt
-  4. HappyWan reference-to-video makes the film: Video 1 = the guide, Image N = the pictures
+  4. HappyWan reference-to-video makes the film (WaveSpeed or Pika): Video 1 = the guide, Image N = the pictures
   5. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
 Everything goes to R2 under the request's "out_r2"; the report (costs, prompt, review, view links) is written to
 reports/motion-film/<slug>.json and every paid call to reports/motion-film/ledger.jsonl.
@@ -18,7 +18,8 @@ wait, so running again after a failure waits for the same job and pays nothing t
 "dry_run": true) renders the guide, gathers the pictures, lists the R2 keys asked for in "find_r2", gives the
 estimate and stops before anything is paid.
 
-Keys (environment only, never printed): WAVESPEED_API_KEY, OPENAI_API_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+Video hosts: WaveSpeed or Pika's developer API (the request's video.host); both bill the guide's seconds too.
+Keys (environment only, never printed): WAVESPEED_API_KEY or PIKA_API_KEY, OPENAI_API_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
 R2_SECRET_ACCESS_KEY. No link with a signature is printed or written to the report."""
 import base64, json, math, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
@@ -110,6 +111,66 @@ def ws_balance():
         return float(v) if isinstance(v, (int, float)) else None
     except (Exception, SystemExit):
         return None
+
+
+PIKA_API = "https://api.dev.pika.art/"
+
+
+def pika_auth():
+    return {"X-API-Key": key("PIKA_API_KEY")}
+
+
+def pika_upload(path):
+    """Put a file on Pika's media store; returns its permanent address."""
+    path = Path(path)
+    kind = {".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".wav": "audio/wav"}[path.suffix]
+    t = http("POST", PIKA_API + "v1/media/uploads", {"content_type": kind, "size_bytes": path.stat().st_size}, pika_auth())
+    req = urllib.request.Request(t["upload_url"], data=path.read_bytes(), method="PUT", headers=t.get("headers") or {})
+    urllib.request.urlopen(req, timeout=300).read()
+    return t["url"]
+
+
+def pika_submit(model_path, body):
+    return http("POST", PIKA_API + "v1/media/" + model_path, body, pika_auth())["id"]
+
+
+def pika_wait(job_id, minutes=40):
+    """Wait for a Pika job; returns (video address, dollars charged or None)."""
+    for _ in range(minutes * 6):
+        j = http("GET", PIKA_API + f"v1/media/jobs/{job_id}", headers=pika_auth())
+        if j.get("status") == "completed":
+            out = j.get("output") or {}
+            url = (out.get("video") or {}).get("url") or out.get("url")
+            if not url:
+                url = http("GET", PIKA_API + f"v1/media/jobs/{job_id}/content", headers=pika_auth())["url"]
+            bill = j.get("billing") or {}
+            charged = bill.get("charge_micro_usd") if bill.get("state") == "settled" else None
+            return url, (charged / 1e6 if isinstance(charged, (int, float)) else None)
+        if j.get("status") in ("failed", "cancelled"):
+            raise RuntimeError(f"Pika job {job_id} {j['status']}: {redact(j.get('error'))[:300]}")
+        time.sleep(10)
+    raise RuntimeError(f"Pika job {job_id} not finished after {minutes} min; run again to keep waiting")
+
+
+def pika_balance():
+    try:
+        d = http("GET", PIKA_API + "billing/balance", headers=pika_auth())
+        micro = d.get("balance_micro_usd")
+        if micro is None:
+            micro = ((d.get("postpaid") or {}).get("cycle") or {}).get("remaining_micro_usd")
+        return round(micro / 1e6, 4) if isinstance(micro, (int, float)) else None
+    except (Exception, SystemExit):
+        return None
+
+
+def balances():
+    """Dollars left at each video host whose key we have (free to ask)."""
+    out = {}
+    if os.environ.get("WAVESPEED_API_KEY"):
+        out["wavespeed"] = ws_balance()
+    if os.environ.get("PIKA_API_KEY"):
+        out["pika"] = pika_balance()
+    return out
 
 
 # ---------------------------------------------------------------- ffmpeg
@@ -419,18 +480,19 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) else 0) + \
                 (astra_estimate(duration, astra_model) if req.get("astra", {}).get("review", True) else 0)
     report["estimate_usd"] = {"video": est_video, "astra": round(est_astra, 4), "total": round(est_video + est_astra, 4)}
-    bal = (balance or ws_balance)() if not dry_run or os.environ.get("WAVESPEED_API_KEY") else None
-    report["wavespeed_balance_usd"] = bal
+    host = v.get("host", "wavespeed")
+    report["balances_usd"] = balance() if balance else balances()
+    bal = report["balances_usd"].get(host)
     save()
     if dry_run:
-        print(json.dumps({k: report[k] for k in ("estimate_usd", "wavespeed_balance_usd", "problems")}, indent=1))
+        print(json.dumps({k: report[k] for k in ("estimate_usd", "balances_usd", "problems")}, indent=1))
         return report
     if len(refs) != len(req.get("references", [])):
         raise SystemExit("a reference picture is missing (see problems); nothing paid")
     if est_video + est_astra > cap:
         raise SystemExit(f"estimate ${est_video + est_astra:.2f} is over the cap ${cap:.2f}; nothing paid")
     if bal is not None and bal < est_video:
-        report["problems"].append(f"WaveSpeed balance ${bal:.2f} is below the film's ${est_video:.2f}: top up; nothing paid")
+        report["problems"].append(f"{host} balance ${bal:.2f} is below the film's ${est_video:.2f}: top up; nothing paid")
         save()
         raise SystemExit(report["problems"][-1])
 
@@ -468,17 +530,32 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         video_url = video_maker(guide, images, prompt, duration)
     else:
         job = state.get("video_job")
-        if not job:
-            body = {"prompt": prompt, "reference_videos": [ws_upload(guide)],
-                    "reference_images": [ws_upload(p) for p in images], "resolution": res,
-                    "aspect_ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
-                    "generate_audio": bool(v.get("generate_audio", True))}
-            job = ws_submit(v["model"], body)
-            state.set("video_job", job)
-            paid(f"happywan: {duration} s at {res} + {math.ceil(gsec)} s guide", est_video, provider="wavespeed",
-                 model=v["model"], job=job)
-        print(f"waiting for HappyWan job {job}", flush=True)
-        video_url = ws_wait(job)
+        what = f"happywan: {duration} s at {res} + {math.ceil(gsec)} s guide"
+        if host == "pika":
+            if not job:
+                body = {"prompt": prompt, "reference_video_urls": [pika_upload(guide)],
+                        "reference_image_urls": [pika_upload(p) for p in images], "resolution": res,
+                        "ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
+                        "audio": bool(v.get("generate_audio", True)), "watermark": False}
+                job = pika_submit(v["model"], body)
+                state.set("video_job", job)
+            print(f"waiting for HappyWan job {job} on Pika", flush=True)
+            video_url, charged = pika_wait(job)
+            if not state.get("video_paid"):   # Pika charges only a finished film
+                paid(what, charged if charged is not None else est_video, provider="pika", model=v["model"], job=job,
+                     charged="settled" if charged is not None else "estimate")
+                state.set("video_paid", True)
+        else:
+            if not job:
+                body = {"prompt": prompt, "reference_videos": [ws_upload(guide)],
+                        "reference_images": [ws_upload(p) for p in images], "resolution": res,
+                        "aspect_ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
+                        "generate_audio": bool(v.get("generate_audio", True))}
+                job = ws_submit(v["model"], body)
+                state.set("video_job", job)
+                paid(what, est_video, provider="wavespeed", model=v["model"], job=job)
+            print(f"waiting for HappyWan job {job} on WaveSpeed", flush=True)
+            video_url = ws_wait(job)
         state.set("video_url", video_url)
     download(video_url, film)
     r2mod.put(out_r2 + film.name, film, "video/mp4"); report["r2"]["film"] = out_r2 + film.name
@@ -490,7 +567,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     r2mod.put(out_r2 + sbs.name, sbs, "video/mp4"); report["r2"]["side_by_side"] = out_r2 + sbs.name
     if not video_maker:
         try:
-            report["view"]["side_by_side"] = ws_upload(sbs)
+            report["view"]["side_by_side"] = pika_upload(sbs) if host == "pika" else ws_upload(sbs)
         except Exception as e:
             report["problems"].append(f"no view link for the side-by-side: {redact(e)[:200]}")
     save()
