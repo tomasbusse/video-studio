@@ -1,17 +1,42 @@
 {
  "slug": "mtg-ep01-cold-open-v6",
  "request": "requests/motion-film/mtg-ep01-cold-open-v6.json",
- "dry_run": true,
- "cap_usd": 2.5,
+ "dry_run": false,
+ "cap_usd": 3.5,
  "made_with": {
   "guide": "engines/motion-guide (C++, our own)",
   "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
   "astra": "gpt-6.3-astra"
  },
- "spent_usd": 0,
- "costs": [],
+ "spent_usd": 0.6203,
+ "costs": [
+  {
+   "what": "_v6: shot1_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_0ad66e8b-71d2-4959-a131-8da47ee1287e",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot1_v6",
+   "usd": 0.1403,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 15517,
+   "output_tokens": 403
+  },
+  {
+   "what": "_v6: shot2_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_764952e0-adb4-4af2-9bbf-02625ad3a739",
+   "charged": "settled"
+  }
+ ],
  "r2": {
-  "guide": "work/mtg-ep01-cold-open-v6/guide.mp4"
+  "guide": "work/mtg-ep01-cold-open-v6/guide.mp4",
+  "dialogue": "work/mtg-ep01-cold-open-v6/dialogue.wav"
  },
  "problems": [],
  "guide": {
@@ -33,7 +58,7 @@
     "shot": 3,
     "start": 8.0,
     "end": 12.0,
-    "name": "S03 side-on medium: up the escalator"
+    "name": "S03 side-on medium from the left: up the escalator"
    },
    {
     "shot": 4,
@@ -61,13 +86,62 @@
   }
  ],
  "estimate_usd": {
-  "video": 1.4579,
-  "astra": 0.36,
+  "video": 1.9379,
+  "astra": 0.7,
   "voice": 0.0,
-  "total": 1.8179
+  "total": 2.6379
  },
  "balances_usd": {
   "wavespeed": 0.049496,
   "pika": 6.3909
+ },
+ "voices": [
+  {
+   "id": "S02",
+   "text": "I become a coffee and I am there in ten minutes.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 4.15,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S02.wav",
+   "seconds": 2.96
+  },
+  {
+   "id": "S04",
+   "text": "Ten minutes. Maybe fifteen.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 12.3,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S04.wav",
+   "seconds": 2.26
+  }
+ ],
+ "prompt_used": {
+  "S1": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Wide, 32 mm, handheld. It opens high on the tall arched glass entrance with rain streaming down outside, then quickly tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain out of her wet hair with one hand; the camera pans to follow her. Commuters inside walk with their hands free or holding bags and coffee.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close tracking shot, 85 mm, head and shoulders, her face large in the middle of the frame: the camera tracks backwards in front of Lena as she walks fast towards it, the bright entrance soft behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). She talks into the phone, cheerful, a little out of breath, completely sure of herself.\n\nFrom 0.2 s to 3.1 s the speaker says the words of @Audio1, the only speech in this shot: \"I become a coffee and I am there in ten minutes.\" The lips move with these words only then, and the mouth stays closed before and after them.",
+  "S3": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Medium shot, 40 mm, side-on from the left of the escalator and a little above her; the camera pans and tilts up with her. Lena walks quickly up the left side of a long escalator that carries her upwards, climbing the moving steps. At about 2 s she raises her left wrist towards the camera, looks down at her watch for a second, then looks ahead again. The walls and panels behind her are plain and blank, with no signs and no writing anywhere.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close-up, 50 mm, head and shoulders, at the top of the escalator. Lena is already standing still: she does not walk and does not come towards the camera. The camera is almost still, with a slow push in, the arched glass roof softly blurred behind her. She takes one breath, looks up past the camera at something high on the wall, and says her line to herself, wry, with a small smile at the end. Her face is three-quarters towards the camera and her mouth is clearly visible.\n\nFrom 0.3 s to 2.6 s the speaker says the words of @Audio1, the only speech in this shot: \"Ten minutes. Maybe fifteen.\" The lips move with these words only then, and the mouth stays closed before and after them."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true,
+     "lips": 5,
+     "lips_notes": "0–1.0s: no mouths visible. 1.0–5.0s: Lena and the commuters are distant, with no discernible talking. 5.0–7.98s: Lena's mouth appears closed or naturally relaxed, with no speech-like articulation. No audible speech throughout.",
+     "words_heard": "none",
+     "follows_shot": 4,
+     "looks_like_reference": 4,
+     "looks_real": 4,
+     "problems": [
+      "Lena's entrance reads more as a brisk walk with intermittent running strides than a sustained urgent run.",
+      "The hand-to-hair gesture is present, but looks more like brushing her hair back than distinctly shaking rain out of it. Her hair does not look particularly wet.",
+      "Lena's face is soft and indistinct owing to the wide framing and motion blur, making an exact facial match difficult to confirm."
+     ]
+    }
+   ]
+  }
  }
 }
