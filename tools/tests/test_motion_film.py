@@ -276,3 +276,63 @@ def test_lines_only_in_close_ups():
     problems = mf.line_problems(lines, shots)
     assert len(problems) == 2
     assert "S02 at 4.5 s is in S2 (medium-wide)" in problems[0] and "after S4's cut" in problems[1]
+
+
+def test_per_shot_clips_astra_checks_each_shot_and_retakes(setup):
+    """Each shot is its own clip (lines only in their shot, closed mouths elsewhere), Astra checks every shot at half
+    speed, a failed shot gets a fresh take, and the shots are joined exactly on the guide's cuts."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data["per_shot"] = True
+    data["prompt_header"] = "@Video1 is the guide for this one shot. @Image1 is Lena. @Image2 is the station."
+    for s in data["shot_list"]:
+        s["prompt"] = f"{s['shot']}: {s['action']}"
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    for name, f, d in (("S02", 220, 2.9), ("S04", 330, 2.2)):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=f={f}:d={d}", "-ac", "2",
+                        "-ar", "48000", str(tmp / f"{name}.wav")], check=True)
+        r2.put(f"ep01/voice/{name}.wav", tmp / f"{name}.wav")
+    data["voices"] = [{"id": "S02", "text": "I become a coffee.", "r2": "ep01/voice/S02.wav", "at": 4.5},
+                      {"id": "S04", "text": "Ten minutes.", "r2": "ep01/voice/S04.wav", "at": 12.5}]
+    data["voice_to_video"] = True
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 2}
+    req.write_text(json.dumps(data))
+    colours = ["red", "green", "blue", "yellow", "white"]
+    made, checks = [], []
+
+    def maker(guide, images, prompt, duration):
+        made.append({"guide_s": mf.seconds_of(guide), "duration": duration, "prompt": prompt})
+        return colour_clip(tmp / f"take{len(made)}.mp4", 4, colours[len(made) - 1], "864x480").as_uri()
+
+    def astra(video, images, text, schema, name, model):
+        assert name == "shot_check" and len(images) == 2
+        checks.append({"text": text, "seconds": mf.seconds_of(video)})
+        bad = "S4" in text and sum("S4" in c["text"] for c in checks) == 1   # S4's first take: mouth shut
+        return {"lips": 2 if bad else 5, "lips_notes": "", "words_heard": "", "follows_shot": 4,
+                "looks_like_reference": 4, "looks_real": 4, "text_or_logos": "none", "problems": [],
+                "good_enough": not bad}, {"input_tokens": 3000, "output_tokens": 300}, 0.05
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert [m["duration"] for m in made] == [4, 4, 4, 4, 4]
+    assert all(abs(m["guide_s"] - 4) < 0.05 for m in made)
+    p1, p2, p4, p4b = made[0]["prompt"], made[1]["prompt"], made[3]["prompt"], made[4]["prompt"]
+    assert mf.SILENT_SHOT in p1 and "@Audio1" not in p1
+    assert "@Audio1" in p2 and "From 0.5 s" in p2 and "I become a coffee." in p2
+    assert mf.RETAKE_LIPS in p4b and mf.RETAKE_LIPS not in p4
+    assert len(checks) == 5 and all(abs(c["seconds"] - 8) < 0.2 for c in checks[:3])   # 4 s shots at half speed
+    assert "from 1.0 s" in checks[1]["text"] and mf.SHOT_SILENT in checks[0]["text"]
+    sc = rep["shot_checks"]
+    assert sc["S4"]["used_take"] == 2 and [t["passed"] for t in sc["S4"]["takes"]] == [False, True]
+    assert sc["S1"]["used_take"] == 1
+    assert [c["what"] for c in rep["costs"]].count("astra: check shot4_take2") == 1
+    film = r2._p(rep["r2"]["film"])
+    assert abs(mf.seconds_of(film) - 15.0) < 0.1
+
+    def colour_at(t):
+        px = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(film), "-frames:v", "1",
+                             "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return tuple(px)
+    r, g, b = colour_at(2.0); assert r > 200 and g < 60          # shot 1: red
+    r, g, b = colour_at(13.5); assert min(r, g, b) > 200          # shot 4: the second take (white)
+    r, g, b = colour_at(10.0); assert b > 200 and r < 60          # shot 3: blue

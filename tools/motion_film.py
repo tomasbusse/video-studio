@@ -13,7 +13,11 @@ The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no 
   5. sound (optional): the spoken lines (Gemini TTS, a British voice, or a checked line from R2) are placed on their
      times, the music (an ACE Music cue from R2) goes under them, ducked; the result is the film's only sound.
      "voice_to_video": true also gives the timed lines to the video model (@Audio1), so the lips move with them
-  6. a side-by-side (guide | film) is made, and Astra watches it and reviews every shot
+  6. a side-by-side (guide | film) is made, and Astra (or Gemini, "review_with") watches it and reviews every shot
+Per-shot mode ("per_shot": true, the request gives "prompt_header" and a "prompt" per shot): every shot is its own
+clip (at least video.shortest_clip seconds), only a shot with a line gets it as @Audio1, every other shot is told
+that nobody speaks; with astra.check_shots Astra watches each shot at half speed with its own line, and a shot that
+fails gets a fresh take (astra.max_takes). The clips are cut to length and joined exactly on the guide's cuts.
 Everything goes to R2 under the request's "out_r2"; the report (costs, prompt, review, view links) is written to
 reports/motion-film/<slug>.json and every paid call to reports/motion-film/ledger.jsonl.
 
@@ -275,6 +279,94 @@ def side_by_side(guide, film, out, shots, label="HappyWan 480p"):
        "-map", "[v]", "-map", "1:a?", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac",
        "-shortest", "-movflags", "+faststart", out)
     return Path(out)
+
+
+def shot_guide(guide, start, end, seconds, out, fps=24):
+    """One shot of the guide as a clip of its own: [start, end], its last frame held up to `seconds` (a model's
+    shortest clip is longer than some shots; the held part is cut off again in join_shots)."""
+    ff("-i", guide, "-vf", f"trim=start={start}:end={end},setpts=PTS-STARTPTS,fps={fps},"
+       f"tpad=stop_mode=clone:stop_duration={seconds},trim=end_frame={int(round(seconds * fps))}",
+       "-an", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", out)
+    return Path(out)
+
+
+def audio_slice(track, start, seconds, out):
+    """[start, start + seconds] of a sound track, padded with silence to the full length."""
+    ff("-ss", start, "-t", seconds, "-i", track, "-af", f"apad=whole_dur={seconds}", "-c:a", "pcm_s16le", out)
+    return Path(out)
+
+
+def frame_size(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                        "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    w, h = r.stdout.strip().split(",")[:2]
+    return int(w), int(h)
+
+
+def join_shots(clips, out, fps=24):
+    """clips: [(file, seconds)]. Each shot's clip is cut to its own length and the shots are joined in order, so every
+    cut lands exactly where the guide has it (a model asked for four shots in one clip moved them by up to 1.3 s)."""
+    w, h = frame_size(clips[0][0])
+    inputs, chains = [], []
+    for i, (path, sec) in enumerate(clips):
+        inputs += ["-i", path]
+        chains.append(f"[{i}:v]fps={fps},trim=end_frame={int(round(sec * fps))},setpts=PTS-STARTPTS,"
+                      f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1[v{i}]")
+    n = len(clips)
+    ff(*inputs, "-filter_complex", ";".join(chains) + ";" + "".join(f"[v{i}]" for i in range(n)) +
+       f"concat=n={n}:v=1:a=0[v]", "-map", "[v]", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+       "-movflags", "+faststart", out)
+    return Path(out)
+
+
+def shot_check_clip(clip, seconds, audio, out, speed=0.5, fps=24):
+    """One shot cut to its length with only its own line (or silence), slowed down so Astra (2 frames a second)
+    sees the lips often enough."""
+    sound = ["-i", audio] if audio else ["-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={seconds}"]
+    ff("-i", clip, *sound, "-filter_complex",
+       f"[0:v]fps={fps},trim=end_frame={int(round(seconds * fps))},setpts=(PTS-STARTPTS)/{speed},scale=-2:480,setsar=1[v];"
+       f"[1:a]atrim=0:{seconds},asetpts=PTS-STARTPTS,aresample=48000,atempo={speed}[a]",
+       "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", out)
+    return Path(out)
+
+
+def shot_passes(verdict, spoken):
+    if not verdict:
+        return True
+    floor = min(verdict["follows_shot"], verdict["looks_like_reference"], verdict["looks_real"])
+    return bool(verdict["good_enough"]) and verdict["lips"] >= 4 and floor >= 3
+
+
+def take_score(t):
+    v = t.get("check")
+    if not v:
+        return (0, 0, 0)
+    return (int(t["passed"]), v["lips"], v["follows_shot"] + v["looks_like_reference"] + v["looks_real"])
+
+
+SILENT_SHOT = "Nobody speaks in this shot: every mouth stays closed the whole time."
+SPOKEN_SHOT = ('From {a:.1f} s to {b:.1f} s the speaker says the words of @Audio1, the only speech in this shot: "{text}" '
+               "The lips move with these words only then, and the mouth stays closed before and after them.")
+
+
+def shot_prompts(req, lines):
+    """Per-shot mode: one prompt per shot = the request's prompt_header + the shot's own prompt + when anyone speaks
+    (Tomas, 14 Dec: v4 had "extra lip movement and none at the end"). Returns [(shot, prompt, its lines)]."""
+    out = []
+    for s in req["shot_list"]:
+        st, en = float(s["start"]), float(s["end"])
+        mine = [ln for ln in lines if st <= float(ln["at"]) < en]
+        if mine and not req.get("voice_to_video"):
+            mine_note = SILENT_SHOT if all(ln.get("off_screen") for ln in mine) else ""
+        elif mine:
+            a = min(float(ln["at"]) for ln in mine) - st
+            b = max(float(ln["at"]) + float(ln.get("seconds", 0)) for ln in mine) - st
+            mine_note = SPOKEN_SHOT.format(a=a, b=b, text=" ".join(ln.get("text", "") for ln in mine).strip())
+        else:
+            mine_note = SILENT_SHOT
+        body = "\n\n".join(x for x in (req["prompt_header"].strip(), s["prompt"].strip(), mine_note) if x)
+        out.append((s, body, mine))
+    return out
 
 
 # ---------------------------------------------------------------- sound: Gemini voice lines, ACE music, the mix
@@ -546,6 +638,44 @@ In "sound", write exactly the words you hear and when, and say whether they are 
 problems, say whether the speaker's lips move with the words (a mouth that stays shut, or moves at another time, is a
 problem). The lines are meant as written, mistakes included: a lesson is built on them."""
 
+SHOT_CHECK_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["lips", "lips_notes", "words_heard", "follows_shot", "looks_like_reference", "looks_real",
+                 "text_or_logos", "problems", "good_enough"],
+    "properties": {
+        "lips": {"type": "integer", "minimum": 1, "maximum": 5, "description":
+                 "5 = the mouth moves exactly with our words and is closed whenever no words are heard; 3 = roughly; "
+                 "1 = shut during the words, or talking when no words are heard"},
+        "lips_notes": {"type": "string", "description": "When the mouth moves and when it is closed, with times"},
+        "words_heard": {"type": "string", "description": "Exactly the words you hear, or none"},
+        "follows_shot": {"type": "integer", "minimum": 1, "maximum": 5, "description": "framing, camera move, action"},
+        "looks_like_reference": {"type": "integer", "minimum": 1, "maximum": 5,
+                                 "description": "the main character is the person, clothes and bag of her reference picture"},
+        "looks_real": {"type": "integer", "minimum": 1, "maximum": 5},
+        "text_or_logos": {"type": "string"},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "good_enough": {"type": "boolean", "description": "Good enough for a paying learner as it is"},
+    },
+}
+
+SHOT_CHECK_PROMPT = """You are the film editor for Simmonds, an English school for adult learners. Watch and listen to
+ONE shot of our film, before it goes into the cut: {name}. It plays at {speed_word} speed, the sound too, so you can
+follow the lips; every time below is in this clip's own seconds (0 to {clip_len:.1f}).
+What the shot must show: {frame} | camera: {camera} | action: {action}
+The reference pictures it was given are attached (in order: {refs}).
+{speech}
+Judge strictly, like Tomas, who saw "extra lip movement and none at the end" in the last version: lips that do not move
+while our words are heard, or that move as if talking while no words are heard, are faults; so is anything that does
+not match the shot, the character's look, readable text, or anything that does not look like real film. Scores: 1 =
+unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent; a score must agree with your notes."""
+
+SHOT_SPEECH = ("Its only sound is our voice line, {words}, heard from {a:.1f} s to {b:.1f} s. The speaker's lips must "
+               "move with these words while they are heard, and be closed before and after them.")
+SHOT_SILENT = "This shot has no sound and nobody in it speaks: any mouth movement that looks like talking is a fault."
+RETAKE_LIPS = "The mouth visibly forms every word of @Audio1 while it is heard, and is closed before and after."
+RETAKE_SILENT = "Nobody talks in this shot: every mouth stays closed the whole time."
+
+
 GEMINI_REVIEW_MODEL = "gemini-3.8-flash"
 GEMINI_REVIEW_USD = {"input": 0.5e-6, "output": 3.0e-6}   # about, per token (video and audio input, text output)
 
@@ -676,10 +806,20 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     report["references"] = [{k: r[k] for k in ("id", "defines", "r2") if k in r} for r in refs]
 
     # 3. estimate
-    est_video = video_estimate(duration, gsec, model_key, res)
+    per_shot = bool(req.get("per_shot"))
+    if per_shot:   # every shot is its own clip of at least the model's shortest length; each clip's guide is billed too
+        shortest = int(v.get("shortest_clip", 4))
+        clip_secs = [max(shortest, math.ceil(float(x["end"]) - float(x["start"]) - 1e-6)) for x in req["shot_list"]]
+        est_video = round(sum(video_estimate(c, c, model_key, res) for c in clip_secs), 4)
+    else:
+        est_video = video_estimate(duration, gsec, model_key, res)
     review_with = req.get("astra", {}).get("review_with", "astra")
     est_review = (0.02 if review_with == "gemini" else astra_estimate(duration, astra_model))
-    est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) else 0) + \
+    est_checks = (sum(astra_estimate((float(x["end"]) - float(x["start"])) / float(req["astra"].get("check_speed", 0.5)),
+                                     astra_model) for x in req["shot_list"])
+                  if per_shot and req.get("astra", {}).get("check_shots") else 0)
+    est_review += est_checks
+    est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) and not per_shot else 0) + \
                 (est_review if req.get("astra", {}).get("review", True) else 0)
     est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
     est_astra += est_voice   # small; kept with the other non-video costs so the cap check stays one sum
@@ -738,7 +878,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
 
     # 4. Astra writes the prompt (or the saved one is used again)
     prompt = state.get("prompt")
-    if not prompt and req.get("astra", {}).get("write_prompt", True) and not state.get("video_job"):
+    if not prompt and req.get("astra", {}).get("write_prompt", True) and not state.get("video_job") and not per_shot:
         try:
             text = WRITE_PROMPT.format(n_images=len(refs), refs=ref_text, shots=shot_text, draft=req["prompt_draft"])
             ans, usage, usd = (astra or astra_call)(guide, images, text, PROMPT_SCHEMA, "happywan_prompt", astra_model)
@@ -751,50 +891,147 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                 report["problems"].append("Astra's prompt missed a reference tag or the length limit; the draft was used")
         except Exception as e:
             report["problems"].append(f"Astra could not write the prompt ({redact(e)[:200]}); the draft was used")
-    prompt = prompt or req["prompt_draft"]
+    prompt = prompt or req.get("prompt_draft") or ""
     if not state.get("prompt"):
         state.set("prompt", prompt)
     report["prompt_used"] = prompt
+    shots_todo = []
+    if per_shot:
+        shots_todo = shot_prompts(req, lines)
+        report["prompt_used"] = {s_["shot"]: body for s_, body, _ in shots_todo}
+        for s_, body, mine in shots_todo:
+            if ("@Audio1" in body) != bool(mine and req.get("voice_to_video")):
+                raise SystemExit(f"{s_['shot']}: @Audio1 in the prompt must match a line in the shot; nothing paid")
     save()
     if report["spent_usd"] + est_video > cap:
         raise SystemExit(f"spent ${report['spent_usd']:.2f} + film ${est_video:.2f} is over the cap; stopped before the video model")
 
-    # 5. the video model (the job id is saved before waiting)
+    # 5. the video model (each job id is saved in R2 before waiting, so nothing is paid twice)
     tag = model_tag(v["model"])
     film = out / f"{tag}-{res}.mp4"
     raw = out / f"{tag}-{res}-raw.mp4"
-    if video_maker:
-        video_url = video_maker(guide, images, prompt, duration)
-    else:
-        job = state.get("video_job")
-        what = f"{tag}: {duration} s at {res} + {math.ceil(gsec)} s guide"
+    uploaded = {}
+
+    def up(path):   # each file once per run
+        if str(path) not in uploaded:
+            uploaded[str(path)] = pika_upload(path) if host == "pika" else ws_upload(path)
+        return uploaded[str(path)]
+
+    def submit(name, clip_guide, clip_prompt, seconds, audio):
+        """Start one clip (or find the job started by an earlier run of this request)."""
+        job = state.get(f"{name}_job")
+        if job or video_maker:
+            return job
         if host == "pika":
-            if not job:
-                audio = [pika_upload(dialogue)] if (dialogue and req.get("voice_to_video")) else []
-                bodies = pika_bodies(v["model"], prompt, pika_upload(guide), [pika_upload(p) for p in images], v,
-                                     duration, audio)
-                job = pika_submit_first(v["model"], bodies, report["problems"])
-                state.set("video_job", job)
-                save()
-            print(f"waiting for {tag} job {job} on Pika", flush=True)
-            video_url, charged = pika_wait(job)
-            if not state.get("video_paid"):   # Pika charges only a finished film
-                paid(what, charged if charged is not None else est_video, provider="pika", model=v["model"], job=job,
-                     charged="settled" if charged is not None else "estimate")
-                state.set("video_paid", True)
+            bodies = pika_bodies(v["model"], clip_prompt, up(clip_guide), [up(p) for p in images], v, seconds,
+                                 [up(audio)] if audio else [])
+            job = pika_submit_first(v["model"], bodies, report["problems"])
+            state.set(f"{name}_job", job)
         else:
-            if not job:
-                body = {"prompt": prompt, "reference_videos": [ws_upload(guide)],
-                        "reference_images": [ws_upload(p) for p in images], "resolution": res,
-                        "aspect_ratio": v.get("aspect_ratio", "16:9"), "duration": duration,
-                        "generate_audio": bool(v.get("generate_audio", True))}
-                job = ws_submit(v["model"], body)
-                state.set("video_job", job)
-                paid(what, est_video, provider="wavespeed", model=v["model"], job=job)
-            print(f"waiting for {tag} job {job} on WaveSpeed", flush=True)
-            video_url = ws_wait(job)
-        state.set("video_url", video_url)
-    download(video_url, raw)
+            body = {"prompt": clip_prompt, "reference_videos": [up(clip_guide)],
+                    "reference_images": [up(p) for p in images], "resolution": res,
+                    "aspect_ratio": v.get("aspect_ratio", "16:9"), "duration": seconds,
+                    "generate_audio": bool(v.get("generate_audio", True))}
+            job = ws_submit(v["model"], body)
+            state.set(f"{name}_job", job)
+            paid(f"{tag}: {name}, {seconds} s at {res} + {seconds} s guide", video_estimate(seconds, seconds, model_key, res),
+                 provider="wavespeed", model=v["model"], job=job)
+        save()
+        return job
+
+    def finish(name, clip_guide, clip_prompt, seconds, guide_seconds):
+        """Wait for one clip; Pika charges only a finished clip, so it is booked here, once."""
+        if video_maker:
+            return video_maker(clip_guide, images, clip_prompt, seconds)
+        if state.get(f"{name}_url"):
+            return state.get(f"{name}_url")
+        job = state.get(f"{name}_job")
+        print(f"waiting for {tag} job {job} ({name}) on {host}", flush=True)
+        if host == "pika":
+            url, charged = pika_wait(job)
+            if not state.get(f"{name}_paid"):
+                est = video_estimate(seconds, guide_seconds, model_key, res)
+                paid(f"{tag}: {name}, {seconds} s at {res} + {math.ceil(guide_seconds)} s guide",
+                     charged if charged is not None else est, provider="pika", model=v["model"], job=job,
+                     charged="settled" if charged is not None else "estimate")
+                state.set(f"{name}_paid", True)
+        else:
+            url = ws_wait(job)
+        state.set(f"{name}_url", url)
+        return url
+
+    if per_shot:   # one clip per shot, then cut to length and joined: the cuts sit exactly on the guide's
+        clips = []
+        for (s_, body, mine), secs in zip(shots_todo, clip_secs):
+            n = re.sub(r"\D", "", str(s_["shot"])) or str(len(clips) + 1)
+            st, en = float(s_["start"]), float(s_["end"])
+            g_ = shot_guide(guide, st, en, secs, out / f"guide-shot{n}.mp4")
+            a_ = audio_slice(dialogue, st, secs, out / f"voice-shot{n}.wav") if (mine and req.get("voice_to_video")) else None
+            clips.append({"name": f"shot{n}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
+        for c in clips:
+            submit(c["name"], c["guide"], c["prompt"], c["seconds"], c["audio"])
+        a_cfg = req.get("astra", {})
+        check, max_takes = bool(a_cfg.get("check_shots")), int(a_cfg.get("max_takes", 1))
+        speed = float(a_cfg.get("check_speed", 0.5))
+        refs_named = "; ".join(f"Image {i}: {r['defines']}" for i, r in enumerate(refs, 1))
+        report["shot_checks"] = {}
+        for c, (s_, body, mine) in zip(clips, shots_todo):
+            takes = []
+            for k in range(1, max(1, max_takes) + 1):
+                name = c["name"] if k == 1 else f"{c['name']}_take{k}"
+                prompt_k = c["prompt"]
+                if k > 1:   # a fresh take, with the fault Astra found named in the prompt
+                    prompt_k += "\n\n" + (RETAKE_LIPS if c["audio"] else RETAKE_SILENT)
+                    nxt = video_estimate(c["seconds"], c["seconds"], model_key, res) + astra_estimate(c["length"] / speed, astra_model)
+                    if report["spent_usd"] + nxt > cap:
+                        report["problems"].append(f"{c['name']}: no take {k}, it would pass the cap")
+                        break
+                    submit(name, c["guide"], prompt_k, c["seconds"], c["audio"])
+                url = finish(name, c["guide"], prompt_k, c["seconds"], c["seconds"])
+                raw_k = out / f"{name}-raw.mp4"
+                download(url, raw_k)
+                t = {"take": k, "name": name, "url": url, "raw": raw_k, "check": state.get(f"{name}_check")}
+                if check and t["check"] is None:
+                    cv = shot_check_clip(raw_k, c["length"], c["audio"], out / f"{name}-check.mp4", speed)
+                    if c["audio"]:
+                        a = (min(float(ln["at"]) for ln in mine) - float(s_["start"])) / speed
+                        b = (max(float(ln["at"]) + float(ln.get("seconds", 0)) for ln in mine) - float(s_["start"])) / speed
+                        speech = SHOT_SPEECH.format(words=" ".join(f'"{ln.get("text", "")}"' for ln in mine), a=a, b=b)
+                    else:
+                        speech = SHOT_SILENT
+                    text = SHOT_CHECK_PROMPT.format(
+                        name=s_["shot"], speed_word="half" if speed == 0.5 else f"{speed:g}x", clip_len=c["length"] / speed,
+                        frame=s_.get("frame", ""), camera=s_.get("camera", ""), action=s_.get("action", ""),
+                        refs=refs_named, speech=speech)
+                    try:
+                        ans, usage, usd = (astra or astra_call)(cv, images, text, SHOT_CHECK_SCHEMA, "shot_check", astra_model)
+                        paid(f"astra: check {name}", usd, model=astra_model, input_tokens=usage.get("input_tokens", 0),
+                             output_tokens=usage.get("output_tokens", 0))
+                        t["check"] = ans
+                        state.set(f"{name}_check", ans)
+                    except Exception as e:
+                        report["problems"].append(f"Astra could not check {name}: {redact(e)[:200]}")
+                t["passed"] = shot_passes(t["check"], bool(mine)) if check else True
+                takes.append(t)
+                save()
+                if t["passed"] or not check:
+                    break
+            best = max(takes, key=take_score)
+            c["url"], c["raw"] = best["url"], best["raw"]
+            report["shot_checks"][s_["shot"]] = {
+                "used_take": best["take"], "passed": best["passed"],
+                "takes": [{"take": t["take"], "passed": t["passed"], **({k: t["check"][k] for k in
+                          ("lips", "lips_notes", "words_heard", "follows_shot", "looks_like_reference", "looks_real",
+                           "problems")} if t["check"] else {})} for t in takes]}
+            save()
+        join_shots([(c["raw"], c["length"]) for c in clips], raw)
+        video_url = None
+        report["view_shots"] = {c["name"]: c["url"] for c in clips}   # the takes used
+    else:
+        audio = dialogue if (dialogue and req.get("voice_to_video")) else None
+        submit("video", guide, prompt, duration, audio)
+        video_url = finish("video", guide, prompt, duration, gsec)
+        download(video_url, raw)
     if dialogue or music:   # our own sound only: the lines and the music (the model's sound is dropped)
         mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music)
     elif v.get("generate_audio", True):
@@ -802,12 +1039,14 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     else:   # a silent film: the model's own sound (and any invented speech) is taken off
         ff("-i", raw, "-map", "0:v", "-c:v", "copy", "-movflags", "+faststart", film)
     r2mod.put(out_r2 + film.name, film, "video/mp4"); report["r2"]["film"] = out_r2 + film.name
-    report["view"] = {"film": video_url}
-    if (dialogue or music) and not video_maker:   # the film with our sound, to watch on a phone
+    report["view"] = {"film": video_url} if video_url else {}
+    if (dialogue or music or per_shot) and not video_maker:   # the film with our sound (or the joined shots), to watch on a phone
         try:
-            report["view"] = {"film": pika_upload(film) if host == "pika" else ws_upload(film), "model_output": video_url}
+            report["view"] = {"film": up(film), **({"model_output": video_url} if video_url else {})}
         except Exception as e:
-            report["problems"].append(f"no view link for the mixed film: {redact(e)[:200]}")
+            report["problems"].append(f"no view link for the film: {redact(e)[:200]}")
+    if report.get("view_shots"):
+        report["view"]["shots"] = report.pop("view_shots")
     report["film_seconds"] = round(seconds_of(film), 3)
 
     # 6. side by side

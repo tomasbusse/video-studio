@@ -59,6 +59,14 @@ Pika H3 Flex with our voice and the ACE cue about 2 cents (Pika billed H3 at $0.
   tracking shot. In a wider shot the speaker is off screen, turned away or behind the phone, and the line is
   marked `"off_screen": true`; or cut to a close-up for the line. `tools/motion_film.py` flags a line that falls in
   a shot whose frame is not a close-up. If a close-up's lips still miss, Sync 3 on that shot alone.
+- **One clip per shot when anyone speaks** (`"per_shot": true`). Asked for four shots in one clip, H3 Flex moved
+  the cuts by up to 1.3 s and the lips no longer met the lines (Tomas on v4: "extra lip movement and none at the
+  end"). Each shot is now its own clip: only a shot with a line gets it as `@Audio1`, with its times; every other
+  shot is told nobody speaks. The clips are cut to length and joined on the guide's cuts.
+- **Astra checks each scene** (Tomas: "Astra should see that and check each scene"). `"check_shots": true` has
+  Astra watch every shot at half speed (it sees 2 frames a second) with only its own line, score the lips, and a
+  shot that fails gets a fresh take (`max_takes`, best take used). About 11 cents a shot; nothing reaches Tomas
+  before every shot passed or ran out of takes.
 - Keep a gesture inside its own shot in the guide, with room before the cut: the watch check planned for the end
   of the escalator shot slipped into the close-up.
 - The guide decides the place: HappyWan copies the guide's walls and roof over the reference image. Block the
