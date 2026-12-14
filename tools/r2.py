@@ -60,7 +60,7 @@ def _curl(args):
     """curl with the link on stdin (a config line), so no link shows in a process list or a log."""
     import subprocess
     *rest, url = args
-    r = subprocess.run(["curl", "-sS", "-f", "--retry", "4", "--retry-all-errors", "-K", "-", *rest], input=f'url = "{url}"\n',
+    r = subprocess.run(["curl", "-sS", "-f", "--globoff", "--retry", "4", "--retry-all-errors", "-K", "-", *rest], input=f'url = "{url}"\n',
                        capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"r2: curl failed ({r.returncode}): {r.stderr.strip()[:200].split('?')[0]}")
