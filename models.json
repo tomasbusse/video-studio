@@ -9,17 +9,25 @@
   "models": {
     "clip-library": {
       "provider": "our own footage",
-      "usd_per_second": {"any": 0.0},
+      "usd_per_second": {
+        "any": 0.0
+      },
       "note": "1,202 clips, listed in library/clips.jsonl, kept in R2 under library/; real James on camera in 71 clips"
     },
     "hyperframes-code": {
       "provider": "HyperFrames (HTML to video), written by Astra or Claude",
-      "usd_per_second": {"any": 0.0}
+      "usd_per_second": {
+        "any": 0.0
+      }
     },
     "pika-h3-flex": {
       "provider": "Pika",
       "host": "api.dev.pika.art",
-      "usd_per_second": {"480p": 0.01, "768p": 0.02, "1080p": 0.035},
+      "usd_per_second": {
+        "480p": 0.01,
+        "768p": 0.02,
+        "1080p": 0.035
+      },
       "max_seconds": 15,
       "checked": "2026-11-06",
       "note": "Two price lists said this was a launch offer and the regular price is double. Read billing.charge_micro_usd after the first job of a batch."
@@ -27,22 +35,33 @@
     "pika-reference-to-video": {
       "provider": "Pika",
       "host": "api.dev.pika.art",
-      "usd_per_second": {"480p": 0.03, "768p": 0.06},
+      "usd_per_second": {
+        "480p": 0.03,
+        "768p": 0.06
+      },
       "checked": "2026-11-06"
     },
     "pika-h3-flex-reference": {
       "provider": "Pika",
       "host": "Pika developer API (pika/pika-h3-flex/reference-to-video)",
-      "usd_per_second": {"480p": 0.03, "768p": 0.06, "1080p": 0.075},
+      "usd_per_second": {
+        "480p": 0.03,
+        "768p": 0.06,
+        "1080p": 0.075
+      },
       "max_seconds": 15,
       "references": "up to 9 images, 3 videos (15 s in all), 3 sounds; cited @Image1, @Video1",
       "checked": "2026-12-14",
-      "note": "Reference videos are billed per second at the same rate: a 15 s film with a 15 s guide is 30 billed seconds ($0.90 at 480p). Always makes sound (no switch): take it off for a silent film. 'rewrite' is on by default; we send our own prompt with rewrite off."
+      "note": "Reference videos are billed per second at the same rate: a 15 s film with a 15 s guide is 30 billed seconds ($0.90 at 480p). Always makes sound (no switch): take it off for a silent film. 'rewrite' is on by default; we send our own prompt with rewrite off. From 14 Dec 2026 ~17:12Z Pika charged list price ($0.24 for a 4 s clip + 4 s guide at 480p); earlier H3 jobs had settled at $0.00."
     },
     "happyhorse-1.1": {
       "provider": "Alibaba",
       "host": "WaveSpeed",
-      "usd_per_second": {"480p": 0.07, "720p": 0.14, "1080p": 0.18},
+      "usd_per_second": {
+        "480p": 0.07,
+        "720p": 0.14,
+        "1080p": 0.18
+      },
       "max_seconds": 15,
       "references": "1 to 9 images",
       "checked": "2026-12-13",
@@ -51,7 +70,10 @@
     "happywan": {
       "provider": "Alibaba",
       "host": "Pika, fal",
-      "usd_per_second": {"480p": 0.05, "1080p": 0.20},
+      "usd_per_second": {
+        "480p": 0.05,
+        "1080p": 0.2
+      },
       "max_seconds": 45,
       "released": "2026-12-07",
       "checked": "2026-12-13",
@@ -60,7 +82,11 @@
     "happywan-wavespeed": {
       "provider": "Alibaba",
       "host": "WaveSpeed (alibaba/happywan/reference-to-video)",
-      "usd_per_second": {"480p": 0.0475, "720p": 0.095, "1080p": 0.19},
+      "usd_per_second": {
+        "480p": 0.0475,
+        "720p": 0.095,
+        "1080p": 0.19
+      },
       "max_seconds": 45,
       "references": "up to 50 images, 10 videos (45 s in all), 10 sounds",
       "checked": "2026-12-14",
@@ -69,7 +95,11 @@
     "happywan-pika": {
       "provider": "Alibaba",
       "host": "Pika developer API (alibaba/happywan/reference-to-video)",
-      "usd_per_second": {"480p": 0.05, "720p": 0.10, "1080p": 0.20},
+      "usd_per_second": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
       "max_seconds": 45,
       "references": "up to 50 images, 10 videos (45 s in all), 10 sounds; 12 files in all",
       "checked": "2026-12-14",
@@ -78,29 +108,53 @@
     "magi-2": {
       "provider": "Sand AI",
       "host": "WaveSpeed",
-      "usd_per_second": {"1080p": 0.08},
+      "usd_per_second": {
+        "1080p": 0.08
+      },
       "max_seconds": 30,
       "note": "Lip-synced our own voice lines on 2026-12-03 (reference-to-video); re-voiced talking shots on 2026-12-06, so always check the lips."
     },
     "longcat-video-avatar-1.6": {
       "provider": "Meituan",
       "host": "WaveSpeed",
-      "usd_per_second": {"480p": 0.04, "720p": 0.08},
+      "usd_per_second": {
+        "480p": 0.04,
+        "720p": 0.08
+      },
       "max_seconds": 64
     },
     "atmee": {
       "provider": "Atmee",
-      "usd_per_second": {"720p": 0.02},
+      "usd_per_second": {
+        "720p": 0.02
+      },
       "note": "Paid in credits; the dollar figure is approximate."
     },
     "gemini-omni-1.2-flash": {
       "provider": "Google",
-      "usd_per_second": {"default": 0.07},
+      "usd_per_second": {
+        "default": 0.07
+      },
       "note": "Worth one test for scenes with natural sound."
     },
-    "minimax-h3": {"provider": "MiniMax", "usd_per_second": {"default": 0.10}},
-    "kling-4.0": {"provider": "Kuaishou", "usd_per_second": {"default": 0.157}},
-    "veo-3.1-lite": {"provider": "Google", "usd_per_second": {"default": 0.05}},
+    "minimax-h3": {
+      "provider": "MiniMax",
+      "usd_per_second": {
+        "default": 0.1
+      }
+    },
+    "kling-4.0": {
+      "provider": "Kuaishou",
+      "usd_per_second": {
+        "default": 0.157
+      }
+    },
+    "veo-3.1-lite": {
+      "provider": "Google",
+      "usd_per_second": {
+        "default": 0.05
+      }
+    },
     "blender-modal": {
       "provider": "Modal GPUs",
       "usd_per_render": 1.0,
@@ -113,10 +167,29 @@
     "gpt-6.3-astra": {
       "provider": "OpenAI",
       "kind": "watches and listens, writes text and code",
-      "usd_per_million_tokens": {"input": 8.0, "cached": 0.4, "output": 40.0, "long_input": 16.0, "long_cached": 0.8, "long_output": 60.0, "long_from_tokens": 272000},
-      "usd_per_minute_of_video_watched": 0.40,
+      "usd_per_million_tokens": {
+        "input": 8.0,
+        "cached": 0.4,
+        "output": 40.0,
+        "long_input": 16.0,
+        "long_cached": 0.8,
+        "long_output": 60.0,
+        "long_from_tokens": 272000
+      },
+      "usd_per_minute_of_video_watched": 0.4,
       "checked": "2026-12-13",
       "note": "About 828 tokens a second of video at 2 frames a second (404 per 768x432 frame, 20 per second of sound). Above 272k input tokens the long rates apply to the whole request. Batch is half price."
+    },
+    "pika-sync-3": {
+      "provider": "sync.",
+      "host": "Pika (api.dev.pika.art)",
+      "endpoint": "pika: sync/sync-3/avatar",
+      "usd_per_second": {
+        "default": 0.1397
+      },
+      "billing": "$8.379 per minute of output; only finished jobs are charged",
+      "checked": "2026-12-13",
+      "note": "STANDARD lip sync after a MAGI-2 moving shot. Talk test 2026-12-13 (car at dawn, 24 s): Astra lips 4/5 (MAGI-2 alone 2/5); Tomas: \"lipsync is very good\". Same Sync 3 as on WaveSpeed, paid from the Pika balance. Fields: video_url, audio_url, sync_mode."
     }
   },
   "retired": {
@@ -124,20 +197,94 @@
     "higgsfield": "Not used since October 2026 (Tomas, 2026-12-13). The motion-guide workflow runs HappyWan on WaveSpeed instead (Tomas, 2026-12-14)."
   },
   "routes": [
-    {"scene": "real-james", "what": "Real James: hook, intro, outro", "model": "clip-library"},
-    {"scene": "graphics", "what": "Chalkboard, charts, captions, quizzes, motion graphics", "model": "hyperframes-code"},
-    {"scene": "presenter", "what": "Presenter speaking our script (not James)", "model": "atmee", "resolution": "720p"},
-    {"scene": "long-talking-take", "what": "One talking take over 15 s", "model": "longcat-video-avatar-1.6", "resolution": "720p"},
-    {"scene": "dialogue", "what": "Short dialogue between two people, our voice lines", "model": "magi-2", "resolution": "1080p"},
-    {"scene": "sung", "what": "Sung shots in song films", "model": "magi-2", "alternative": "atmee"},
-    {"scene": "b-roll", "what": "Scenes without speech: places, actions", "model": "pika-h3-flex", "resolution": "768p"},
-    {"scene": "same-face", "what": "Same character across several silent shots", "model": "pika-reference-to-video", "resolution": "768p"},
-    {"scene": "natural-sound", "what": "Scenes with natural sound: café, street, office", "model": "happyhorse-1.1", "resolution": "720p"},
-    {"scene": "hero", "what": "Opening, thumbnail moment, close-ups that must look real", "model": "happyhorse-1.1", "resolution": "1080p"},
-    {"scene": "story-sequence", "what": "A story scene of several shots with set camera moves and blocking: C++ motion guide + reference pictures", "model": "happywan-pika", "alternative": "pika-h3-flex-reference", "resolution": "480p draft, then 720p", "status": "HappyWan sample 2026-12-14 ($1.50 for 15 s); H3 Flex test ($0.90) 2026-12-14"},
-    {"scene": "long-single-take", "what": "One scene in a single take without cuts, 16 to 45 s", "model": "happywan", "resolution": "1080p", "status": "to test in the pilot"},
-    {"scene": "draft", "what": "Drafts and tests", "model": "pika-h3-flex", "resolution": "480p"},
-    {"scene": "3d-set", "what": "3D sets: studio wall, classroom", "model": "blender-modal"},
-    {"scene": "voice", "what": "Every spoken line", "model": "gemini-tts"}
+    {
+      "scene": "real-james",
+      "what": "Real James: hook, intro, outro",
+      "model": "clip-library"
+    },
+    {
+      "scene": "graphics",
+      "what": "Chalkboard, charts, captions, quizzes, motion graphics",
+      "model": "hyperframes-code"
+    },
+    {
+      "scene": "presenter",
+      "what": "Presenter speaking our script (not James)",
+      "model": "atmee",
+      "resolution": "720p"
+    },
+    {
+      "scene": "long-talking-take",
+      "what": "One talking take over 15 s",
+      "model": "longcat-video-avatar-1.6",
+      "resolution": "720p"
+    },
+    {
+      "scene": "dialogue",
+      "what": "Short dialogue between two people, our voice lines",
+      "model": "magi-2",
+      "resolution": "1080p"
+    },
+    {
+      "scene": "sung",
+      "what": "Sung shots in song films",
+      "model": "magi-2",
+      "alternative": "atmee"
+    },
+    {
+      "scene": "b-roll",
+      "what": "Scenes without speech: places, actions",
+      "model": "pika-h3-flex",
+      "resolution": "768p"
+    },
+    {
+      "scene": "same-face",
+      "what": "Same character across several silent shots",
+      "model": "pika-reference-to-video",
+      "resolution": "768p"
+    },
+    {
+      "scene": "natural-sound",
+      "what": "Scenes with natural sound: café, street, office",
+      "model": "happyhorse-1.1",
+      "resolution": "720p"
+    },
+    {
+      "scene": "hero",
+      "what": "Opening, thumbnail moment, close-ups that must look real",
+      "model": "happyhorse-1.1",
+      "resolution": "1080p"
+    },
+    {
+      "scene": "story-sequence",
+      "what": "A story scene of several shots with set camera moves and blocking: C++ motion guide + reference pictures",
+      "model": "happywan-pika",
+      "alternative": "pika-h3-flex-reference",
+      "resolution": "480p draft, then 720p",
+      "status": "HappyWan sample 2026-12-14 ($1.50 for 15 s); H3 Flex test ($0.90) 2026-12-14"
+    },
+    {
+      "scene": "long-single-take",
+      "what": "One scene in a single take without cuts, 16 to 45 s",
+      "model": "happywan",
+      "resolution": "1080p",
+      "status": "to test in the pilot"
+    },
+    {
+      "scene": "draft",
+      "what": "Drafts and tests",
+      "model": "pika-h3-flex",
+      "resolution": "480p"
+    },
+    {
+      "scene": "3d-set",
+      "what": "3D sets: studio wall, classroom",
+      "model": "blender-modal"
+    },
+    {
+      "scene": "voice",
+      "what": "Every spoken line",
+      "model": "gemini-tts"
+    }
   ]
 }

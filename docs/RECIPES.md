@@ -67,6 +67,9 @@ Pika H3 Flex with our voice and the ACE cue about 2 cents (Pika billed H3 at $0.
   Astra watch every shot at half speed (it sees 2 frames a second) with only its own line, score the lips, and a
   shot that fails gets a fresh take (`max_takes`, best take used). About 11 cents a shot; nothing reaches Tomas
   before every shot passed or ran out of takes.
+- **H3's own lips are not good enough for a line** (v5, three takes per talking shot: lips 2-3 of 5, the mouth open
+  in the silence before the line). Talking shots get Sync 3 on the chosen take (`"lipsync"`), Tomas's route for
+  talking shots; about $0.14 a second. Pika charged H3 Flex its list price from 14 Dec ($0.24 per 4 s clip).
 - Keep a gesture inside its own shot in the guide, with room before the cut: the watch check planned for the end
   of the escalator shot slipped into the close-up.
 - The guide decides the place: HappyWan copies the guide's walls and roof over the reference image. Block the

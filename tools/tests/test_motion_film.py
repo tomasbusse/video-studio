@@ -336,3 +336,84 @@ def test_per_shot_clips_astra_checks_each_shot_and_retakes(setup):
     r, g, b = colour_at(2.0); assert r > 200 and g < 60          # shot 1: red
     r, g, b = colour_at(13.5); assert min(r, g, b) > 200          # shot 4: the second take (white)
     r, g, b = colour_at(10.0); assert b > 200 and r < 60          # shot 3: blue
+
+
+def test_takes_from_an_earlier_run_and_sync_3_on_talking_shots(setup):
+    """The chosen takes of an earlier run are used again (nothing new made or checked); Sync 3 redoes the lips of the
+    talking shots, Astra checks only those, and the better take goes into the film."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data.update(per_shot=True, prompt_header="@Video1 guide. @Image1 Lena. @Image2 station.", voice_to_video=True,
+                takes_from="work/seed/", use_takes={"S1": 3, "S2": 2, "S3": 1, "S4": 1},
+                lipsync={"model": "sync/sync-3/avatar", "price_key": "pika-sync-3", "shots": ["S2", "S4"]})
+    for s in data["shot_list"]:
+        s["prompt"] = s["action"]
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    for name, d in (("S02", 2.9), ("S04", 2.2)):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=d={d}", "-ac", "2", "-ar", "48000",
+                        str(tmp / f"{name}.wav")], check=True)
+        r2.put(f"ep01/voice/{name}.wav", tmp / f"{name}.wav")
+    data["voices"] = [{"id": "S02", "text": "I become a coffee.", "r2": "ep01/voice/S02.wav", "at": 4.5},
+                      {"id": "S04", "text": "Ten minutes.", "r2": "ep01/voice/S04.wav", "at": 12.5}]
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 3}
+    req.write_text(json.dumps(data))
+    ok = {"lips": 3, "lips_notes": "", "words_heard": "", "follows_shot": 4, "looks_like_reference": 4, "looks_real": 4,
+          "text_or_logos": "none", "problems": [], "good_enough": False}
+    seed = {}
+    for shot, take, colour in (("shot1", "_take3", "red"), ("shot2", "_take2", "green"), ("shot3", "", "blue"),
+                               ("shot4", "", "yellow")):
+        seed[f"{shot}{take}_url"] = colour_clip(tmp / f"{shot}.mp4", 4, colour, "864x480").as_uri()
+        seed[f"{shot}{take}_check"] = ok
+    (tmp / "seed.json").write_text(json.dumps(seed)); r2.put("work/seed/state.json", tmp / "seed.json")
+    checked, synced = [], []
+
+    def astra(video, images, text, schema, name, model):
+        checked.append(text)
+        return {**ok, "lips": 5, "good_enough": True}, {"input_tokens": 1, "output_tokens": 1}, 0.15
+
+    def lips(clip, voice):
+        synced.append((round(mf.seconds_of(clip), 2), round(mf.seconds_of(voice), 2)))
+        return colour_clip(tmp / f"sync{len(synced)}.mp4", mf.seconds_of(clip), "white", "864x480").as_uri()
+
+    def never(*a):
+        raise AssertionError("no new take may be made")
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=never, lip_maker=lips, balance=lambda: {"pika": 9.0})
+    assert rep["estimate_usd"]["video"] == pytest.approx(7 * 0.1397, abs=0.01)   # Sync 3 on 4 s + 3 s, no new H3 take
+    assert synced == [(4.0, 4.0), (3.0, 3.0)] and len(checked) == 2
+    assert rep["shot_checks"]["S2"]["used_take"] == "sync" and rep["shot_checks"]["S1"]["used_take"] == 3
+    film = r2._p(rep["r2"]["film"])
+
+    def colour_at(t):
+        return tuple(subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(film), "-frames:v", "1",
+                                     "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout)
+    assert min(colour_at(6.0)) > 200 and min(colour_at(13.5)) > 200     # S2 and S4: the synced takes (white)
+    r, g, b = colour_at(10.0); assert b > 200 and r < 60                 # S3: its own take (blue)
+
+
+def test_retakes_count_the_shots_still_running(setup):
+    """v5 passed its $2 cap: retakes were allowed without counting the first takes of later shots. Now a retake
+    only starts if every shot still running (and its check) also fits."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    data.update(per_shot=True, prompt_header="@Video1 guide. @Image1 Lena. @Image2 station.", cap_usd=1.66)
+    for s in data["shot_list"]:
+        s["prompt"] = s["action"]
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": True, "max_takes": 3}
+    req.write_text(json.dumps(data))
+    made = []
+
+    def maker(guide, images, prompt, duration):
+        made.append(prompt)
+        return colour_clip(tmp / f"t{len(made)}.mp4", 4, "gray", "864x480").as_uri()
+
+    def astra(video, images, text, schema, name, model):   # S1 fails, the rest pass
+        bad = "S1" in text
+        return {"lips": 5, "lips_notes": "", "words_heard": "", "follows_shot": 2 if bad else 4, "looks_like_reference": 4,
+                "looks_real": 4, "text_or_logos": "none", "problems": [], "good_enough": not bad}, {}, 0.05
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
+    assert rep["estimate_usd"]["total"] == pytest.approx(4 * (0.24 + mf.ASTRA_SHOT_CHECK_USD))
+    assert len(made) == 4 and "shot1: no take 2, it would pass the cap" in rep["problems"]
