@@ -469,9 +469,10 @@ def dialogue_track(lines, total, out):
     return Path(out)
 
 
-def mix_film(film, out, total, dialogue=None, music=None):
-    """The film's picture with our sound only: the dialogue track and the music bed under it (ducked while
-    someone speaks, faded in and out), at -14 LUFS like the lesson films."""
+def mix_film(film, out, total, dialogue=None, music=None, ambience=None):
+    """The film's picture with our sound only: the dialogue track, the music bed under it (ducked while someone
+    speaks, faded in and out) and an optional ambience bed (the place: rain, footsteps, a hall; never words),
+    at -14 LUFS like the lesson films."""
     m = music or {}
     inputs, parts, n = ["-i", film], [], 1
     if dialogue:
@@ -489,9 +490,23 @@ def mix_film(film, out, total, dialogue=None, music=None):
             parts.append("[m]anull[mx]")
     elif dialogue:
         parts.append("[key]anullsink;[voice]anull[mx]")
-    else:
+    elif not (ambience or {}).get("local"):
         raise ValueError("nothing to mix")
-    parts.append(f"[mx]apad=whole_dur={total},atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    a = ambience or {}
+    if a.get("local"):
+        inputs += ["-i", a["local"]]
+        st = float(a.get("start", 0))
+        parts.append(f"[{n}:a]atrim={st}:{st + total},asetpts=N/SR/TB,aresample=48000,aformat=channel_layouts=stereo,"
+                     f"volume={a.get('db', -18)}dB,afade=t=in:d=0.3,afade=t=out:st={round(total - 0.6, 3)}:d=0.6[amb]")
+        n += 1
+        if parts and any(x.endswith("[mx]") for x in parts):
+            parts.append("[mx][amb]amix=inputs=2:normalize=0:duration=longest[mx2]")
+        else:
+            parts.append("[amb]anull[mx2]")
+        parts.append("[mx2]anull[mixed]")
+    else:
+        parts.append("[mx]anull[mixed]")
+    parts.append(f"[mixed]apad=whole_dur={total},atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     ff(*inputs, "-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[a]", "-c:v", "copy",
        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out)
     return Path(out)
@@ -883,6 +898,11 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     if lines:
         dialogue = dialogue_track(lines, duration, out / "dialogue.wav")
         r2mod.put(out_r2 + "dialogue.wav", dialogue, "audio/wav"); report["r2"]["dialogue"] = out_r2 + "dialogue.wav"
+    ambience = None   # the place's own sound (rain, footsteps, a hall), under everything, never words
+    if req.get("ambience"):
+        ambience = dict(req["ambience"])
+        ambience["local"] = str(out / ("ambience" + Path(ambience["r2"]).suffix))
+        r2mod.get(ambience["r2"], ambience["local"])
     music = None
     if req.get("music"):
         music = dict(req["music"])
@@ -1126,8 +1146,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         submit("video", guide, prompt, duration, audio)
         video_url = finish("video", guide, prompt, duration, gsec)
         download(video_url, raw)
-    if dialogue or music:   # our own sound only: the lines and the music (the model's sound is dropped)
-        mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music)
+    if dialogue or music or ambience:   # our own sound only: lines, music, the place (the model's sound is dropped)
+        mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music, ambience)
     elif v.get("generate_audio", True):
         raw.replace(film)
     else:   # a silent film: the model's own sound (and any invented speech) is taken off

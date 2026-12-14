@@ -70,6 +70,10 @@ Pika H3 Flex with our voice and the ACE cue about 2 cents (Pika billed H3 at $0.
 - **H3's own lips are not good enough for a line** (v5, three takes per talking shot: lips 2-3 of 5, the mouth open
   in the silence before the line). Talking shots get Sync 3 on the chosen take (`"lipsync"`), Tomas's route for
   talking shots; about $0.14 a second. Pika charged H3 Flex its list price from 14 Dec ($0.24 per 4 s clip).
+- **The place has a sound** (`"ambience"`): a station, street or room bed under everything, never with words
+  (Astra on v5: "only music, no rain, footsteps or crowd"). The Mind the Gap station bed is Freesound 256626
+  (Euston, CC0), already in London Life's sources. Put no open umbrella in a guide or a prompt for an indoor scene:
+  H3 carried the guide's outdoor umbrellas inside.
 - Keep a gesture inside its own shot in the guide, with room before the cut: the watch check planned for the end
   of the escalator shot slipped into the close-up.
 - The guide decides the place: HappyWan copies the guide's walls and roof over the reference image. Block the

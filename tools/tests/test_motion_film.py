@@ -417,3 +417,17 @@ def test_retakes_count_the_shots_still_running(setup):
     rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=maker, balance=lambda: {"pika": 9.0})
     assert rep["estimate_usd"]["total"] == pytest.approx(4 * (0.24 + mf.ASTRA_SHOT_CHECK_USD))
     assert len(made) == 4 and "shot1: no take 2, it would pass the cap" in rep["problems"]
+
+
+def test_ambience_bed_under_lines_and_music(tmp_path):
+    film = colour_clip(tmp_path / "film.mp4", 5, "green", "320x180")
+    for name, src in (("voice.wav", "sine=f=300:d=5"), ("music.mp3", "sine=f=600:d=8"), ("rain.wav", "anoisesrc=d=8:c=pink")):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", src, "-ac", "2", "-ar", "48000",
+                        str(tmp_path / name)], check=True)
+    out = mf.mix_film(film, tmp_path / "all.mp4", 5.0, tmp_path / "voice.wav", {"local": str(tmp_path / "music.mp3")},
+                      {"local": str(tmp_path / "rain.wav"), "db": -18})
+    only = mf.mix_film(film, tmp_path / "amb.mp4", 5.0, None, None, {"local": str(tmp_path / "rain.wav")})
+    for f in (out, only):
+        streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(f)],
+                                 capture_output=True, text=True).stdout.split()
+        assert streams == ["video", "audio"] and abs(mf.seconds_of(f) - 5.0) < 0.1

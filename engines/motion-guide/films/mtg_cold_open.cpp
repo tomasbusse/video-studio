@@ -4,7 +4,7 @@
 //   S1 0-4 s    wide, handheld, inside the station; tilts down from the arched glass entrance as Lena runs in
 //   S2 4-8 s    close tracking shot (head and shoulders), backwards in front of Lena; phone at her ear, she talks
 //               (lines go in close-ups only: the lips follow our voice only there, Tomas 2026-12-14)
-//   S3 8-12 s   side-on medium, the camera pans with her up the escalator; she passes people, checks her watch
+//   S3 8-12 s   side-on medium from the left, the camera pans with her up the escalator; she checks her watch
 //   S4 12-15 s  close-up at the top, camera almost still; she stops for a breath and looks up past the camera
 //
 // The world: the entrance glass is the plane z = 0 (outside is z < 0), the concourse runs along +z under an arched
@@ -17,7 +17,7 @@ using namespace mg;
 static const std::vector<Shot> SHOTS = {
     {"S01 wide: Lena runs in from the rain", 0.0, 4.0},
     {"S02 close tracking shot: Lena on the phone", 4.0, 8.0},
-    {"S03 side-on medium: up the escalator", 8.0, 12.0},
+    {"S03 side-on medium from the left: up the escalator", 8.0, 12.0},
     {"S04 close-up: top of the escalator, she looks up", 12.0, 15.0},
 };
 
@@ -200,21 +200,22 @@ static std::vector<Walker> make_crowd() {
         w.look = commuter_look(seed, 0);   // inside nobody carries an open umbrella (the first film had them)
         if (ok(w)) out.push_back(w);
     }
-    // outside in the rain, open umbrellas, walking along the glass
+    // outside in the rain, walking along the glass: umbrellas closed (v5: the model carried the guide's open ones
+    // indoors, so the guide shows none)
     for (int i = 0; i < 9; i++) {
         Walker w;
         double dirx = (i % 2) ? 1 : -1;
         w.v = V3(dirx * (1.0 + rnd() * 0.4), 0, 0);
         w.p0 = V3(-dirx * (14 - rnd() * 6) - w.v.x * 3, 0, -1.6 - rnd() * 3.4);
         w.height = 1.65 + rnd() * 0.25; w.stride_len = 1.4;
-        w.look = commuter_look(seed, 2);
+        w.look = commuter_look(seed, 1);
         bool clear = true;
         for (double t = 0; t < 1.2; t += 0.1) { V3 d = lena_pose(t).pos - (w.p0 + w.v * t); d.y = 0; if (len(d) < 1.0) clear = false; }
         if (clear) out.push_back(w);
     }
-    // on the escalator: people standing on the right, carried up by the steps (z given at t = 12 s);
-    // Lena passes the first at about 9.9 s, so she is clear when she checks her watch
-    for (double z12 : {29.6, 33.0}) {
+    // on the escalator: nobody near Lena. A rider standing still while the camera follows her slides down the
+    // frame, and the model read it as a down escalator (v5); one rider far ahead, near the top, stays.
+    for (double z12 : {36.2}) {
         Walker w;
         w.p0 = V3(ESC_X + 0.32, 0, z12 - ESC_SPEED_Z * 12.0);
         w.v = V3(0, 0, ESC_SPEED_Z); w.on_escalator = true; w.height = 1.65 + rnd() * 0.25; w.stride_len = 1;
@@ -231,11 +232,11 @@ static Camera camera_at(double t, int s) {
     Camera c;
     double hx = wobble(t, 1.0), hy = wobble(t, 2.0), hz = wobble(t, 3.0);
     if (s == 0) {          // S1: handheld wide, tilts down from the arched glass to the doors, pans to follow her in
-        c.lens_mm = 24;
+        c.lens_mm = 32;   // 24 mm left her tiny for the first seconds (v5)
         c.pos = V3(2.6 + 0.04 * hx, 1.65 + 0.03 * hy, 12.6 + 0.03 * hz);
         V3 arch(-1.4, 7.8, 0.5), doors(-1.4, 1.9, 0.5), her = at(LENA_S1, t) + V3(0, 1.3, 0);
         V3 follow = mix(doors, her, 0.92 * smooth((t - 0.9) / 2.6));
-        c.target = mix(arch, follow, smooth(t / 1.1)) + V3(0.08 * hz, 0.06 * hx, 0);
+        c.target = mix(arch, follow, smooth(t / 0.7)) + V3(0.08 * hz, 0.06 * hx, 0);
         c.roll = deg(1.2) * hy;
     } else if (s == 1) {   // S2: close tracking shot backwards in front of her (head and shoulders), slight handheld
         // 85 mm: at 50 mm and 1.9 m the frame ran from her waist up, and the model framed it even wider (v5)
@@ -244,10 +245,10 @@ static Camera camera_at(double t, int s) {
         c.pos = V3(her.x + 0.12 + 0.02 * hx, 1.58 + 0.015 * hy, her.z + 1.9);
         c.target = her + V3(0.02 * hz, 1.52, 0);
         c.roll = deg(0.8) * hx;
-    } else if (s == 2) {   // S3: side-on from the right, pans up with her
-        c.lens_mm = 50;
+    } else if (s == 2) {   // S3: side-on from the LEFT (her watch side), pans up with her
+        c.lens_mm = 40;   // high enough to look over the left balustrade
         Pose p = lena_pose(t);
-        c.pos = V3(2.6 + 0.02 * hx, 1.9 + 0.45 * p.pos.y, 29.2);
+        c.pos = V3(ESC_X - 3.1 + 0.02 * hx, 2.35 + 0.9 * p.pos.y, 29.2);
         c.target = p.pos + V3(0, 1.15, 0.25) + V3(0.03 * hz, 0.03 * hy, 0);
         c.roll = deg(0.4) * hy;
     } else {               // S4: close-up, almost still, a slow push in

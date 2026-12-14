@@ -1,17 +1,13 @@
 {
   "slug": "mtg-ep01-cold-open-v6",
-  "what": "The two talking shots remade (Tomas's pick on 14 Dec after v5 + Sync 3): S2 as a real head-and-shoulders tracking shot (guide now 85 mm; v5 came out waist-up), its line starting at the cut (v5's mouth was open in the silent half second before it); S4 as a still close-up (v5's Lena walked towards the camera), its line earlier so 'fifteen' ends before the last frame. Sync 3 on both, Astra checks both. S1 and S3 are v5's takes (nothing paid again).",
+  "what": "All four scenes remade (Tomas chose \"Fix all four scenes\", 14 Dec 19:10Z, after v5 + Sync 3 and Astra's scene check). S1: no open umbrellas anywhere in the guide or prompt (v5 had them indoors), 32 mm so Lena is bigger. S2: real head-and-shoulders tracking shot (85 mm), line from the cut. S3: from the left (her watch side), no rider beside her (a standing rider slid down the frame and it read as a down escalator), blank walls, no signs. S4: still close-up, she already stands, line earlier. Sync 3 on S2 and S4. A station sound bed under everything, music lower. Astra checks every scene. Cap $3.50.",
   "film": "engines/motion-guide/films/mtg_cold_open.cpp",
-  "cap_usd": 2.5,
-  "dry_run": true,
+  "cap_usd": 3.5,
+  "dry_run": false,
   "out_r2": "work/mtg-ep01-cold-open-v6/",
   "per_shot": true,
-  "takes_from": "work/mtg-ep01-cold-open-v5-sync/",
   "take_tag": "v6",
-  "use_takes": {
-    "S1": 3,
-    "S3": 1
-  },
+  "use_takes": {},
   "lipsync": {
     "model": "sync/sync-3/avatar",
     "price_key": "pika-sync-3",
@@ -34,7 +30,7 @@
     "model": "gpt-6.3-astra",
     "write_prompt": false,
     "check_shots": true,
-    "max_takes": 1,
+    "max_takes": 2,
     "check_speed": 0.5,
     "review": true,
     "review_with": "gemini",
@@ -84,11 +80,17 @@
   "voice_to_video": true,
   "music": {
     "r2": "work/mtg-ep01-cold-open-v3/music/cold-open.mp3",
-    "db": -12,
+    "db": -16,
     "start": 0,
     "fade_in": 0.3,
     "fade_out": 1.2,
     "made_with": "ACE Music (episode 1's cold-open cue e7dd60, 13 Dec 2026)"
+  },
+  "ambience": {
+    "r2": "work/mtg-ep01-cold-open-v6/sound/station-bed.wav",
+    "db": 6,
+    "start": 0,
+    "made_with": "Freesound 256626 'EustonStation_ST.wav' (CC0), seconds 54-70, from ~/apps/london-life/art/sources/audio/raw/fs256626.mp3; -35 LUFS raw, so +6 dB"
   },
   "shot_list": [
     {
@@ -96,9 +98,9 @@
       "start": 0,
       "end": 4,
       "frame": "wide",
-      "camera": "24 mm, handheld, opens on the arched glass entrance and tilts down to the doors, then pans left to follow Lena",
-      "action": "Rain pours outside. Lena in her mustard coat runs in through the doors and hurries diagonally towards camera left, shaking the rain out of her hair without slowing down. Open umbrellas only outside.",
-      "prompt": "One 4-second shot, no cuts. Wide, 24 mm, handheld. It opens on the tall arched glass entrance with rain outside, then tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain from her hair; the camera pans to follow her. Outside in the rain people hold open dark umbrellas; inside the station every umbrella is closed."
+      "camera": "32 mm, handheld, opens high on the arched glass entrance and tilts down quickly to the doors, then pans left to follow Lena",
+      "action": "Rain streams down the glass outside. Lena in her mustard coat runs in through the doors and hurries diagonally towards camera left, shaking the rain out of her wet hair with one hand.",
+      "prompt": "One 4-second shot, no cuts. Wide, 32 mm, handheld. It opens high on the tall arched glass entrance with rain streaming down outside, then quickly tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain out of her wet hair with one hand; the camera pans to follow her. Commuters inside walk with their hands free or holding bags and coffee."
     },
     {
       "shot": "S2",
@@ -114,9 +116,9 @@
       "start": 8,
       "end": 12,
       "frame": "medium",
-      "camera": "50 mm, side-on from the right, pans and tilts up with her",
-      "action": "Lena walks up the left side of a long moving escalator, overtaking a man standing on the right; at about 10 s she raises her left wrist, checks her watch for a second, then looks ahead.",
-      "prompt": "One 4-second shot, no cuts. Side-on medium, 50 mm, from the right; the camera pans and tilts up with her. Lena walks quickly up the left side of a long moving escalator, stepping up the steps and overtaking a man standing still on the right. At about 2 s she raises her left wrist to chest height, looks down at her watch for a second, then looks ahead again."
+      "camera": "40 mm, side-on from the left of the escalator and a little above her, pans and tilts up with her",
+      "action": "Lena walks quickly up the left side of a long escalator that carries her upwards; at about 2 s she raises her left wrist towards the camera, checks her watch for a second, then looks ahead. Blank walls behind her: no signs or writing.",
+      "prompt": "One 4-second shot, no cuts. Medium shot, 40 mm, side-on from the left of the escalator and a little above her; the camera pans and tilts up with her. Lena walks quickly up the left side of a long escalator that carries her upwards, climbing the moving steps. At about 2 s she raises her left wrist towards the camera, looks down at her watch for a second, then looks ahead again. The walls and panels behind her are plain and blank, with no signs and no writing anywhere."
     },
     {
       "shot": "S4",
