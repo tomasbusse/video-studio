@@ -6,7 +6,7 @@ reference-to-video as `Video 1`, with reference pictures as `Image 1, 2 ...`, so
 where the camera goes and when it cuts. Fixing a shot here costs nothing; fixing it in the video model costs money.
 
 Idea from Chase AI's video "GPT 6.3 Astra + C++ = Disgustingly Good AI Videos" (14 Dec 2026; starter kit
-`cth9191/cpp-motion-guide`, MIT). This code is our own. No Higgsfield: HappyWan runs on WaveSpeed.
+`cth9191/cpp-motion-guide`, MIT). This code is our own. No Higgsfield: HappyWan runs on Pika or WaveSpeed.
 
 - `guide.h`: the renderer (header only, C++17, no libraries, no GPU): boxes, beams, spheres, cones, people with a
   face side (so the model reads where they look), keyframed paths, a lens in mm, handheld wobble, near-plane

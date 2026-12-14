@@ -336,17 +336,17 @@ REVIEW_SCHEMA = {
             "type": "object", "additionalProperties": False,
             "required": ["shot", "start", "end", "follows_guide", "looks_real", "problems", "redo"],
             "properties": {"shot": {"type": "string"}, "start": {"type": "number"}, "end": {"type": "number"},
-                           "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5},
-                           "looks_real": {"type": "integer", "minimum": 1, "maximum": 5},
+                           "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5, "description": "1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
+                           "looks_real": {"type": "integer", "minimum": 1, "maximum": 5, "description": "1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
                            "problems": {"type": "array", "items": {"type": "string"}},
                            "redo": {"type": "boolean"}}}},
         "character_consistency": {"type": "integer", "minimum": 1, "maximum": 5,
-                                  "description": "Is the main character the same person, in the same clothes, in every shot?"},
-        "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5},
-        "looks_real": {"type": "integer", "minimum": 1, "maximum": 5},
+                                  "description": "Is the main character the same person, in the same clothes, in every shot? 1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
+        "follows_guide": {"type": "integer", "minimum": 1, "maximum": 5, "description": "1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
+        "looks_real": {"type": "integer", "minimum": 1, "maximum": 5, "description": "1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
         "sound": {"type": "string", "description": "What you hear, and whether anyone speaks or music plays."},
         "text_or_logos": {"type": "string", "description": "Any readable text, sign or logo, with its time; or none."},
-        "overall": {"type": "integer", "minimum": 1, "maximum": 5},
+        "overall": {"type": "integer", "minimum": 1, "maximum": 5, "description": "1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent"},
         "good_enough_for_a_paying_learner": {"type": "boolean"},
         "fix_first": {"type": "array", "items": {"type": "string"},
                       "description": "The most useful fixes, in order, each with the shot and what to change."},
@@ -364,7 +364,9 @@ Shot list:
 Judge the RIGHT side strictly, shot by shot: does it follow the guide (cuts at the right times, framing, camera move,
 where people are and which way they walk), does it look like real film, is the main character the same person in
 every shot and like her reference picture, is there any readable text or logo, does anyone speak, is there music.
-Times are seconds from the start. We only use what is good enough for a paying learner."""
+Times are seconds from the start. Scores: 1 = unusable, 2 = poor, 3 = usable with fixes, 4 = good, 5 = excellent; a score must agree with your notes
+(the first sample's review gave 1 everywhere while its notes praised the same shots). We only use what is good enough
+for a paying learner. Invented background speech counts as a problem: learners must not hear made-up English."""
 
 
 def _image_part(path):

@@ -76,7 +76,7 @@ def test_dry_run_pays_nothing_and_finds_keys(setup):
     assert calls == [] and rep["costs"] == [] and rep["spent_usd"] == 0
     assert "films/mind-the-gap-ep01/final.mp4" in rep["found_in_r2"]
     assert rep["guide"]["seconds"] == pytest.approx(15, abs=0.2) and len(rep["guide"]["shots"]) == 4
-    assert rep["estimate_usd"]["video"] == pytest.approx(30 * 0.0475)
+    assert rep["estimate_usd"]["video"] == pytest.approx(30 * mf.video_price_per_second("happywan-pika", "480p"))
     assert r2.exists("work/mtg-ep01-cold-open-motion/guide.mp4")
 
 

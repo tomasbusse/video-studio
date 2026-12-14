@@ -39,12 +39,27 @@ Work down this order and stop at the first that fits:
 2. **Code graphics** in HyperFrames (free): chalkboard, charts, captions, quizzes.
 3. **Cheap generated clips:** Pika H3 Flex for scenes without speech, Atmee for a presenter, MAGI-2 for dialogue.
 4. **Premium only where it shows:** HappyHorse 1.1 for natural sound and hero shots, HappyWan for a long single
-   take (still to be tested).
+   take or a story sequence (see the motion guide below).
 
 `models.json` → `routes` holds the exact model and resolution for each kind of scene.
 
 Example: a 3-minute lesson film with 20 s of James, 60 s of presenter, 70 s of graphics, 20 s of B-roll and two
 5 s hero shots costs about $4 in clips. Target: under $5.
+
+### Story sequences: the motion guide (route `story-sequence`)
+
+For a run of story shots with the same people (a cold open, a scene in a series), block it first as a grey box in
+C++ (`engines/motion-guide`) and give that to HappyWan reference-to-video with frames of the characters. First
+sample, Mind the Gap cold open, 2026-12-14: 4 shots in one 15 s take for $1.89 in all, Lena kept her look and the
+camera moves followed the guide.
+
+- The guide decides the place: HappyWan copies the guide's walls and roof over the reference image. Block the
+  real architecture (arches, stairs) in the guide.
+- Hosts bill the guide's seconds too: a 15 s film with a 15 s guide is 30 billed seconds.
+- HappyWan invents background speech. Turn the sound off or strip the voices and lay our own bed and voice.
+- Check left and right in the guide (which hand holds the phone) and that props make sense in the place
+  (no open umbrellas indoors).
+- Draft at 480p; re-take one weak shot alone rather than the whole sequence.
 
 ## Before paying
 

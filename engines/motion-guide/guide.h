@@ -137,7 +137,8 @@ struct Look {
 inline void person(World& w, const Pose& p, const Look& k) {
     const V3 up(0, 1, 0);
     V3 fwd(std::sin(p.yaw), 0, std::cos(p.yaw));
-    V3 right = norm(cross(up, fwd));   // for fwd = +z this is +x
+    V3 right = norm(cross(fwd, up));   // the person's own right: facing +z (towards a camera looking -z) it is -x,
+                                       // the viewer's left. (Before 2026-12-14 this was mirrored: Lena held the phone to her left ear.)
     double s = p.height / 1.72;
     auto L = [&](double x, double y, double z) { return p.pos + right * (x * s) + up * (y * s) + fwd * (z * s); };
     double ph = 2 * PI * p.stride, sw = p.swing;
@@ -191,7 +192,7 @@ inline void person(World& w, const Pose& p, const Look& k) {
     if (k.long_hair)                                                        // hair to the shoulders
         w.box(hc - look * (r * 0.55) - head_up * (r * 0.9), side, head_up, look, r * 1.0, r * 0.95, r * 0.45, k.hair);
     w.beam(Lb(0, 1.44, 0), Lb(0, 1.52, 0), 0.08 * s, k.skin);   // neck
-    if (k.bag) w.box(Lb(0.3, 1.0, -0.02), right, up, fwd, 0.05 * s, 0.14 * s, 0.17 * s, k.bag_col);
+    if (k.bag) w.box(Lb(-0.3, 1.0, -0.02), right, up, fwd, 0.05 * s, 0.14 * s, 0.17 * s, k.bag_col);   // on the left shoulder
     if (k.umbrella == 1) w.beam(Lb(-0.32, 0.25, 0.05), Lb(-0.3, 1.0, 0.05), 0.04 * s, k.umbrella_col);
     if (k.umbrella == 2) {
         w.beam(Lb(0.2, 1.25, 0.1), Lb(0.05, 2.05, 0.05), 0.025 * s, k.umbrella_col);
