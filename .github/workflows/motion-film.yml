@@ -41,8 +41,17 @@ jobs:
           if [ -n "$INPUT" ]; then files="$INPUT"
           else
             base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base="HEAD~1"
-            files="$(git diff --name-only --diff-filter=AM "$base" HEAD -- ':(glob)requests/motion-film/*.json' | tr '\n' ' ')"
+            # only requests changed by this branch's own commits: a merge brings other branches' requests, and they
+            # must not run (and pay) here too (14 Dec: the music video branch merged v6 and v6 ran there again)
+            files="$(git log --first-parent --no-merges --diff-filter=AM --name-only --format= "$base..HEAD" \
+                     -- ':(glob)requests/motion-film/*.json' | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done | tr '\n' ' ')"
           fi
+          keep=""
+          for f in $files; do   # a request that names its branch runs only there
+            b="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('branch', ''))" "$f")"
+            if [ -n "$b" ] && [ "$b" != "$GITHUB_REF_NAME" ]; then echo "skip $f: it belongs to $b"; else keep="$keep $f"; fi
+          done
+          files="$(echo $keep)"
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "Requests: ${files:-none}"
 
