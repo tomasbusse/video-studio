@@ -20,8 +20,8 @@ The workflow (idea from Chase AI's "GPT 6.3 Astra + C++" video, 14 Dec 2026; no 
      and check each scene")
 Per-shot mode ("per_shot": true, the request gives "prompt_header" and a "prompt" per shot): every shot is its own
 clip (at least video.shortest_clip seconds), only a shot with a line (or a sung window) gets it as @Audio1, every
-other shot is told that nobody speaks; with astra.check_shots Astra watches each shot at half speed with its own line, and a shot that
-fails gets a fresh take (astra.max_takes). The clips are cut to length and joined exactly on the guide's cuts.
+other shot is told that nobody speaks; with astra.check_shots (true, or a list of shots such as ["S2"]) Astra watches each
+(listed) shot at half speed with its own line, and a shot that fails gets a fresh take (astra.max_takes). The clips are cut to length and joined exactly on the guide's cuts.
 "takes_from" + "use_takes" ({"S2": 2}) use an earlier run's takes and checks again (nothing paid twice); "lipsync"
 ({"model": "sync/sync-3/avatar", "shots": ["S2"]}) has Sync 3 redo the lips of those shots to our line, then Astra
 checks them. A retake or lip sync only starts if it fits the cap with every shot still running counted.
@@ -911,10 +911,16 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     review_with = req.get("astra", {}).get("review_with", "astra")
     est_review = (0.02 if review_with == "gemini" else astra_estimate(duration, astra_model))
     est_checks = 0   # Astra's check of each new shot and of each synced shot (paid whether or not the film is reviewed)
-    if per_shot and req.get("astra", {}).get("check_shots"):
+    cs = req.get("astra", {}).get("check_shots")
+
+    def checks(shot):   # check_shots: true = Astra checks every shot, or a list of the shots it checks (["S2"])
+        return shot in cs if isinstance(cs, list) else bool(cs)
+
+    if per_shot and cs:
         unchecked = set(lips_cfg.get("shots", [])) if not req["astra"].get("check_before_sync", True) else set()
         est_checks = ASTRA_SHOT_CHECK_USD * (len([x for x in req["shot_list"] if x["shot"] not in use_takes
-                                                  and x["shot"] not in unchecked]) + len(lips_cfg.get("shots", [])))
+                                                  and x["shot"] not in unchecked and checks(x["shot"])]) +
+                                             len([x for x in lips_cfg.get("shots", []) if checks(x)]))
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) and not per_shot else 0) + \
                 (est_review if req.get("astra", {}).get("review", True) else 0) + est_checks
     est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
@@ -1090,7 +1096,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             if not c["use"]:
                 submit(c["name"], c["guide"], c["prompt"], c["seconds"], c["audio"])
         a_cfg = req.get("astra", {})
-        check, max_takes = bool(a_cfg.get("check_shots")), int(a_cfg.get("max_takes", 1))
+        max_takes = int(a_cfg.get("max_takes", 1))
         speed = float(a_cfg.get("check_speed", 0.5))
         refs_named = "; ".join(f"Image {i}: {r['defines']}" for i, r in enumerate(refs, 1))
         report["shot_checks"] = {}
@@ -1098,13 +1104,13 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         # because retakes were allowed without counting the shots still running)
         no_pre_check = set(lips_cfg.get("shots", [])) if not a_cfg.get("check_before_sync", True) else set()
         reserve = {c["name"]: video_estimate(c["seconds"], c["seconds"], model_key, res) +
-                   (ASTRA_SHOT_CHECK_USD if check and s_["shot"] not in no_pre_check else 0)
+                   (ASTRA_SHOT_CHECK_USD if checks(s_["shot"]) and s_["shot"] not in no_pre_check else 0)
                    for c, (s_, _, _) in zip(clips, shots_todo) if not c["use"]}
         for c, (s_, _, _) in zip(clips, shots_todo):   # Sync 3 and its check, still to come
             if s_["shot"] in lips_cfg.get("shots", []) and c["audio"]:
                 reserve[c["name"] + "_sync"] = (math.ceil(c["length"] - 1e-6) *
                     float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"]) +
-                    (ASTRA_SHOT_CHECK_USD if check else 0))
+                    (ASTRA_SHOT_CHECK_USD if checks(s_["shot"]) else 0))
 
         def check_shot(s_, c, name, clip, audio):
             if audio:
@@ -1128,7 +1134,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
 
         def lip_sync(s_, c, base):
             """Sync 3 redoes only the mouth of the chosen take to our line (Tomas's route for talking shots)."""
-            name = f"{c['name']}_sync"
+            name, check = f"{c['name']}_sync", checks(s_["shot"])
             reserve.pop(name, None)   # counted below instead
             secs = math.ceil(c["length"] - 1e-6)
             price = float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"])
@@ -1178,12 +1184,13 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             return t
 
         for c, (s_, body, mine) in zip(clips, shots_todo):
-            takes = []
+            takes, check = [], checks(s_["shot"])
             first = c["use"] or 1
             for k in range(first, (first if c["use"] else max(1, max_takes)) + 1):
                 name = c["name"] if k == 1 else f"{c['name']}_take{k}"
+                # no check before Sync 3 when check_before_sync is false (an earlier run's saved check still counts)
                 skip_check = (s_["shot"] in lips_cfg.get("shots", []) and not a_cfg.get("check_before_sync", True)
-                              and not c["use"])
+                              and state.get(f"{name}_check") is None)
                 prompt_k = c["prompt"]
                 if k > 1:   # a fresh take, with the fault Astra found named in the prompt
                     prompt_k += "\n\n" + (RETAKE_LIPS if c["audio"] else RETAKE_SILENT)
@@ -1293,6 +1300,10 @@ def main(argv):
     if not argv or argv[0].startswith("-"):
         raise SystemExit(__doc__)
     out = argv[argv.index("--out") + 1] if "--out" in argv else tempfile.mkdtemp(prefix="motion-")
+    if json.loads(Path(argv[0]).read_text()).get("kind") == "lip-fix":   # only the lips of a finished film (lip_fix.py)
+        import lip_fix
+        lip_fix.run(argv[0], out, dry_run="--dry-run" in argv)
+        return
     run(argv[0], out, dry_run="--dry-run" in argv)
 
 

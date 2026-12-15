@@ -1,5 +1,5 @@
 """motion_film.py without the network: a fake R2, a fake Astra and a fake HappyWan (a local file)."""
-import json, re, shutil, subprocess, sys
+import json, math, re, shutil, subprocess, sys
 from pathlib import Path
 
 import pytest
@@ -527,3 +527,55 @@ def test_a_second_run_counts_the_first_runs_costs(setup):
     film = colour_clip(tmp / "film.mp4", 15, "green", "854x480")
     rep = mf.run(req, tmp / "out", r2mod=r2, video_maker=lambda *a: film.as_uri(), balance=lambda: {"pika": 9.0})
     assert rep["spent_usd"] == pytest.approx(0.38) and all(c.get("earlier_run") for c in rep["costs"])
+
+
+def test_music_video_lips_fixed_with_sync_3_on_the_sung_close_up_only(setup):
+    """The music video's fix (Tomas, 15 Dec: "the scenes are great the lip sync is not"): every take of the earlier
+    run is kept, Sync 3 redoes only the sung close-up to the singer's vocal over the whole shot, and Astra checks only
+    that synced shot (no check before the sync, none of the other shots)."""
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika",
+                         generate_audio=False)
+    data["shot_list"][1]["frame"] = "close tracking shot"
+    s2 = data["shot_list"][1]
+    a, b = float(s2["start"]), float(s2["end"])
+    data.update(per_shot=True, prompt_header="@Video1 guide. @Image1 Theo. @Image2 the place.", voices=[],
+                takes_from="work/seed/", use_takes={"S1": 1, "S2": 1, "S3": 1, "S4": 1},
+                lipsync={"model": "sync/sync-3/avatar", "price_key": "pika-sync-3", "shots": ["S2"]})
+    for s in data["shot_list"]:
+        s["prompt"] = s["action"]
+    for name, src in (("vocal.mp3", "sine=f=300:d=40"), ("song.wav", "sine=f=500:d=40")):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", src, "-ac", "2", str(tmp / name)], check=True)
+        r2.put(f"mv/{name}", tmp / name)
+    data["sing"] = {"r2": "mv/vocal.mp3", "start": 10.0, "windows": [{"shot": "S2", "from": a, "to": b, "text": "la la"}]}
+    data["music"] = {"r2": "mv/song.wav", "start": 10.0, "db": 0, "fade_in": 0.02, "fade_out": 0.05}
+    data["astra"] = {"write_prompt": False, "review": False, "check_shots": ["S2"], "check_before_sync": False}
+    req.write_text(json.dumps(data))
+    seed = {f"shot{n}_url": colour_clip(tmp / f"shot{n}.mp4", 4, "gray", "864x480").as_uri() for n in range(1, 5)}
+    (tmp / "seed.json").write_text(json.dumps(seed)); r2.put("work/seed/state.json", tmp / "seed.json")
+    checked, synced = [], []
+
+    def astra(video, images, text, schema, name, model):
+        checked.append(name)
+        return {"lips": 4, "lips_notes": "", "words_heard": "la la", "follows_shot": 4, "looks_like_reference": 4,
+                "looks_real": 4, "text_or_logos": "none", "problems": [], "good_enough": True}, {}, 0.15
+
+    def lips(clip, voice):
+        synced.append((round(mf.seconds_of(clip), 2), level(voice, 0.2), level(voice, b - a - 0.5)))
+        return colour_clip(tmp / "sync.mp4", mf.seconds_of(clip), "white", "864x480").as_uri()
+
+    def never(*a_):
+        raise AssertionError("no new take may be made")
+
+    rep = mf.run(req, tmp / "out", r2mod=r2, astra=astra, video_maker=never, lip_maker=lips, balance=lambda: {"pika": 9.0})
+    secs = math.ceil(b - a - 1e-6)
+    assert rep["estimate_usd"]["total"] == pytest.approx(secs * 0.1397 + mf.ASTRA_SHOT_CHECK_USD, abs=0.01)
+    assert len(synced) == 1 and synced[0][0] == pytest.approx(b - a, abs=0.05)
+    assert synced[0][1] > -40 and synced[0][2] > -40        # the vocal is there from the cut to the end of the shot
+    assert checked == ["shot_check"] and rep["shot_checks"]["S2"]["used_take"] == "sync"
+    assert rep["shot_checks"]["S1"]["used_take"] == 1 and "lips" not in rep["shot_checks"]["S1"]["takes"][0]
+    film = r2._p(rep["r2"]["film"])
+    px = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str((a + b) / 2), "-i", str(film), "-frames:v", "1",
+                         "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    assert min(px) > 200                                     # S2 is the synced take (white)

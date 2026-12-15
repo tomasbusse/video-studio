@@ -1,0 +1,51 @@
+{
+  "kind": "lip-fix",
+  "slug": "mv-weekend-p1-lips",
+  "what": "Music video \"I've Been Waiting for the Weekend\", part 1: the scenes stay exactly as they are; only the sung close-up (S4) gets new lips from Sync 3, to the singer's own voice over the whole shot, and Astra checks it (Tomas, 15 Dec 2026: \"The scenes are great the lip sync is not.\").",
+  "base_report": "reports/motion-film/mv-weekend-p1.json",
+  "out_r2": "work/mv-weekend/p1-lips/",
+  "cap_usd": 1.2,
+  "dry_run": true,
+  "vocal": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 0.293
+  },
+  "lipsync": {
+    "model": "sync/sync-3/avatar",
+    "price_key": "pika-sync-3"
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "check": true,
+    "check_speed": 0.5
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "office-night",
+      "defines": "a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/office-night.png"
+      }
+    }
+  ],
+  "fix": [
+    {
+      "shot": "S4",
+      "from": 10.33,
+      "to": 15.0,
+      "snap_to_cut": true,
+      "text": "I've been working late since Monday morning",
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him down the aisle",
+      "action": "Theo walks fast down the aisle towards the camera between the dark desks, glancing at the empty desks on either side, singing the first line of the song with real feeling, a small smile at the end.",
+      "note": "Part 1 is the 768p take (one 15 s clip): its close-up starts about 0.35 s after the guide's 9.979 s cut (Astra saw it at 10.33 s), so the real cut is found in the film."
+    }
+  ]
+}
