@@ -497,3 +497,33 @@ def test_per_shot_music_video_sings_only_in_its_close_up(setup):
     assert not rep["problems"] and r2.exists(rep["r2"]["sing"])
     film = r2._p(rep["r2"]["film"])
     assert abs(mf.seconds_of(film) - 15.0) < 0.1
+
+
+def test_ambience_bed_under_lines_and_music(tmp_path):
+    film = colour_clip(tmp_path / "film.mp4", 5, "green", "320x180")
+    for name, src in (("voice.wav", "sine=f=300:d=5"), ("music.mp3", "sine=f=600:d=8"), ("rain.wav", "anoisesrc=d=8:c=pink")):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", src, "-ac", "2", "-ar", "48000",
+                        str(tmp_path / name)], check=True)
+    out = mf.mix_film(film, tmp_path / "all.mp4", 5.0, tmp_path / "voice.wav", {"local": str(tmp_path / "music.mp3")},
+                      {"local": str(tmp_path / "rain.wav"), "db": -18})
+    only = mf.mix_film(film, tmp_path / "amb.mp4", 5.0, None, None, {"local": str(tmp_path / "rain.wav")})
+    for f in (out, only):
+        streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(f)],
+                                 capture_output=True, text=True).stdout.split()
+        assert streams == ["video", "audio"] and abs(mf.seconds_of(f) - 5.0) < 0.1
+
+
+def test_a_second_run_counts_the_first_runs_costs(setup):
+    tmp, r2, req = setup
+    data = json.loads(req.read_text())
+    data["astra"] = {"write_prompt": False, "review": False}
+    data["video"].update(model="pika/pika-h3-flex/reference-to-video", price_key="pika-h3-flex-reference", host="pika")
+    req.write_text(json.dumps(data))
+    reports = tmp / "reports"; reports.mkdir(exist_ok=True)
+    (reports / f"{data['slug']}.json").write_text(json.dumps(
+        {"dry_run": False, "costs": [{"what": "pika-h3-flex: shot1", "usd": 0.24}, {"what": "astra: check shot1", "usd": 0.14}]}))
+    dry = mf.run(req, tmp / "out", dry_run=True, r2mod=r2, balance=lambda: {"pika": 9.0})
+    assert (reports / f"{data['slug']}-dry-run.json").exists() and dry["costs"] == []
+    film = colour_clip(tmp / "film.mp4", 15, "green", "854x480")
+    rep = mf.run(req, tmp / "out", r2mod=r2, video_maker=lambda *a: film.as_uri(), balance=lambda: {"pika": 9.0})
+    assert rep["spent_usd"] == pytest.approx(0.38) and all(c.get("earlier_run") for c in rep["costs"])

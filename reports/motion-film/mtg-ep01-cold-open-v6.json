@@ -1,0 +1,340 @@
+{
+ "slug": "mtg-ep01-cold-open-v6",
+ "request": "requests/motion-film/mtg-ep01-cold-open-v6.json",
+ "dry_run": false,
+ "cap_usd": 3.5,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.6607,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_0ad66e8b-71d2-4959-a131-8da47ee1287e",
+   "charged": "settled",
+   "earlier_run": true
+  },
+  {
+   "what": "astra: check shot1_v6",
+   "usd": 0.1403,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 15517,
+   "output_tokens": 403,
+   "earlier_run": true
+  },
+  {
+   "what": "pika-h3-flex: shot2_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_764952e0-adb4-4af2-9bbf-02625ad3a739",
+   "charged": "settled",
+   "earlier_run": true
+  },
+  {
+   "what": "pika-h3-flex: shot3_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_1fc7d2de-9f8e-4193-b7e6-7b36bba1c76e",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot3_v6",
+   "usd": 0.1553,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 16227,
+   "output_tokens": 638
+  },
+  {
+   "what": "pika-h3-flex: shot3_v6_take2, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_b03e67c4-3551-4f60-8e6e-e7e874ddb510",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: check shot3_v6_take2",
+   "usd": 0.158,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 16318,
+   "output_tokens": 686
+  },
+  {
+   "what": "pika-h3-flex: shot4_v6, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_52bdae81-ca16-4aea-ae3d-289381cfe1e7",
+   "charged": "settled"
+  },
+  {
+   "what": "gemini: review the film",
+   "usd": 0.0071,
+   "model": "gemini-3.8-flash",
+   "input_tokens": 6041,
+   "output_tokens": 1362
+  }
+ ],
+ "r2": {
+  "guide": "work/mtg-ep01-cold-open-v6/guide.mp4",
+  "dialogue": "work/mtg-ep01-cold-open-v6/dialogue.wav",
+  "film": "work/mtg-ep01-cold-open-v6/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mtg-ep01-cold-open-v6/guide-vs-film.mp4"
+ },
+ "problems": [
+  "shot2_v6: no lip sync (Pika balance too low); run again after a top-up",
+  "shot4_v6: no lip sync (Pika balance too low); run again after a top-up"
+ ],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 4.0,
+    "name": "S01 wide: Lena runs in from the rain"
+   },
+   {
+    "shot": 2,
+    "start": 4.0,
+    "end": 8.0,
+    "name": "S02 close tracking shot: Lena on the phone"
+   },
+   {
+    "shot": 3,
+    "start": 8.0,
+    "end": 12.0,
+    "name": "S03 side-on medium from the left: up the escalator"
+   },
+   {
+    "shot": 4,
+    "start": 12.0,
+    "end": 15.0,
+    "name": "S04 close-up: top of the escalator, she looks up"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lena-sheet",
+   "defines": "Lena Weber's series sheet: her face, hair, mustard coat, navy roll-neck, brown bag",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-lena-sheet.jpg"
+  },
+  {
+   "id": "station-arch",
+   "defines": "the station (made by Codex): arched glass-and-steel roof and tall arched glass entrance, rain",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-station-arch.jpg"
+  },
+  {
+   "id": "station-escalator",
+   "defines": "the station's long escalator to the mezzanine (made by Codex)",
+   "r2": "work/mtg-ep01-cold-open-v6/refs/ref-station-escalator.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.9379,
+  "astra": 0.7,
+  "voice": 0.0,
+  "total": 2.6379
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 4.3509
+ },
+ "voices": [
+  {
+   "id": "S02",
+   "text": "I become a coffee and I am there in ten minutes.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 4.15,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S02.wav",
+   "seconds": 2.96
+  },
+  {
+   "id": "S04",
+   "text": "Ten minutes. Maybe fifteen.",
+   "voice": "Kore",
+   "language": "en-GB",
+   "at": 12.3,
+   "r2": "work/mtg-ep01-cold-open-v3/voice/S04.wav",
+   "seconds": 2.26
+  }
+ ],
+ "prompt_used": {
+  "S1": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Wide, 32 mm, handheld. It opens high on the tall arched glass entrance with rain streaming down outside, then quickly tilts down to the doors as Lena runs in from the rain and hurries diagonally towards camera left, shaking the rain out of her wet hair with one hand; the camera pans to follow her. Commuters inside walk with their hands free or holding bags and coffee.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close tracking shot, 85 mm, head and shoulders, her face large in the middle of the frame: the camera tracks backwards in front of Lena as she walks fast towards it, the bright entrance soft behind her. Her phone is pressed to her right ear with her right hand (on the viewer's left). She talks into the phone, cheerful, a little out of breath, completely sure of herself.\n\nFrom 0.2 s to 3.1 s the speaker says the words of @Audio1, the only speech in this shot: \"I become a coffee and I am there in ten minutes.\" The lips move with these words only then, and the mouth stays closed before and after them.",
+  "S3": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Medium shot, 40 mm, side-on from the left of the escalator and a little above her; the camera pans and tilts up with her. Lena walks quickly up the left side of a long escalator that carries her upwards, climbing the moving steps. At about 2 s she raises her left wrist towards the camera, looks down at her watch for a second, then looks ahead again. The walls and panels behind her are plain and blank, with no signs and no writing anywhere.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "Live action, cinematic realism, 35 mm film look, natural skin, gentle grain, shallow depth of field. A rainy morning in a large London railway station.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the architecture, where every person is, which way they walk, and the timing. The yellow figure is Lena. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Lena Weber, 34: keep her face, straight dark-blonde shoulder-length hair, mustard wool coat, navy roll-neck, dark grey trousers and brown leather bag on her left shoulder exactly as in this sheet. Her coat is the only warm colour in the station.\n\n@Image2 and @Image3 are the station: a high arched roof of glass panes between dark steel ribs, a tall glass entrance that follows the arch, a long escalator up to a mezzanine, rain streaming down the glass, wet stone floor, cold blue-grey daylight.\n\nNo readable text anywhere: signs, boards and screens stay out of focus.\n\nOne 4-second shot, no cuts. Close-up, 50 mm, head and shoulders, at the top of the escalator. Lena is already standing still: she does not walk and does not come towards the camera. The camera is almost still, with a slow push in, the arched glass roof softly blurred behind her. She takes one breath, looks up past the camera at something high on the wall, and says her line to herself, wry, with a small smile at the end. Her face is three-quarters towards the camera and her mouth is clearly visible.\n\nFrom 0.3 s to 2.6 s the speaker says the words of @Audio1, the only speech in this shot: \"Ten minutes. Maybe fifteen.\" The lips move with these words only then, and the mouth stays closed before and after them."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true,
+     "lips": 5,
+     "lips_notes": "0–1.0s: no mouths visible. 1.0–5.0s: Lena and the commuters are distant, with no discernible talking. 5.0–7.98s: Lena's mouth appears closed or naturally relaxed, with no speech-like articulation. No audible speech throughout.",
+     "words_heard": "none",
+     "follows_shot": 4,
+     "looks_like_reference": 4,
+     "looks_real": 4,
+     "problems": [
+      "Lena's entrance reads more as a brisk walk with intermittent running strides than a sustained urgent run.",
+      "The hand-to-hair gesture is present, but looks more like brushing her hair back than distinctly shaking rain out of it. Her hair does not look particularly wet.",
+      "Lena's face is soft and indistinct owing to the wide framing and motion blur, making an exact facial match difficult to confirm."
+     ]
+    }
+   ]
+  },
+  "S2": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 2,
+   "passed": false,
+   "takes": [
+    {
+     "take": 1,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0–1.9 s: mouth mostly hidden by the rear camera angle. 1.9–5.9 s: lips appear closed, with no discernible talking movements as she turns and checks her wrist. 6.0–7.98 s: Lena is absent after a cut; no visible speech from the other passengers. Silent throughout.",
+     "words_heard": "none",
+     "follows_shot": 1,
+     "looks_like_reference": 4,
+     "looks_real": 2,
+     "problems": [
+      "Hard cut at 6.0 s to a different wide shot of four commuters on the escalator. Lena disappears completely for the final two seconds.",
+      "The camera starts behind Lena rather than side-on from her left and pulls progressively farther away instead of maintaining a medium shot.",
+      "She begins raising her arms around 2.4 s rather than 4.0 s. Both hands come together awkwardly, and the watch itself is not clearly visible.",
+      "She appears to stop climbing and simply ride the escalator during the wrist check, rather than continuing to walk quickly upwards.",
+      "Her hands look blurred and unnaturally merged during the watch gesture.",
+      "The small wall sign and illuminated display contradict the requirement for plain, blank panels.",
+      "The mustard coat, brown bob and shoulder bag resemble the reference, but the distant framing prevents a confident facial match."
+     ]
+    },
+    {
+     "take": 2,
+     "passed": false,
+     "lips": 5,
+     "lips_notes": "0.0–0.5 s: Lena is not visible. 0.5–3.9 s: her lips appear closed as she approaches and climbs the escalator. 3.9–6.2 s: her mouth remains relaxed and closed while she checks her watch. 6.2–7.98 s: the increasingly rear-facing angle obscures her mouth. No talking-like movement is visible, and the audio is silent throughout.",
+     "words_heard": "none",
+     "follows_shot": 2,
+     "looks_like_reference": 4,
+     "looks_real": 4,
+     "problems": [
+      "The opening 0.5 seconds show a separate wide escalator view without Lena, followed by a hard cut. The brief requires one continuous shot.",
+      "The framing is predominantly full-body or medium-long rather than medium, and the camera moves from a front three-quarter angle through profile to a rear three-quarter view rather than maintaining the requested side-on composition.",
+      "Lena initially walks across the concourse and boards the escalator instead of already climbing it.",
+      "She raises her left wrist at approximately 4.0 seconds, as requested, but keeps it raised for nearly the entire remainder of the clip. There is no clear return to looking ahead after the intended two-second watch check.",
+      "The widening rear view makes the final facial action difficult to verify.",
+      "A small red wall sign enters the frame near the end despite the no-signs requirement."
+     ]
+    }
+   ]
+  },
+  "S4": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/44a6b273acdb4ea19652729660b34296.mp4",
+  "shots": {
+   "shot1_v6": "https://cdn.pika.art/v2/media/media_0ad66e8b-71d2-4959-a131-8da47ee1287e/output.mp4",
+   "shot2_v6": "https://cdn.pika.art/v2/media/media_764952e0-adb4-4af2-9bbf-02625ad3a739/output.mp4",
+   "shot3_v6": "https://cdn.pika.art/v2/media/media_b03e67c4-3551-4f60-8e6e-e7e874ddb510/output.mp4",
+   "shot4_v6": "https://cdn.pika.art/v2/media/media_52bdae81-ca16-4aea-ae3d-289381cfe1e7/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/4185335dea95493b928d4a02900d6438.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 4.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Foot slippage on the reflective station floor",
+     "Minor warping on background pedestrians"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 4.0,
+    "end": 8.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Slight softness in facial textures",
+     "Lip sync drifts slightly near the end of the sentence"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S3",
+    "start": 8.0,
+    "end": 12.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Escalator handrail and step geometry exhibit subtle AI morphing",
+     "Arm movement checking watch is slightly stiff"
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S4",
+    "start": 12.0,
+    "end": 15.0,
+    "follows_guide": 4,
+    "looks_real": 3,
+    "problems": [
+     "Loose lip-sync alignment with spoken voiceover",
+     "Minor texture flickering in hair edges"
+    ],
+    "redo": false
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 4,
+  "looks_real": 3,
+  "sound": "Spoken dialogue accurately delivers 'I become a coffee and I am there in ten minutes' at 4.15 s and 'Ten minutes. Maybe fifteen' at 12.3 s over an instrumental music bed.",
+  "text_or_logos": "none",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": true,
+  "fix_first": [
+   "S4: Tighten lip sync to match the spoken dialogue.",
+   "S2: Refine mouth movement timing during phone dialogue.",
+   "S3: Clean up structural warping on the escalator steps."
+  ],
+  "summary": "The video follows the motion guide and shot timings closely across all four setups. Character appearance matches Lena's reference sheets well with consistent styling. Visuals contain minor generative artifacts and slightly loose lip sync but remain functional for learning."
+ },
+ "review_by": "gemini-3.8-flash"
+}

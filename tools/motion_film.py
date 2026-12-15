@@ -503,9 +503,10 @@ def sing_problems(windows, shot_list):
     return out
 
 
-def mix_film(film, out, total, dialogue=None, music=None):
-    """The film's picture with our sound only: the dialogue track and the music bed under it (ducked while
-    someone speaks, faded in and out), at -14 LUFS like the lesson films."""
+def mix_film(film, out, total, dialogue=None, music=None, ambience=None):
+    """The film's picture with our sound only: the dialogue track, the music bed under it (ducked while someone
+    speaks, faded in and out) and an optional ambience bed (the place: rain, footsteps, a hall; never words),
+    at -14 LUFS like the lesson films."""
     m = music or {}
     inputs, parts, n = ["-i", film], [], 1
     if dialogue:
@@ -523,9 +524,23 @@ def mix_film(film, out, total, dialogue=None, music=None):
             parts.append("[m]anull[mx]")
     elif dialogue:
         parts.append("[key]anullsink;[voice]anull[mx]")
-    else:
+    elif not (ambience or {}).get("local"):
         raise ValueError("nothing to mix")
-    parts.append(f"[mx]apad=whole_dur={total},atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    a = ambience or {}
+    if a.get("local"):
+        inputs += ["-i", a["local"]]
+        st = float(a.get("start", 0))
+        parts.append(f"[{n}:a]atrim={st}:{st + total},asetpts=N/SR/TB,aresample=48000,aformat=channel_layouts=stereo,"
+                     f"volume={a.get('db', -18)}dB,afade=t=in:d=0.3,afade=t=out:st={round(total - 0.6, 3)}:d=0.6[amb]")
+        n += 1
+        if parts and any(x.endswith("[mx]") for x in parts):
+            parts.append("[mx][amb]amix=inputs=2:normalize=0:duration=longest[mx2]")
+        else:
+            parts.append("[amb]anull[mx2]")
+        parts.append("[mx2]anull[mixed]")
+    else:
+        parts.append("[mx]anull[mixed]")
+    parts.append(f"[mixed]apad=whole_dur={total},atrim=0:{total},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     ff(*inputs, "-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[a]", "-c:v", "copy",
        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out)
     return Path(out)
@@ -835,6 +850,17 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
               "made_with": {"guide": "engines/motion-guide (C++, our own)", "video": f"{v['model']} on {v.get('host', 'wavespeed')} {res}",
                             "astra": astra_model}, "spent_usd": 0.0, "costs": [], "r2": {}, "problems": []}
     rpath = Path(os.environ.get("MOTION_REPORTS", REPORTS)) / f"{slug}.json"
+    # A run again after a stop (v6: Pika refused the lip sync) keeps the earlier run's costs, so the cap counts them
+    # all; a dry run never writes over a paid run's report.
+    try:
+        prev = json.loads(rpath.read_text()) if rpath.exists() else None
+    except ValueError:
+        prev = None
+    if prev and not prev.get("dry_run"):
+        if dry_run:
+            rpath = rpath.with_name(f"{slug}-dry-run.json")
+        else:
+            report["costs"] = [{**c, "earlier_run": True} for c in prev.get("costs", []) if c.get("usd")]
 
     def save():
         rpath.parent.mkdir(parents=True, exist_ok=True)
@@ -886,8 +912,9 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     est_review = (0.02 if review_with == "gemini" else astra_estimate(duration, astra_model))
     est_checks = 0   # Astra's check of each new shot and of each synced shot (paid whether or not the film is reviewed)
     if per_shot and req.get("astra", {}).get("check_shots"):
-        est_checks = ASTRA_SHOT_CHECK_USD * (len([x for x in req["shot_list"] if x["shot"] not in use_takes]) +
-                                             len(lips_cfg.get("shots", [])))
+        unchecked = set(lips_cfg.get("shots", [])) if not req["astra"].get("check_before_sync", True) else set()
+        est_checks = ASTRA_SHOT_CHECK_USD * (len([x for x in req["shot_list"] if x["shot"] not in use_takes
+                                                  and x["shot"] not in unchecked]) + len(lips_cfg.get("shots", [])))
     est_astra = (astra_estimate(gsec, astra_model) if req.get("astra", {}).get("write_prompt", True) and not per_shot else 0) + \
                 (est_review if req.get("astra", {}).get("review", True) else 0) + est_checks
     est_voice = TTS_USD_PER_LINE * sum(1 for ln in req.get("voices", []) if "text" in ln and "r2" not in ln)
@@ -938,6 +965,11 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
     if lines:
         dialogue = dialogue_track(lines, duration, out / "dialogue.wav")
         r2mod.put(out_r2 + "dialogue.wav", dialogue, "audio/wav"); report["r2"]["dialogue"] = out_r2 + "dialogue.wav"
+    ambience = None   # the place's own sound (rain, footsteps, a hall), under everything, never words
+    if req.get("ambience"):
+        ambience = dict(req["ambience"])
+        ambience["local"] = str(out / ("ambience" + Path(ambience["r2"]).suffix))
+        r2mod.get(ambience["r2"], ambience["local"])
     music = None
     if req.get("music"):
         music = dict(req["music"])
@@ -1051,7 +1083,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             st, en = float(s_["start"]), float(s_["end"])
             g_ = shot_guide(guide, st, en, secs, out / f"guide-shot{n}.mp4")
             a_ = audio_slice(model_audio, st, secs, out / f"voice-shot{n}.wav") if (mine and model_audio) else None
-            clips.append({"name": f"shot{n}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
+            ttag = f"_{req['take_tag']}" if req.get("take_tag") and s_["shot"] not in use_takes else ""
+            clips.append({"name": f"shot{n}{ttag}", "guide": g_, "prompt": body, "seconds": secs, "length": en - st, "audio": a_})
         for c, (s_, _, _) in zip(clips, shots_todo):
             c["use"] = use_takes.get(s_["shot"])
             if not c["use"]:
@@ -1063,8 +1096,15 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         report["shot_checks"] = {}
         # money already promised: every first take started above and its check (v5 passed its cap by $0.62
         # because retakes were allowed without counting the shots still running)
-        reserve = {c["name"]: video_estimate(c["seconds"], c["seconds"], model_key, res) + (ASTRA_SHOT_CHECK_USD if check else 0)
-                   for c in clips if not c["use"]}
+        no_pre_check = set(lips_cfg.get("shots", [])) if not a_cfg.get("check_before_sync", True) else set()
+        reserve = {c["name"]: video_estimate(c["seconds"], c["seconds"], model_key, res) +
+                   (ASTRA_SHOT_CHECK_USD if check and s_["shot"] not in no_pre_check else 0)
+                   for c, (s_, _, _) in zip(clips, shots_todo) if not c["use"]}
+        for c, (s_, _, _) in zip(clips, shots_todo):   # Sync 3 and its check, still to come
+            if s_["shot"] in lips_cfg.get("shots", []) and c["audio"]:
+                reserve[c["name"] + "_sync"] = (math.ceil(c["length"] - 1e-6) *
+                    float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"]) +
+                    (ASTRA_SHOT_CHECK_USD if check else 0))
 
         def check_shot(s_, c, name, clip, audio):
             if audio:
@@ -1089,6 +1129,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         def lip_sync(s_, c, base):
             """Sync 3 redoes only the mouth of the chosen take to our line (Tomas's route for talking shots)."""
             name = f"{c['name']}_sync"
+            reserve.pop(name, None)   # counted below instead
             secs = math.ceil(c["length"] - 1e-6)
             price = float(MODELS[lips_cfg.get("price_key", "pika-sync-3")]["usd_per_second"]["default"])
             est = secs * price
@@ -1107,7 +1148,13 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                     job = state.get(f"{name}_job")
                     if not job:
                         body = {"video_url": up(clip), "audio_url": up(voice), **(lips_cfg.get("params") or {})}
-                        job = pika_submit(lips_cfg.get("model", "sync/sync-3/avatar"), body)
+                        try:
+                            job = pika_submit(lips_cfg.get("model", "sync/sync-3/avatar"), body)
+                        except RuntimeError as e:   # refused, not charged: the shot keeps its own take
+                            why = "Pika balance too low" if "insufficient_balance" in str(e) else redact(e)[:200]
+                            report["problems"].append(f"{c['name']}: no lip sync ({why}); run again after a top-up")
+                            save()
+                            return None
                         state.set(f"{name}_job", job)
                     print(f"waiting for lip sync job {job} ({name}) on pika", flush=True)
                     url, charged = pika_wait(job)
@@ -1135,6 +1182,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
             first = c["use"] or 1
             for k in range(first, (first if c["use"] else max(1, max_takes)) + 1):
                 name = c["name"] if k == 1 else f"{c['name']}_take{k}"
+                skip_check = (s_["shot"] in lips_cfg.get("shots", []) and not a_cfg.get("check_before_sync", True)
+                              and not c["use"])
                 prompt_k = c["prompt"]
                 if k > 1:   # a fresh take, with the fault Astra found named in the prompt
                     prompt_k += "\n\n" + (RETAKE_LIPS if c["audio"] else RETAKE_SILENT)
@@ -1150,16 +1199,16 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
                 raw_k = out / f"{name}-raw.mp4"
                 download(url, raw_k)
                 t = {"take": k, "name": name, "url": url, "raw": raw_k, "check": state.get(f"{name}_check")}
-                if check and t["check"] is None:
+                if check and t["check"] is None and not skip_check:
                     try:
                         t["check"] = check_shot(s_, c, name, raw_k, c["audio"])
                     except Exception as e:
                         report["problems"].append(f"Astra could not check {name}: {redact(e)[:200]}")
                 reserve.pop(name, None)
-                t["passed"] = shot_passes(t["check"], bool(mine)) if check else True
+                t["passed"] = (None if skip_check else shot_passes(t["check"], bool(mine))) if check else True
                 takes.append(t)
                 save()
-                if t["passed"] or not check:
+                if t["passed"] or t["passed"] is None or not check:   # None: not checked, Sync 3 comes next
                     break
             best = max(takes, key=take_score)
             c["url"], c["raw"] = best["url"], best["raw"]
@@ -1183,8 +1232,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, video_make
         submit("video", guide, prompt, duration, audio)
         video_url = finish("video", guide, prompt, duration, gsec)
         download(video_url, raw)
-    if dialogue or music:   # our own sound only: the lines and the music (the model's sound is dropped)
-        mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music)
+    if dialogue or music or ambience:   # our own sound only: lines, music, the place (the model's sound is dropped)
+        mix_film(raw, film, report.get("film_seconds_raw") or seconds_of(raw), dialogue, music, ambience)
     elif v.get("generate_audio", True):
         raw.replace(film)
     else:   # a silent film: the model's own sound (and any invented speech) is taken off
