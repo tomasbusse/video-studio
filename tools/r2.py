@@ -60,7 +60,7 @@ def _curl(args):
     """curl with the link on stdin (a config line), so no link shows in a process list or a log."""
     import subprocess
     *rest, url = args
-    r = subprocess.run(["curl", "-sS", "-f", "--retry", "4", "--retry-all-errors", "-K", "-", *rest], input=f'url = "{url}"\n',
+    r = subprocess.run(["curl", "-sS", "-f", "--globoff", "--retry", "4", "--retry-all-errors", "-K", "-", *rest], input=f'url = "{url}"\n',
                        capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"r2: curl failed ({r.returncode}): {r.stderr.strip()[:200].split('?')[0]}")
@@ -95,7 +95,8 @@ def list_keys(prefix):
     k = keys(); host = f"{k['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"
     out, token = [], None
     while True:
-        extra = {"list-type": "2", "prefix": prefix.strip("/") + "/"}
+        extra = {"list-type": "2"}
+        if prefix.strip("/"): extra["prefix"] = prefix.strip("/") + "/"   # "" lists the whole bucket
         if token: extra["continuation-token"] = token
         url = presign_query("GET", host, f"/{BUCKET}", k["R2_ACCESS_KEY_ID"], k["R2_SECRET_ACCESS_KEY"], extra)
         root = ET.fromstring(_curl([url]))
