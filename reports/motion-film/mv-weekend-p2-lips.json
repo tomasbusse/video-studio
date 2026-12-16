@@ -2,7 +2,7 @@
  "slug": "mv-weekend-p2-lips",
  "kind": "lip-fix",
  "request": "requests/motion-film/mv-weekend-p2-lips.json",
- "dry_run": true,
+ "dry_run": false,
  "cap_usd": 1.2,
  "base_report": "reports/motion-film/mv-weekend-p2.json",
  "base_film": "work/mv-weekend/p2/pika-h3-flex-480p.mp4",
@@ -65,7 +65,9 @@
   }
  ],
  "r2": {},
- "problems": [],
+ "problems": [
+  "pika balance $0.81 is below Sync 3's $0.84: top up; nothing paid"
+ ],
  "shot_checks": {},
  "estimate_usd": {
   "lip_sync": 0.8382,

@@ -2,7 +2,7 @@
  "slug": "mv-weekend-p1-lips",
  "kind": "lip-fix",
  "request": "requests/motion-film/mv-weekend-p1-lips.json",
- "dry_run": true,
+ "dry_run": false,
  "cap_usd": 1.2,
  "base_report": "reports/motion-film/mv-weekend-p1.json",
  "base_film": "work/mv-weekend/p1/pika-h3-flex-768p.mp4",
@@ -34,9 +34,21 @@
    "from": "reports/motion-film/mv-weekend-p1.json"
   }
  ],
- "r2": {},
- "problems": [],
- "shot_checks": {},
+ "r2": {
+  "film": "work/mv-weekend/p1-lips/pika-h3-flex-768p.mp4"
+ },
+ "problems": [
+  "S4: no lip sync (Pika balance too low); kept as it was, run again after a top-up",
+  "no shot was synced: the film is the part as it was"
+ ],
+ "shot_checks": {
+  "S4": {
+   "from": 10.33,
+   "to": 15.0,
+   "words": "I've been working late since Monday morning",
+   "used": "as it was"
+  }
+ },
  "estimate_usd": {
   "lip_sync": 0.6985,
   "astra": 0.17,
@@ -45,5 +57,9 @@
  "balances_usd": {
   "wavespeed": 0.049496,
   "pika": 0.8108
+ },
+ "film_seconds": 15.083,
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/d4d7dc0ee2444be78c386aa35247bab6.mp4"
  }
 }
