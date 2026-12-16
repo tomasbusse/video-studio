@@ -5,7 +5,7 @@
   "base_report": "reports/motion-film/mv-weekend-p3.json",
   "out_r2": "work/mv-weekend/p3-lips/",
   "cap_usd": 1.2,
-  "dry_run": true,
+  "dry_run": false,
   "vocal": {
     "r2": "work/mv-weekend/song/vocal.mp3",
     "start": 29.727
@@ -47,5 +47,6 @@
       "action": "Theo rides towards the camera, relaxed, the sun on his face, the river bright behind him, singing the chorus line with a big smile."
     }
   ],
-  "attempt": 1
+  "attempt": 1,
+  "approved": "Tomas, 16 Dec 2026 11:02Z, on the decision card: \"Fix all 4 close-ups now\" (about $3.90; video total about $12.60)"
 }
