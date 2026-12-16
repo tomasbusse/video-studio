@@ -1,0 +1,75 @@
+{
+ "slug": "mv-weekend",
+ "request": "requests/music-video/mv-weekend.json",
+ "seconds": 58.868,
+ "parts": [
+  {
+   "part": 1,
+   "report": "reports/motion-film/mv-weekend-p1.json",
+   "film": "work/mv-weekend/p1/pika-h3-flex-768p.mp4",
+   "take": 1,
+   "use": [
+    0,
+    15.0
+   ],
+   "film_start": 0.0,
+   "spent_usd": 2.0024,
+   "overall": 3
+  },
+  {
+   "part": 2,
+   "report": "reports/motion-film/mv-weekend-p2.json",
+   "film": "work/mv-weekend/p2/pika-h3-flex-480p.mp4",
+   "take": null,
+   "use": [
+    0,
+    14.434
+   ],
+   "film_start": 15.0,
+   "spent_usd": 1.2921,
+   "overall": 3
+  },
+  {
+   "part": 3,
+   "report": "reports/motion-film/mv-weekend-p3.json",
+   "film": "work/mv-weekend/p3/pika-h3-flex-480p.mp4",
+   "take": null,
+   "use": [
+    0,
+    14.434
+   ],
+   "film_start": 29.417,
+   "spent_usd": 1.3167,
+   "overall": 2
+  },
+  {
+   "part": 4,
+   "report": "reports/motion-film/mv-weekend-p4.json",
+   "film": "work/mv-weekend/p4/pika-h3-flex-480p.mp4",
+   "take": null,
+   "use": [
+    0,
+    15.0
+   ],
+   "film_start": 43.875,
+   "spent_usd": 1.3554,
+   "overall": 2
+  }
+ ],
+ "r2": {
+  "mp4": "work/mv-weekend/final/mv-weekend.mp4",
+  "poster": "work/mv-weekend/final/mv-weekend-poster.jpg",
+  "srt": "work/mv-weekend/final/mv-weekend.srt"
+ },
+ "made_with": {
+  "song": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)",
+  "parts": [
+   "pika/pika-h3-flex/reference-to-video on pika 768p",
+   "pika/pika-h3-flex/reference-to-video on pika 480p"
+  ],
+  "join": "tools/music_video.py (ffmpeg)"
+ },
+ "spent_usd": 5.9666,
+ "problems": [],
+ "seconds_out": 58.875
+}

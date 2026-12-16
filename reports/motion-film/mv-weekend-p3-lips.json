@@ -1,0 +1,79 @@
+{
+ "slug": "mv-weekend-p3-lips",
+ "kind": "lip-fix",
+ "request": "requests/motion-film/mv-weekend-p3-lips.json",
+ "dry_run": true,
+ "cap_usd": 1.2,
+ "base_report": "reports/motion-film/mv-weekend-p3.json",
+ "base_film": "work/mv-weekend/p3/pika-h3-flex-480p.mp4",
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p + Sync 3 lips (S2)",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.3167,
+ "fix_spent_usd": 0,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_36b295e9-2457-4a3a-a2b0-142938b2246d",
+   "charged": "settled",
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p3.json"
+  },
+  {
+   "what": "pika-h3-flex: shot2, 6 s at 480p + 6 s guide",
+   "usd": 0.36,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_8f1a0171-e0b1-477b-ba46-815713968de8",
+   "charged": "settled",
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p3.json"
+  },
+  {
+   "what": "pika-h3-flex: shot3, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_34da4427-3ff1-4e2b-a0bf-09119f861d7a",
+   "charged": "settled",
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p3.json"
+  },
+  {
+   "what": "pika-h3-flex: shot4, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_8690f084-c677-40e4-8460-0e31b84941b4",
+   "charged": "settled",
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p3.json"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2367,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 20416,
+   "output_tokens": 1834,
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p3.json"
+  }
+ ],
+ "r2": {},
+ "problems": [],
+ "shot_checks": {},
+ "estimate_usd": {
+  "lip_sync": 0.8382,
+  "astra": 0.17,
+  "total": 1.0082
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 0.8108
+ }
+}

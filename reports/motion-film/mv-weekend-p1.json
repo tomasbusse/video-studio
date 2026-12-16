@@ -1,0 +1,286 @@
+{
+ "slug": "mv-weekend-p1",
+ "request": "requests/motion-film/mv-weekend-p1.json",
+ "dry_run": false,
+ "cap_usd": 2.5,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 768p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 2.0024,
+ "costs": [
+  {
+   "what": "pika-h3-flex: 15 s at 768p + 15 s guide",
+   "usd": 1.8,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_5b1f597c-749d-4f1d-acd3-238aa94ada62",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2024,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 15847,
+   "output_tokens": 1890
+  }
+ ],
+ "r2": {
+  "guide": "work/mv-weekend/p1/guide.mp4",
+  "sing": "work/mv-weekend/p1/sing.wav",
+  "film": "work/mv-weekend/p1/pika-h3-flex-768p.mp4",
+  "side_by_side": "work/mv-weekend/p1/guide-vs-film.mp4"
+ },
+ "problems": [
+  "no take 2: spent $2.00 + take $1.96 is over the cap $2.50"
+ ],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 3.703,
+    "name": "S01 wide: the dark office, he works alone by the window"
+   },
+   {
+    "shot": 2,
+    "start": 3.703,
+    "end": 6.214,
+    "name": "S02 side medium: he leans back and stretches"
+   },
+   {
+    "shot": 3,
+    "start": 6.214,
+    "end": 9.979,
+    "name": "S03 close-up: he checks his watch, stands, shuts the laptop"
+   },
+   {
+    "shot": 4,
+    "start": 9.979,
+    "end": 15.0,
+    "name": "S04 close tracking shot: he walks fast down the aisle, singing"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lead-sheet",
+   "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+   "r2": "work/mv-weekend/p1/refs/ref-lead-sheet.jpg"
+  },
+  {
+   "id": "office-night",
+   "defines": "a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below (made by Codex)",
+   "r2": "work/mv-weekend/p1/refs/ref-office-night.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.8,
+  "astra": 0.16,
+  "voice": 0.0,
+  "total": 1.96
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 8.1908
+ },
+ "voices": [],
+ "prompt_used": "A 15-second live-action music video scene in four shots, hard cuts exactly at 3.703, 6.214 and 9.979 seconds (on the beat).\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide: follow its cuts, framing, lenses, camera moves, the places, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the office: a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below. The only warm light is the small lamp and the laptop on Theo's desk by the window.\n\n@Audio1 is Theo's singing voice, silent except from 10.347 to 15 s. Only there, in shot 4 (a close shot), do his lips move, exactly with the sung words. Everywhere else his mouth stays closed or relaxed: no singing, no talking, no mouthing words. Nobody else sings.\n\nShot 1, 0-3.703 s: wide, 28 mm, a slow dolly down the central aisle towards Theo's back and the City lights. The dark office at night. Theo sits alone at the last desk by the window, typing on his laptop in the pool of his desk lamp; the City glitters far below through the glass. Blue-grey window light fills the shadows; one amber desk lamp and the pale laptop light pick him out; the distant windows bloom softly.\n\nShot 2, 3.703-6.214 s: side medium, 50 mm, from his front left, a slow arc round him. Theo stops typing, leans back in his chair and stretches both arms high above his head, then lets them drop: a long day. Cool blue reflections move across the glass behind him; warm desk light catches his rolled sleeves and cheek.\n\nShot 3, 6.214-9.979 s: close-up, 50 mm, three-quarter front, handheld, rising with him as he stands. Theo glances at his watch (late again), pushes his chair back, stands up, shuts the laptop with one hand and turns towards the aisle. His mouth stays closed. The screen glow disappears as the lid closes; amber rim light against softly blurred blue City lights.\n\nShot 4, 9.979-15 s: close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him down the aisle. Theo walks fast down the aisle towards the camera between the dark desks, glancing at the empty desks on either side, singing the first line of the song with real feeling, a small smile at the end. From 10.347 s he sings the words of @Audio1, his lips exactly with them. His white shirt passes between cool pools of window light and warm lamp highlights; his eyes look past the camera towards the exit, his mouth always clear.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+ "takes": [
+  {
+   "take": 1,
+   "prompt": "A 15-second live-action music video scene in four shots, hard cuts exactly at 3.703, 6.214 and 9.979 seconds (on the beat).\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide: follow its cuts, framing, lenses, camera moves, the places, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the office: a dark open-plan office high in a London tower at night, rows of empty desks with dark monitors, a central aisle, floor-to-ceiling windows with the lights of the City far below. The only warm light is the small lamp and the laptop on Theo's desk by the window.\n\n@Audio1 is Theo's singing voice, silent except from 10.347 to 15 s. Only there, in shot 4 (a close shot), do his lips move, exactly with the sung words. Everywhere else his mouth stays closed or relaxed: no singing, no talking, no mouthing words. Nobody else sings.\n\nShot 1, 0-3.703 s: wide, 28 mm, a slow dolly down the central aisle towards Theo's back and the City lights. The dark office at night. Theo sits alone at the last desk by the window, typing on his laptop in the pool of his desk lamp; the City glitters far below through the glass. Blue-grey window light fills the shadows; one amber desk lamp and the pale laptop light pick him out; the distant windows bloom softly.\n\nShot 2, 3.703-6.214 s: side medium, 50 mm, from his front left, a slow arc round him. Theo stops typing, leans back in his chair and stretches both arms high above his head, then lets them drop: a long day. Cool blue reflections move across the glass behind him; warm desk light catches his rolled sleeves and cheek.\n\nShot 3, 6.214-9.979 s: close-up, 50 mm, three-quarter front, handheld, rising with him as he stands. Theo glances at his watch (late again), pushes his chair back, stands up, shuts the laptop with one hand and turns towards the aisle. His mouth stays closed. The screen glow disappears as the lid closes; amber rim light against softly blurred blue City lights.\n\nShot 4, 9.979-15 s: close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him down the aisle. Theo walks fast down the aisle towards the camera between the dark desks, glancing at the empty desks on either side, singing the first line of the song with real feeling, a small smile at the end. From 10.347 s he sings the words of @Audio1, his lips exactly with them. His white shirt passes between cool pools of window light and warm lamp highlights; his eyes look past the camera towards the exit, his mouth always clear.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.",
+   "job": "media_5b1f597c-749d-4f1d-acd3-238aa94ada62",
+   "film_r2": "work/mv-weekend/p1/pika-h3-flex-768p.mp4",
+   "view": {
+    "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/8170f2f610294afb80abe4d254ae1a96.mp4",
+    "model_output": "https://cdn.pika.art/v2/media/media_5b1f597c-749d-4f1d-acd3-238aa94ada62/output.mp4",
+    "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/8701719e826044a8bb741f7e57673cc1.mp4"
+   },
+   "film_seconds": 15.083,
+   "side_by_side_r2": "work/mv-weekend/p1/guide-vs-film.mp4",
+   "review": {
+    "shots": [
+     {
+      "shot": "S1",
+      "start": 0.0,
+      "end": 4.54,
+      "lips": "Theo is seen from behind throughout. No mouth is visible.",
+      "lips_ok": true,
+      "follows_guide": 4,
+      "looks_real": 5,
+      "problems": [
+       "The wide shot lasts approximately 0.84 seconds longer than the guide.",
+       "The forward dolly is less pronounced than in the guide, and Theo remains quite small in frame.",
+       "The office closely matches the reference, but the glass meeting room replaces the right-hand row of desks in the guide. Typing is difficult to see at this distance."
+      ],
+      "redo": false
+     },
+     {
+      "shot": "S2",
+      "start": 4.54,
+      "end": 7.33,
+      "lips": "Theo's mouth is visible from approximately 4.54 to 7.33 seconds. His lips remain closed and still while he types, stretches and lowers his arms. No other person is visible.",
+      "lips_ok": true,
+      "follows_guide": 3,
+      "looks_real": 4,
+      "problems": [
+       "The shot starts approximately 0.84 seconds late and finishes approximately 1.13 seconds late.",
+       "His arms are still raised when the guide has already moved to the watch-checking shot.",
+       "The camera moves towards a more pronounced side profile rather than completing the guide's movement towards the front.",
+       "His hands extend beyond the top of the frame during the stretch."
+      ],
+      "redo": false
+     },
+     {
+      "shot": "S3",
+      "start": 7.33,
+      "end": 10.33,
+      "lips": "Theo's lips are mostly closed from 7.33 to approximately 9.3 seconds. They begin to part around 9.3 seconds, opening increasingly from approximately 9.6 to 10.33 seconds, before the permitted singing starts at 10.35 seconds.",
+      "lips_ok": false,
+      "follows_guide": 2,
+      "looks_real": 3,
+      "problems": [
+       "The shot begins with a brief ghosted dissolve around 7.29–7.38 seconds rather than the intended cut at 6.2 seconds.",
+       "There is no clear glance at his watch. He looks sideways while reaching for the laptop instead.",
+       "He closes the laptop as he rises, rather than clearly pushing the chair back, standing and then closing it. The chair movement is not established.",
+       "The framing starts more frontal and wider than the requested three-quarter close-up.",
+       "His mouth opens visibly before the vocal begins, contrary to the closed-mouth instruction.",
+       "The window skyline appears behind him despite the previous setup placing him facing the windows, weakening spatial continuity."
+      ],
+      "redo": true
+     },
+     {
+      "shot": "S4",
+      "start": 10.33,
+      "end": 15.0,
+      "lips": "Theo is already opening his mouth at the cut around 10.33 seconds. He visibly sings from approximately 10.35 to 14.9 seconds, with changing vowel shapes, brief consonant closures and a smile at the end. The movements broadly follow the sung line, but the opening begins prematurely in the preceding shot. No other mouths are visible.",
+      "lips_ok": false,
+      "follows_guide": 3,
+      "looks_real": 4,
+      "problems": [
+       "The tracking shot begins around 10.33 seconds instead of 10.0 seconds, leaving virtually no walking lead-in before the vocal.",
+       "His mouth is already moving at the cut, fractionally before the permitted 10.35-second onset. The more conspicuous early opening occurs in S3.",
+       "He advances towards the camera with convincing upper-body movement, but the walk feels more measured than the requested fast walk.",
+       "He glances sideways near the beginning but then largely addresses the camera; the second glance towards the empty desks is weak.",
+       "The detailed London skyline changes abruptly into a much simpler pattern of rectangular illuminated windows, making the background look less photographic and less consistent with earlier shots."
+      ],
+      "redo": true
+     }
+    ],
+    "character_consistency": 4,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "sound": "A clean, guitar-led band arrangement with bass and drums plays throughout. The opening is instrumental. A male singer enters at approximately 10.35 seconds with “I've been working late since Monday morning.” There is no audible spoken dialogue, invented background English or additional conversational voice.",
+    "text_or_logos": "The comparison overlay “pika-h3-flex 768p” is readable at the upper left of the right-hand film throughout approximately 0.0–15.0 seconds. A faint circular logo-like mark is visible on the laptop lid around 4.54–6.5 and 7.35–8.2 seconds, but no brand name is legible. No other readable in-scene text or signage is apparent.",
+    "overall": 3,
+    "good_enough_for_a_paying_learner": false,
+    "fix_first": [
+     "S3: Regenerate the watch check, chair movement, stand, laptop closure and turn in the correct order. Keep Theo's mouth completely still until the authorised vocal onset.",
+     "S4: Start the tracking shot at 10.0 seconds with relaxed, stationary lips until 10.35 seconds. Synchronise the entire sung line to the existing recording and retain the natural finishing smile.",
+     "S1–S3: Retime the transitions to 3.7, 6.2 and 10.0 seconds. Replace the ghosted S2–S3 transition with a clean cut.",
+     "S3–S4: Preserve the geography of the desk, windows and aisle, and maintain the same realistic London skyline. Make Theo's brisk walk and glances towards both rows of desks clearer.",
+     "All shots: Export the clean film without the comparison overlay and remove the ambiguous laptop emblem if a completely unbranded master is required."
+    ],
+    "summary": "Theo looks convincing and the song is clear, with no invented background speech. The cuts run late, the watch check is missing and his mouth opens before the singing starts. Fix those details and the office continuity before showing this to paying learners."
+   },
+   "review_by": "gpt-6.3-astra",
+   "passed": false
+  }
+ ],
+ "chosen_take": 1,
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/8170f2f610294afb80abe4d254ae1a96.mp4",
+  "model_output": "https://cdn.pika.art/v2/media/media_5b1f597c-749d-4f1d-acd3-238aa94ada62/output.mp4",
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/8701719e826044a8bb741f7e57673cc1.mp4"
+ },
+ "film_seconds": 15.083,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 4.54,
+    "lips": "Theo is seen from behind throughout. No mouth is visible.",
+    "lips_ok": true,
+    "follows_guide": 4,
+    "looks_real": 5,
+    "problems": [
+     "The wide shot lasts approximately 0.84 seconds longer than the guide.",
+     "The forward dolly is less pronounced than in the guide, and Theo remains quite small in frame.",
+     "The office closely matches the reference, but the glass meeting room replaces the right-hand row of desks in the guide. Typing is difficult to see at this distance."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S2",
+    "start": 4.54,
+    "end": 7.33,
+    "lips": "Theo's mouth is visible from approximately 4.54 to 7.33 seconds. His lips remain closed and still while he types, stretches and lowers his arms. No other person is visible.",
+    "lips_ok": true,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "The shot starts approximately 0.84 seconds late and finishes approximately 1.13 seconds late.",
+     "His arms are still raised when the guide has already moved to the watch-checking shot.",
+     "The camera moves towards a more pronounced side profile rather than completing the guide's movement towards the front.",
+     "His hands extend beyond the top of the frame during the stretch."
+    ],
+    "redo": false
+   },
+   {
+    "shot": "S3",
+    "start": 7.33,
+    "end": 10.33,
+    "lips": "Theo's lips are mostly closed from 7.33 to approximately 9.3 seconds. They begin to part around 9.3 seconds, opening increasingly from approximately 9.6 to 10.33 seconds, before the permitted singing starts at 10.35 seconds.",
+    "lips_ok": false,
+    "follows_guide": 2,
+    "looks_real": 3,
+    "problems": [
+     "The shot begins with a brief ghosted dissolve around 7.29–7.38 seconds rather than the intended cut at 6.2 seconds.",
+     "There is no clear glance at his watch. He looks sideways while reaching for the laptop instead.",
+     "He closes the laptop as he rises, rather than clearly pushing the chair back, standing and then closing it. The chair movement is not established.",
+     "The framing starts more frontal and wider than the requested three-quarter close-up.",
+     "His mouth opens visibly before the vocal begins, contrary to the closed-mouth instruction.",
+     "The window skyline appears behind him despite the previous setup placing him facing the windows, weakening spatial continuity."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S4",
+    "start": 10.33,
+    "end": 15.0,
+    "lips": "Theo is already opening his mouth at the cut around 10.33 seconds. He visibly sings from approximately 10.35 to 14.9 seconds, with changing vowel shapes, brief consonant closures and a smile at the end. The movements broadly follow the sung line, but the opening begins prematurely in the preceding shot. No other mouths are visible.",
+    "lips_ok": false,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "The tracking shot begins around 10.33 seconds instead of 10.0 seconds, leaving virtually no walking lead-in before the vocal.",
+     "His mouth is already moving at the cut, fractionally before the permitted 10.35-second onset. The more conspicuous early opening occurs in S3.",
+     "He advances towards the camera with convincing upper-body movement, but the walk feels more measured than the requested fast walk.",
+     "He glances sideways near the beginning but then largely addresses the camera; the second glance towards the empty desks is weak.",
+     "The detailed London skyline changes abruptly into a much simpler pattern of rectangular illuminated windows, making the background look less photographic and less consistent with earlier shots."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 3,
+  "looks_real": 4,
+  "sound": "A clean, guitar-led band arrangement with bass and drums plays throughout. The opening is instrumental. A male singer enters at approximately 10.35 seconds with “I've been working late since Monday morning.” There is no audible spoken dialogue, invented background English or additional conversational voice.",
+  "text_or_logos": "The comparison overlay “pika-h3-flex 768p” is readable at the upper left of the right-hand film throughout approximately 0.0–15.0 seconds. A faint circular logo-like mark is visible on the laptop lid around 4.54–6.5 and 7.35–8.2 seconds, but no brand name is legible. No other readable in-scene text or signage is apparent.",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S3: Regenerate the watch check, chair movement, stand, laptop closure and turn in the correct order. Keep Theo's mouth completely still until the authorised vocal onset.",
+   "S4: Start the tracking shot at 10.0 seconds with relaxed, stationary lips until 10.35 seconds. Synchronise the entire sung line to the existing recording and retain the natural finishing smile.",
+   "S1–S3: Retime the transitions to 3.7, 6.2 and 10.0 seconds. Replace the ghosted S2–S3 transition with a clean cut.",
+   "S3–S4: Preserve the geography of the desk, windows and aisle, and maintain the same realistic London skyline. Make Theo's brisk walk and glances towards both rows of desks clearer.",
+   "All shots: Export the clean film without the comparison overlay and remove the ambiguous laptop emblem if a completely unbranded master is required."
+  ],
+  "summary": "Theo looks convincing and the song is clear, with no invented background speech. The cuts run late, the watch check is missing and his mouth opens before the singing starts. Fix those details and the office continuity before showing this to paying learners."
+ },
+ "review_by": "gpt-6.3-astra"
+}

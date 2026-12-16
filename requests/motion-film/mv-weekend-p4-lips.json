@@ -1,0 +1,52 @@
+{
+  "kind": "lip-fix",
+  "slug": "mv-weekend-p4-lips",
+  "what": "Music video \"I've Been Waiting for the Weekend\", part 4: the scenes stay exactly as they are; only the sung close-up (S2) gets new lips from Sync 3, to the singer's own voice over the whole shot, and Astra checks it (Tomas, 15 Dec 2026: \"The scenes are great the lip sync is not.\").",
+  "base_report": "reports/motion-film/mv-weekend-p4.json",
+  "out_r2": "work/mv-weekend/p4-lips/",
+  "cap_usd": 1.2,
+  "dry_run": false,
+  "vocal": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 44.162
+  },
+  "lipsync": {
+    "model": "sync/sync-3/avatar",
+    "price_key": "pika-sync-3"
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "check": true,
+    "check_speed": 0.5
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "rooftop-sunset",
+      "defines": "a wooden roof terrace high above London at sunset, a glass railing, a small stair house with a door, string lights with warm bulbs, olive trees in pots, the skyline and towers dark against an orange sky, the sun low on the horizon (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/rooftop-sunset.png"
+      }
+    }
+  ],
+  "fix": [
+    {
+      "shot": "S2",
+      "from": 1.883,
+      "to": 6.904,
+      "snap_to_cut": false,
+      "text": "(Now) the weekend's here, I'm on my way",
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him",
+      "action": "Theo walks across the terrace into the party towards the camera, turning his head to his friends on either side, singing the line to them with a huge smile, string lights glowing behind him."
+    }
+  ],
+  "attempt": 1,
+  "approved": "Tomas, 16 Dec 2026 11:02Z, on the decision card: \"Fix all 4 close-ups now\" (about $3.90; video total about $12.60)"
+}

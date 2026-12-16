@@ -1,0 +1,115 @@
+{
+  "slug": "mv-weekend",
+  "what": "One-minute music video \"I've Been Waiting for the Weekend\" (Britpop, B1, present perfect continuous) for englisch.music: four parts made by motion-film (C++ guide + Codex pictures on Pika H3 Flex, checked by Astra), cut on the song's beats, with lyric captions. Draft for Tomas; nothing public. Part 1 is the 768p take (Astra 3/5; its sung close-up follows the words better than the 480p redo, which Astra said to redo in its last two shots).",
+  "out_r2": "work/mv-weekend/final/",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 24,
+  "song": {
+    "r2": "work/mv-weekend/song/take-2.wav",
+    "start": 0.293,
+    "end": 59.162,
+    "fade_out": 2.0,
+    "made_with": "ACE Music, take 2 of \"I've Been Waiting for the Weekend\" (so_2f25bab1bb154a0388319a17, 14 Dec 2026)"
+  },
+  "parts": [
+    {
+      "report": "reports/motion-film/mv-weekend-p1.json",
+      "use": [
+        0,
+        15.0
+      ]
+    },
+    {
+      "report": "reports/motion-film/mv-weekend-p2.json",
+      "use": [
+        0,
+        14.434
+      ]
+    },
+    {
+      "report": "reports/motion-film/mv-weekend-p3.json",
+      "use": [
+        0,
+        14.434
+      ]
+    },
+    {
+      "report": "reports/motion-film/mv-weekend-p4.json",
+      "use": [
+        0,
+        15.0
+      ]
+    }
+  ],
+  "title": {
+    "text": "I've Been Waiting for the Weekend",
+    "sub": "a song about the present perfect continuous",
+    "from": 1.2,
+    "to": 5.4
+  },
+  "captions": [
+    {
+      "from": 10.64,
+      "to": 15.76,
+      "text": "I've been working late since Monday morning",
+      "highlight": "I've been working"
+    },
+    {
+      "from": 15.76,
+      "to": 20.72,
+      "text": "I've been living on coffee and toast",
+      "highlight": "I've been living"
+    },
+    {
+      "from": 20.72,
+      "to": 25.76,
+      "text": "I've been sitting in meetings for hours",
+      "highlight": "I've been sitting"
+    },
+    {
+      "from": 25.76,
+      "to": 30.88,
+      "text": "I've been missing the people I love most",
+      "highlight": "I've been missing"
+    },
+    {
+      "from": 30.88,
+      "to": 35.84,
+      "text": "I've been waiting, waiting for the weekend",
+      "highlight": "I've been waiting"
+    },
+    {
+      "from": 35.84,
+      "to": 40.4,
+      "text": "I've been counting every minute, every day",
+      "highlight": "I've been counting"
+    },
+    {
+      "from": 40.56,
+      "to": 45.6,
+      "text": "How long have you been waiting? Far too long!",
+      "highlight": "have you been waiting"
+    },
+    {
+      "from": 45.84,
+      "to": 50.6,
+      "text": "Now the weekend's here, I'm on my way"
+    }
+  ],
+  "cards": [
+    {
+      "from": 51.4,
+      "to": 57.6,
+      "lines": [
+        "I've been waiting = I started in the past,",
+        "and I'm still waiting now."
+      ],
+      "highlight": "I've been waiting"
+    }
+  ],
+  "fade_to_black": 1.2,
+  "poster_at": 50.0
+}

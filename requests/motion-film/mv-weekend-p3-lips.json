@@ -1,0 +1,52 @@
+{
+  "kind": "lip-fix",
+  "slug": "mv-weekend-p3-lips",
+  "what": "Music video \"I've Been Waiting for the Weekend\", part 3: the scenes stay exactly as they are; only the sung close-up (S2) gets new lips from Sync 3, to the singer's own voice over the whole shot, and Astra checks it (Tomas, 15 Dec 2026: \"The scenes are great the lip sync is not.\").",
+  "base_report": "reports/motion-film/mv-weekend-p3.json",
+  "out_r2": "work/mv-weekend/p3-lips/",
+  "cap_usd": 1.2,
+  "dry_run": false,
+  "vocal": {
+    "r2": "work/mv-weekend/song/vocal.mp3",
+    "start": 29.727
+  },
+  "lipsync": {
+    "model": "sync/sync-3/avatar",
+    "price_key": "pika-sync-3"
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "check": true,
+    "check_speed": 0.5
+  },
+  "references": [
+    {
+      "id": "lead-sheet",
+      "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/lead-sheet.png"
+      }
+    },
+    {
+      "id": "river-morning",
+      "defines": "a wide riverside path, black iron railings, the river and the far bank on one side, plane trees and grass on the other, a stone bridge ahead in warm low sunlight (made by Codex)",
+      "source": {
+        "r2": "work/mv-weekend/refs/river-morning.png"
+      }
+    }
+  ],
+  "fix": [
+    {
+      "shot": "S2",
+      "from": 3.766,
+      "to": 9.414,
+      "snap_to_cut": false,
+      "text": "...for the weekend. I've been counting every minute, every day",
+      "frame": "close tracking shot",
+      "camera": "50 mm, head and shoulders, the camera moves backwards in front of him, sun behind the lens",
+      "action": "Theo rides towards the camera, relaxed, the sun on his face, the river bright behind him, singing the chorus line with a big smile."
+    }
+  ],
+  "attempt": 1,
+  "approved": "Tomas, 16 Dec 2026 11:02Z, on the decision card: \"Fix all 4 close-ups now\" (about $3.90; video total about $12.60)"
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "mtg-ep01-cold-open-motion",
+  "what": "Mind the Gap episode 1, Scene 1 (cold open), remade as one 15 s HappyWan film from a C++ motion guide. Sample of the workflow in Chase AI's video (14 Dec 2026), with our own providers instead of Higgsfield. The two spoken lines of the script are left out: talking shots stay MAGI-2 + our Gemini voice. Episode 1's own Lena and station (frames of the finished episode in R2) are the reference pictures. Runs on Pika's HappyWan: WaveSpeed has $0.05 left.",
+  "film": "engines/motion-guide/films/mtg_cold_open.cpp",
+  "cap_usd": 5,
+  "dry_run": false,
+  "out_r2": "work/mtg-ep01-cold-open-motion/",
+  "find_r2": [
+    "mind-the-gap",
+    "mind_the_gap",
+    "mtg",
+    "lena"
+  ],
+  "video": {
+    "host": "pika",
+    "model": "alibaba/happywan/reference-to-video",
+    "price_key": "happywan-pika",
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "duration": 15,
+    "generate_audio": true
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "write_prompt": true,
+    "review": true
+  },
+  "references": [
+    {
+      "id": "lena-face",
+      "defines": "Lena (close-up): her face, straight dark-blonde shoulder-length hair, mustard wool coat over a navy turtleneck",
+      "source": {
+        "r2_frame": "films/mind-the-gap/ep01/final/mind-the-gap-ep01.mp4",
+        "at": 4.6
+      }
+    },
+    {
+      "id": "lena-full",
+      "defines": "Lena (full figure): knee-length mustard wool coat, navy turtleneck, dark trousers, brown leather shoulder bag",
+      "source": {
+        "r2_frame": "films/mind-the-gap/ep01/final/mind-the-gap-ep01.mp4",
+        "at": 2.3
+      }
+    },
+    {
+      "id": "station",
+      "defines": "the station: arched steel-and-glass roof, glass entrance doors, rain outside, cold blue-grey daylight, commuters with dark umbrellas",
+      "source": {
+        "r2_frame": "films/mind-the-gap/ep01/final/mind-the-gap-ep01.mp4",
+        "at": 0.4
+      }
+    }
+  ],
+  "shot_list": [
+    {
+      "shot": "S1",
+      "start": 0,
+      "end": 4,
+      "frame": "wide",
+      "camera": "24 mm, handheld, from inside the station looking back at the glass entrance, pans left to follow Lena",
+      "action": "Rain pours outside. Lena in her mustard coat runs in through the doors among commuters with umbrellas and hurries diagonally towards camera left, shaking the rain out of her hair without slowing down."
+    },
+    {
+      "shot": "S2",
+      "start": 4,
+      "end": 8,
+      "frame": "medium-wide",
+      "camera": "32 mm, tracks backwards in front of Lena at her walking speed, keeps her in the middle of the frame",
+      "action": "Lena walks fast towards the camera through the busy concourse, phone pressed to her right ear, bag bouncing on her shoulder, the bright glass entrance behind her. She listens and does not speak."
+    },
+    {
+      "shot": "S3",
+      "start": 8,
+      "end": 12,
+      "frame": "medium",
+      "camera": "50 mm, side-on from the right, pans and tilts up with her",
+      "action": "Lena climbs the left side of a long escalator going up, squeezing past people standing on the right, then checks the watch on her left wrist."
+    },
+    {
+      "shot": "S4",
+      "start": 12,
+      "end": 15,
+      "frame": "close-up",
+      "camera": "50 mm, almost still, a slow push in",
+      "action": "At the top of the escalator Lena stops for one breath, then looks up past the camera at something high on the wall, with a small wry smile."
+    }
+  ],
+  "prompt_draft": "A 15-second live-action film scene in four hard cuts. Cinematic and realistic, 35 mm film look, shallow depth of field, natural skin, gentle film grain. A rainy morning in a large, modern London railway station: a steel-and-glass roof, rain running down the glass, a wet floor reflecting cold blue-grey daylight, commuters in dark coats, some with umbrellas. Lena, 34, straight dark-blonde hair to the shoulders, wears a mustard wool coat over a navy turtleneck (the only warm colour in the grey station) and a brown leather shoulder bag.\n\nVideo 1 is a rough grey-box motion guide. Follow its cuts, framing, lens, camera moves, where each person is, which way they walk, and the timing. Do not copy its blocky grey shapes, flat colours or stiff movement: make real people in a real place, moving naturally. Image 1 and Image 2 show Lena: keep her face, hair, mustard coat, navy turtleneck and brown bag exactly as in these pictures, in every shot. Image 3 shows the station: take its arched glass roof, doors, light and colours from Image 3 (the guide only marks where the walls, columns and escalator are).\n\nShot 1 (0-4 s): handheld wide shot from inside the station, looking back at the glass entrance. Rain pours outside. Lena runs in through the doors among commuters and hurries diagonally towards camera left, shaking the rain out of her hair; the camera pans to follow her.\nShot 2 (4-8 s), hard cut: medium-wide shot. The camera tracks backwards in front of Lena as she walks fast towards it through the busy concourse, phone pressed to her right ear, bag bouncing, keeping her in the middle of the frame. The bright glass entrance is behind her. She listens; she does not speak.\nShot 3 (8-12 s), hard cut: side-on medium shot from the right. The camera pans up with her as she climbs the left side of a long escalator, squeezing past people standing on the right, and checks the watch on her left wrist.\nShot 4 (12-15 s), hard cut: close-up at the top of the escalator, the camera almost still with a slow push in, soft rain light on her face. Lena stops for one breath, then looks up past the camera at something high on the wall, with a small wry smile.\n\nSound: rain on the glass roof, footsteps on wet stone, the murmur of the crowd, the hum of the escalator, a muffled station announcement with no words you can make out. Nobody speaks. No music. No readable text anywhere: no signs, departure boards, screens or logos with words; boards stay out of focus."
+}

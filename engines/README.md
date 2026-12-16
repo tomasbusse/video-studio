@@ -10,6 +10,7 @@ they move to R2.
 | `chart/` | `_chart-engine` | Chart lessons ("describing trends"): film and page | 61 pass (needs scipy) |
 | `vocab/` | `_vocab-engine` | Vocabulary episodes and Shorts | 8 pass |
 | `factory/` | `_factory` | Runs a batch on a rented Hetzner server that deletes itself; R2 links | 4 pass |
+| `motion-guide/` | new (2026-12-14) | C++ grey-box motion guides for HappyWan story scenes (`tools/motion_film.py`) | `tools/tests/test_motion_film.py` (4) |
 
 Still tied to the Mac (to change before they run in the cloud):
 

@@ -1,0 +1,256 @@
+{
+ "slug": "mv-weekend-p2",
+ "request": "requests/motion-film/mv-weekend-p2.json",
+ "dry_run": false,
+ "cap_usd": 1.4,
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 480p",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 1.2921,
+ "costs": [
+  {
+   "what": "pika-h3-flex: shot1, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_6d8f7179-7eb6-457b-afa0-4e2889adb754",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot2, 6 s at 480p + 6 s guide",
+   "usd": 0.36,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_41c2f5df-95fb-4bf2-8887-942f5a5abc21",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot3, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_15b14e10-f04d-4d35-8b68-129fed75952c",
+   "charged": "settled"
+  },
+  {
+   "what": "pika-h3-flex: shot4, 4 s at 480p + 4 s guide",
+   "usd": 0.24,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_acaf3cfc-f7c6-4151-9526-57db920c1f98",
+   "charged": "settled"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2121,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 16563,
+   "output_tokens": 1991
+  }
+ ],
+ "r2": {
+  "guide": "work/mv-weekend/p2/guide.mp4",
+  "sing": "work/mv-weekend/p2/sing.wav",
+  "film": "work/mv-weekend/p2/pika-h3-flex-480p.mp4",
+  "side_by_side": "work/mv-weekend/p2/guide-vs-film.mp4"
+ },
+ "problems": [],
+ "guide": {
+  "seconds": 15.0,
+  "shots": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "end": 3.766,
+    "name": "S01 wide: he bursts out of the office door into the rain and runs"
+   },
+   {
+    "shot": 2,
+    "start": 3.766,
+    "end": 9.414,
+    "name": "S02 close tracking shot: he runs along the pavement, sings"
+   },
+   {
+    "shot": 3,
+    "start": 9.414,
+    "end": 11.925,
+    "name": "S03 low wide: a red bus overtakes him on the road"
+   },
+   {
+    "shot": 4,
+    "start": 11.925,
+    "end": 15.0,
+    "name": "S04 medium: at the zebra crossing he spins, arms wide"
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "lead-sheet",
+   "defines": "Theo, the singer: his face, dark wavy hair, stubble, white shirt, navy trousers, brown boots (made by Codex)",
+   "r2": "work/mv-weekend/p2/refs/ref-lead-sheet.jpg"
+  },
+  {
+   "id": "street-night",
+   "defines": "a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons (made by Codex)",
+   "r2": "work/mv-weekend/p2/refs/ref-street-night.jpg"
+  }
+ ],
+ "estimate_usd": {
+  "video": 1.08,
+  "astra": 0.16,
+  "voice": 0.0,
+  "total": 1.24
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 5.4309
+ },
+ "voices": [],
+ "prompt_used": {
+  "S1": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the street: a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 3.8 s are used, so the action happens in that time). Wide, 28 mm, handheld, from the far pavement; it finds the lit glass office door and pans with him. Rain. The lit glass door of an office building swings open and Theo bursts out into the rain and runs off along the pavement, past the camera, grinning, no coat. Warm lobby light silhouettes his shirt; cold blue street shadows and amber reflections stretch across the wet paving; slight operator sway.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S2": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the street: a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 6-second shot, no cuts (only its first 5.6 s are used, so the action happens in that time). Close tracking shot, 50 mm, head and shoulders, the camera moves backwards in front of him. Theo runs along the wet pavement towards the camera, rain on his face and shirt, lit shopfronts sliding past behind him, singing the line, free at last. Warm shop light passes across his wet face, cool backlight shows the raindrops; he looks along the pavement just past the camera, his mouth clear of rain streaks.\n\nFrom 1.7 s to 5.6 s he sings the words of @Audio1, the only voice in this shot: \"I've been sitting in meetings for hours\" His lips move with these sung words only then; before and after them his mouth stays closed. He looks past the lens, never into it.",
+  "S3": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the street: a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 2.5 s are used, so the action happens in that time). Low wide, 20 mm, low on the pavement, almost still. Theo runs along the pavement towards the low camera while a red double-decker bus overtakes him on the road beside him, its lights streaking the wet road. His mouth stays closed. Deep blue-black buildings, warm bus windows and long red reflections glow through backlit rain; the bus stays on the road, clearly apart from him.\n\nNobody speaks in this shot: every mouth stays closed the whole time.",
+  "S4": "A shot from a live-action music video (a Britpop song), one shot of a one-minute film.\n\nLook (\"Amber After Dark\", our style guide): a live-action narrative pop video with a late-1980s film-transfer look, 16:9. Deep blue-grey shadows or rich amber and copper light, luminous cream highlights, strong directional backlight on hair and shoulders, soft readable fill on faces, subtle haze. Bright practical lights bloom with gentle halation; fine grain, soft optical diffusion, natural motion blur. Large parts of the frame stay dark. Not glossy modern photography: no HDR, no razor-sharp digital edges, no skin smoothing, no cyan-and-orange grade. Physical dolly, pan or restrained handheld moves with a slight human delay; no speed ramps, crash zooms or transitions.\n\n@Video1 is a rough grey-box motion guide for this one shot: follow its framing, lens, camera move, the place, where every person is, which way they move, and the timing. The figure in the white shirt is Theo. Do not copy its grey blocks, flat colours or stiff movement: real people moving naturally in a real place.\n\n@Image1 is Theo, the singer, about 30 and very good-looking: keep his face, dark wavy hair pushed back, short stubble, white shirt with the sleeves rolled up, navy trousers and brown boots exactly as in this sheet, in every shot. He is the only man in a white shirt.\n\n@Image2 is the street: a London street at night in the rain, wet pavements shining with the lights of the shopfronts, street lamps, black taxis parked at the kerb, a zebra crossing with flashing amber beacons.\n\nNo readable text anywhere: signs, screens and shopfronts stay out of focus. Theo never looks into the lens and never sings to the camera.\n\nOne 4-second shot, no cuts (only its first 3.1 s are used, so the action happens in that time). Medium, 35 mm, the camera circles slowly round him from the road side. At the zebra crossing under a street lamp Theo stops, looks up into the rain, spreads his arms wide and turns round once, grinning. His mouth stays closed. The amber street lamp makes a bright halo in the falling rain against the midnight-blue street; the wet white crossing stripes sweep past behind him.\n\nNobody speaks in this shot: every mouth stays closed the whole time."
+ },
+ "shot_checks": {
+  "S1": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S2": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S3": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  },
+  "S4": {
+   "used_take": 1,
+   "passed": true,
+   "takes": [
+    {
+     "take": 1,
+     "passed": true
+    }
+   ]
+  }
+ },
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/3fa6eecebf784c078980da3ed79eac70.mp4",
+  "shots": {
+   "shot1": "https://cdn.pika.art/v2/media/media_6d8f7179-7eb6-457b-afa0-4e2889adb754/output.mp4",
+   "shot2": "https://cdn.pika.art/v2/media/media_41c2f5df-95fb-4bf2-8887-942f5a5abc21/output.mp4",
+   "shot3": "https://cdn.pika.art/v2/media/media_15b14e10-f04d-4d35-8b68-129fed75952c/output.mp4",
+   "shot4": "https://cdn.pika.art/v2/media/media_acaf3cfc-f7c6-4151-9526-57db920c1f98/output.mp4"
+  },
+  "side_by_side": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/02a4b05e86de4679890b7943c61af990.mp4"
+ },
+ "film_seconds": 15.0,
+ "astra_review": {
+  "shots": [
+   {
+    "shot": "S1",
+    "start": 0.0,
+    "end": 3.75,
+    "lips": "Theo's face is visible from about 0.5 s. His mouth appears to open as he runs, particularly around 2.5–3.7 s. The distant profile makes precise articulation difficult to judge.",
+    "lips_ok": false,
+    "follows_guide": 4,
+    "looks_real": 4,
+    "problems": [
+     "The exit and rightward tracking pan match the guide well, although Theo emerges slightly early.",
+     "His mouth appears open and moving towards the end, before the permitted singing begins.",
+     "The glass door opening is less distinct than intended, and the rain is difficult to see against the building."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S2",
+    "start": 3.75,
+    "end": 9.42,
+    "lips": "Theo's mouth is already moving at 3.75 s, with conspicuous opening and closing around 4.4–5.4 s. He continues singing from 5.43–9.41 s, with visible syllable changes and a sustained open mouth on 'hours'.",
+    "lips_ok": false,
+    "follows_guide": 4,
+    "looks_real": 4,
+    "problems": [
+     "There is unmistakable extra singing-like mouth movement before 5.43 s.",
+     "The intended line has visible articulation, but the preceding mouth movements undermine the synchronisation.",
+     "The framing includes more torso than the requested head-and-shoulders close-up.",
+     "His hair and shirt look relatively dry for someone running through heavy rain."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S3",
+    "start": 9.42,
+    "end": 11.92,
+    "lips": "Theo's face is very small initially. His mouth appears to open into a moving grin around 11.4–11.9 s as he approaches. No other mouth movement is discernible.",
+    "lips_ok": false,
+    "follows_guide": 2,
+    "looks_real": 3,
+    "problems": [
+     "Theo runs in the roadway towards the zebra crossing rather than along the pavement.",
+     "The bus is on screen right instead of screen left as in the guide, and does not sweep past the camera as intended.",
+     "The camera is farther from Theo than the guide, weakening the low-angle approach.",
+     "His mouth appears to open near the cut despite this being a silent performance shot.",
+     "The traffic signal changes colours unusually quickly, and the bus destination display materialises during the shot."
+    ],
+    "redo": true
+   },
+   {
+    "shot": "S4",
+    "start": 11.92,
+    "end": 15.0,
+    "lips": "Theo's mouth moves from approximately 11.92–15.0 s. He repeatedly opens his mouth, narrows it and opens it again while looking up and spreading his arms, particularly around 12.4–13.2 s and 13.6–14.9 s.",
+    "lips_ok": false,
+    "follows_guide": 3,
+    "looks_real": 4,
+    "problems": [
+     "Theo visibly mouths the off-screen vocal instead of holding a quiet grin.",
+     "The upward look and arms spreading are convincing, and the camera moves around him, but he does not complete the requested full turn.",
+     "He is standing in the road beside the crossing rather than clearly stopping at the pavement edge.",
+     "The framing is wider than the requested medium shot, and the falling rain is much less apparent."
+    ],
+    "redo": true
+   }
+  ],
+  "character_consistency": 4,
+  "follows_guide": 3,
+  "looks_real": 4,
+  "sound": "A male lead sings over a continuous upbeat band arrangement with prominent guitar and drums. The audible lyrics include 'I've been living on coffee and toast', 'I've been sitting in meetings for hours' and 'I've been missing the people I love most'. The requested line is present. No separate dialogue, invented background English or other speaking voices are audible. The music dominates; rain and traffic are not prominent.",
+  "text_or_logos": "The comparison label 'pika-h3-flex 480p' is readable at the upper left of the right-hand film throughout 0–15 s. A bus destination display appears around 11.4–11.9 s, with a route number resembling '13'; the destination is indistinct. There is blurred shopfront lettering around 12–13.5 s and vehicle number plates, but no other reliably readable wording or recognisable commercial logo.",
+  "overall": 3,
+  "good_enough_for_a_paying_learner": false,
+  "fix_first": [
+   "S2: Keep Theo's lips completely relaxed until 5.43 s, then synchronise only 'I've been sitting in meetings for hours' through 9.41 s. This is the most important teaching fix.",
+   "S4: Remove all singing-like mouth movement. Hold a closed-mouth smile while he looks up, spreads his arms and completes the turn.",
+   "S3: Put Theo on the pavement, restore the bus to the left of frame and have it overtake him past the low camera. Keep his lips closed throughout.",
+   "S1: Keep a stable, closed-mouth grin during the exit and run, especially in the final profile frames.",
+   "S2 and S4: Tighten the framing and make the rain and wet clothing more convincing. Remove the comparison label from the delivery master and clean up the changing bus lettering."
+  ],
+  "summary": "Theo looks convincing, and the London night scenes have a lovely atmosphere. His mouth moves outside the permitted singing line, and the bus shot puts him in the road instead of on the pavement. Fix the singing and the street choreography before showing this to paying learners."
+ },
+ "review_by": "gpt-6.3-astra",
+ "review_passed": false
+}

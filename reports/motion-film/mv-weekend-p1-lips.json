@@ -1,0 +1,65 @@
+{
+ "slug": "mv-weekend-p1-lips",
+ "kind": "lip-fix",
+ "request": "requests/motion-film/mv-weekend-p1-lips.json",
+ "dry_run": false,
+ "cap_usd": 1.2,
+ "base_report": "reports/motion-film/mv-weekend-p1.json",
+ "base_film": "work/mv-weekend/p1/pika-h3-flex-768p.mp4",
+ "made_with": {
+  "guide": "engines/motion-guide (C++, our own)",
+  "video": "pika/pika-h3-flex/reference-to-video on pika 768p + Sync 3 lips (S4)",
+  "astra": "gpt-6.3-astra"
+ },
+ "spent_usd": 2.0024,
+ "fix_spent_usd": 0,
+ "costs": [
+  {
+   "what": "pika-h3-flex: 15 s at 768p + 15 s guide",
+   "usd": 1.8,
+   "provider": "pika",
+   "model": "pika/pika-h3-flex/reference-to-video",
+   "job": "media_5b1f597c-749d-4f1d-acd3-238aa94ada62",
+   "charged": "settled",
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p1.json"
+  },
+  {
+   "what": "astra: review the film",
+   "usd": 0.2024,
+   "model": "gpt-6.3-astra",
+   "input_tokens": 15847,
+   "output_tokens": 1890,
+   "earlier_run": true,
+   "from": "reports/motion-film/mv-weekend-p1.json"
+  }
+ ],
+ "r2": {
+  "film": "work/mv-weekend/p1-lips/pika-h3-flex-768p.mp4"
+ },
+ "problems": [
+  "S4: no lip sync (Pika balance too low); kept as it was, run again after a top-up",
+  "no shot was synced: the film is the part as it was"
+ ],
+ "shot_checks": {
+  "S4": {
+   "from": 10.33,
+   "to": 15.0,
+   "words": "I've been working late since Monday morning",
+   "used": "as it was"
+  }
+ },
+ "estimate_usd": {
+  "lip_sync": 0.6985,
+  "astra": 0.17,
+  "total": 0.8685
+ },
+ "balances_usd": {
+  "wavespeed": 0.049496,
+  "pika": 0.8108
+ },
+ "film_seconds": 15.083,
+ "view": {
+  "film": "https://cdn.pika.art/v2/media/uploads/5b8adfb0-b6b2-4ac5-8756-f8b164d55219/d4d7dc0ee2444be78c386aa35247bab6.mp4"
+ }
+}
