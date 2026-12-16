@@ -99,3 +99,13 @@ def test_find_cut_snaps_to_the_films_own_cut(tmp_path):
     film = film_of(tmp_path / "f.mp4", [("red", 2.5), ("blue", 2.5)], "320x180")
     assert lf.find_cut(film, 2.2) == pytest.approx(2.5, abs=0.05)
     assert lf.find_cut(film, 4.2, window=0.5) == 4.2      # no cut near: the asked time stays
+
+
+def test_a_dry_run_finds_the_films_own_cut_for_a_one_clip_part(setup):
+    tmp, r2, req = setup
+    data = json.loads(req.read_text()); data["fix"][0].update({"from": 3.4, "snap_to_cut": True}); req.write_text(json.dumps(data))
+    rep = lf.run(req, tmp / "out", dry_run=True, r2mod=r2, lip_maker=lambda *a: pytest.fail("no sync"),
+                 balance=lambda: {"pika": 4.0})
+    cs = rep["cut_search"]["S2"]
+    assert cs["used"][0] == pytest.approx(3.0, abs=0.05) and cs["used"][1] == pytest.approx(7.5, abs=0.05)
+    assert cs["scores_near_from"][0][1] > 0.2 and "film's own cuts" in rep["problems"][0]

@@ -5,7 +5,7 @@
   "base_report": "reports/motion-film/mv-weekend-p1.json",
   "out_r2": "work/mv-weekend/p1-lips/",
   "cap_usd": 1.2,
-  "dry_run": false,
+  "dry_run": true,
   "vocal": {
     "r2": "work/mv-weekend/song/vocal.mp3",
     "start": 0.293
@@ -48,6 +48,6 @@
       "note": "Part 1 is the 768p take (one 15 s clip): its close-up starts about 0.35 s after the guide's 9.979 s cut (Astra saw it at 10.33 s), so the real cut is found in the film."
     }
   ],
-  "attempt": 1,
+  "attempt": 2,
   "approved": "Tomas, 16 Dec 2026 11:02Z, on the decision card: \"Fix all 4 close-ups now\" (about $3.90; video total about $12.60)"
 }

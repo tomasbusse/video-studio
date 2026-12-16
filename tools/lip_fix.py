@@ -35,23 +35,31 @@ SUNG_SPEECH = ('Its only sound is the singer\'s own voice from the song, heard t
                'and rest where the voice pauses. Lips that stay still while he is heard, or move out of time, are faults.')
 
 
-def find_cut(film, t, window=1.0, threshold=0.2):
-    """The real cut nearest to t (within window seconds), or t when there is none: the frame with the highest scene
-    score. One clip for several shots puts the cuts late (part 1: up to 0.9 s after the guide)."""
-    a = max(0.0, t - window)
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{a:.3f}", "-t", f"{2 * window:.3f}", "-i", str(film),
+def scene_scores(film, a, b):
+    """[(film second, scene score)] of every frame in [a, b): a high score is a cut."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(film),
                         "-vf", "select='gte(scene,0)',metadata=print", "-an", "-f", "null", "-"],
                        capture_output=True, text=True)
-    best, best_score = t, threshold
-    when = None
+    out, when = [], None
     for line in r.stderr.splitlines():
         m = re.search(r"pts_time:([\d.]+)", line)
         if m:
             when = a + float(m.group(1))
         m = re.search(r"lavfi\.scene_score=([\d.]+)", line)
-        if m and when is not None and float(m.group(1)) > best_score:
-            best, best_score = when, float(m.group(1))
-    return round(best, 3)
+        if m and when is not None:
+            out.append((round(when, 3), round(float(m.group(1)), 3)))
+    return out
+
+
+def find_cut(film, t, window=1.0, threshold=0.2, top=None):
+    """The real cut nearest to t (within window seconds), or t when there is none: the frame with the highest scene
+    score. One clip for several shots puts the cuts late (part 1: up to 0.9 s after the guide). `top` (a list) gets
+    the five highest scores, for the report."""
+    scores = scene_scores(film, max(0.0, t - window), t + window)
+    if top is not None:
+        top.extend(sorted(scores, key=lambda x: -x[1])[:5])
+    best = max(scores, key=lambda x: x[1], default=(t, 0))
+    return best[0] if best[1] > threshold else t
 
 
 def cut_picture(film, a, b, out, fps=24):
@@ -139,6 +147,24 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, lip_maker=
     report["estimate_usd"] = {"lip_sync": est_sync, "astra": est_checks, "total": round(est_sync + est_checks, 4)}
     report["balances_usd"] = balance() if balance else mf.balances()
     bal = report["balances_usd"].get("pika")
+    film = out / ("base" + Path(film_key).suffix)
+    snapped = {}
+    if any(f.get("snap_to_cut") for f in req["fix"]):   # free: the film's own cuts, also in a dry run
+        r2mod.get(film_key, film)
+        report["cut_search"] = {}
+        for f in req["fix"]:
+            if not f.get("snap_to_cut"):
+                continue
+            a, b = float(f["from"]), float(f["to"])
+            top_a, top_b = [], []
+            th = float(f.get("snap_threshold", 0.2))
+            a2 = find_cut(film, a, threshold=th, top=top_a)
+            b2 = find_cut(film, b, threshold=th, top=top_b) if b < mf.seconds_of(film) - 0.05 else b
+            snapped[f["shot"]] = (a2, b2)
+            report["cut_search"][f["shot"]] = {"asked": [a, b], "used": [a2, b2], "scores_near_from": top_a,
+                                               "scores_near_to": top_b}
+            if (a2, b2) != (a, b):
+                report["problems"].append(f"{f['shot']}: the film's own cuts are at {a2}-{b2} s (asked {a}-{b} s); used them")
     save()
     if dry_run:
         print(json.dumps({k: report[k] for k in ("estimate_usd", "balances_usd", "problems")}, indent=1))
@@ -151,8 +177,8 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, lip_maker=
         raise SystemExit(report["problems"][-1])
 
     state = mf.State(r2mod, out_r2 + "state.json", out / "state.json")
-    film = out / ("base" + Path(film_key).suffix)
-    r2mod.get(film_key, film)
+    if not film.exists():
+        r2mod.get(film_key, film)
     vocal = out / ("vocal" + Path(req["vocal"]["r2"]).suffix)
     r2mod.get(req["vocal"]["r2"], vocal)
     images = []
@@ -173,11 +199,7 @@ def run(request_path, out_dir, dry_run=False, r2mod=None, astra=None, lip_maker=
     for f in req["fix"]:
         name = f"{f['shot']}_sync"
         a, b = float(f["from"]), float(f["to"])
-        if f.get("snap_to_cut"):
-            a2, b2 = find_cut(film, a), (find_cut(film, b) if b < mf.seconds_of(film) - 0.05 else b)
-            if (a2, b2) != (a, b):
-                report["problems"].append(f"{f['shot']}: the film's own cuts are at {a2}-{b2} s (asked {a}-{b} s); used them")
-            a, b = a2, b2
+        a, b = snapped.get(f["shot"], (a, b))
         length = b - a
         secs = math.ceil(length - 1e-6)
         clip = cut_picture(film, a, b, out / f"{name}-in.mp4")
